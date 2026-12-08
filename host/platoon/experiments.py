@@ -265,22 +265,39 @@ def run_one(c: Config, name: str, seed: int, target: str, out_root: Path) -> dic
     return refsim.run(name, ov, out_root=out_root / "refsim", meta=meta)
 
 
+def terminations(run_dir: Path) -> list[tuple[str, int]]:
+    """Components that slm saw die during the run (guest.log), with the signal."""
+    p = run_dir / "guest.log"
+    if not p.exists():
+        return []
+    return [(m.group(1), int(m.group(2))) for m in re.finditer(
+        r"Component '([^']+)' \(pid \d+\) terminated by uncaught signal (\d+)",
+        p.read_text(errors="replace"))]
+
+
 def summary_row(c: Config, name: str, seed: int, run_dir: Path) -> dict[str, Any]:
     row: dict[str, Any] = {"run": name, "config": c.name, "seed": seed}
     m = json.loads((run_dir / "metrics.json").read_text())
     row.update(m["summary"])
-    health = runlog.load(run_dir).health
+    run = runlog.load(run_dir)
     for k in ("late_wakeups", "max_late_ms", "log_dropped"):
-        if k in health:
-            row[k] = health[k]
+        if k in run.health:
+            row[k] = run.health[k]
     row.update(extras(c, run_dir))
     flags = []
-    if health.get("log_dropped", 0) > 0:
+    if run.health.get("log_dropped", 0) > 0:
         flags.append("log_dropped")
-    if health.get("max_late_ms", 0) > 20:
+    if run.health.get("max_late_ms", 0) > 20:
         flags.append("host_stall")
-    if not any(e["event"] == "all_connected" for e in runlog.load(run_dir).events):
+    if not any(e["event"] == "all_connected" for e in run.events):
         flags.append("not_all_connected")
+    # a SIGKILL of the component a P5 run kills is the experiment; anything else is not
+    killed = {"p5_kill_truck2": "truck2", "p5_kill_pred": "predictor",
+              "p5_kill_v2v": "v2vlink"}.get(c.name)
+    row["terminations"] = [f"{comp}:{sig}" for comp, sig in terminations(run_dir)]
+    for comp, sig in terminations(run_dir):
+        if not (comp == killed and sig == 9):
+            flags.append(f"crash:{comp}:{sig}")
     row["flags"] = " ".join(flags)
     return row
 
