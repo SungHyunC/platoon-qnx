@@ -1,0 +1,130 @@
+# Platoon: every parameter of a run, in one place.
+#
+# host/platoon/config.py turns this file (plus the overrides of an experiment) into the
+# flat platoon.conf that the QNX programs and the reference simulation read. Nested keys
+# become dotted names; lists become comma-separated values (one entry per truck, truck 0
+# is the lead).
+#
+# EVERY NUMBER BELOW IS AN ASSUMPTION ("assumption until sourced"): chosen for a plausible
+# heavy truck and tuned in our own simulation. None is a measured property of a real
+# truck, radar or radio. The only values taken from the literature are the controller
+# structure and its starting gains (Ploeg et al. 2011, see docs/SPEC.md).
+
+run:
+  id: 0
+  seed: 1
+  warmup_s: 5.0          # steady following before the scenario starts
+  duration_s: 70.0       # scenario length (standard scenario)
+  tail_s: 2.0            # logging continues after the scenario
+  start_wait_s: 20.0     # the world waits at most this long for every truck
+  dir: /data/platoon/runs/latest
+  scenario: /data/platoon/scenario.csv
+
+platoon:
+  n: 4                   # trucks, lead included
+
+truck:                   # one entry per truck (lead first); a single value applies to all
+  length_m: [16.5, 16.5, 16.5, 16.5]
+  tau_s: [0.5, 0.5, 0.5, 0.5]           # actuator lag
+  # Strongest braking. The order follows the usual platoon rule that a truck brakes at
+  # least as hard as the one in front of it.
+  a_min: [-4.0, -4.5, -4.5, -5.0]
+  a_max: [1.0, 1.0, 1.0, 1.0]
+
+init:
+  v_mps: 22.0            # every truck starts at this speed (79 km/h)
+  h_s: 0.8               # ... with gaps d0 + h * v
+
+sensor:
+  radar_period_s: 0.05
+  radar_range_m: 150.0
+  sd_gap_m: 0.05
+  sd_rr_mps: 0.05
+  sd_v_mps: 0.02
+  sd_a_mps2: 0.05
+
+world:
+  dt_s: 0.001            # physics step (1 kHz)
+  log_period_s: 0.01
+  watchdog_s: 0.1        # actuator: truck connected but silent this long -> dead-man braking
+  deadman_decel: 2.0     # dead-man braking, m/s^2
+
+ctrl:
+  period_s: 0.01         # 100 Hz
+  mode: cacc             # cacc | acc: what the run is set up for
+  h_cacc_s: 0.8          # time gap with V2V
+  h_acc_s: 1.6           # time gap on radar only
+  d0_m: 5.0              # standstill distance
+  kp: 0.2                # CACC gains (start values from Ploeg et al. 2011)
+  kd: 0.7
+  kp_acc: 0.2            # ACC gains
+  kd_acc: 0.7
+  h_rate: 0.1            # time gap reference changes by at most 0.1 s per s
+  v_set_mps: 30.0        # speed limiter of a follower
+  kv: 0.5
+
+ff:                      # feedforward: estimate of the predecessor's desired acceleration
+  kind: zoh              # none | zoh | ca | kalman | mlp
+  fallback: zoh          # used when the learned predictor does not answer in time
+  max_age_s: 1.0
+  max_extrap_s: 0.5
+  u_lo: -6.0
+  u_hi: 2.0
+  kf_q: 4.0
+  kf_r: 0.0001
+  pred_timeout_s: 0.002  # how long the controller waits for the learned predictor
+
+sup:
+  enabled: 1
+  period_s: 0.01
+  phase_s: 0.005         # supervisor runs 5 ms after the controller
+  # Response time in the safe distance: radar cycle (0.05) + supervisor period (0.01)
+  # + actuator lag (0.5) + margin (0.05).
+  t_r_s: 0.61
+  d_min_m: 2.0
+  # Braking starts 0.3 m before the margin is gone: one supervisor period at 10 m/s
+  # closing speed plus the radar noise.
+  trigger_m: 0.3
+  warn_m: 3.0
+  release_m: 1.0
+  v2v_stale_s: 0.5       # newest beacon older than this: no CACC
+  v2v_recover_s: 1.0     # fresh this long before CACC again
+  radar_stale_s: 0.2
+  ctrl_stale_s: 0.05     # no proposal for 5 controller periods: FALLBACK
+  emerg_decel: 3.0
+  fb_kp: 0.2
+  fb_kd: 0.7
+  fb_h_s: 1.6
+  fb_d0_m: 5.0
+  fb_a_max: 0.3
+  fb_e_brake: 1.0
+
+v2v:
+  period_s: 0.05         # 20 beacons per second
+  delay_s: 0.02
+  jitter_s: 0.005
+  loss: 0.0
+  ge_p_gb: 0.0           # Gilbert-Elliott bursts (0: independent loss)
+  ge_p_bg: 1.0
+  ge_loss_bad: 1.0
+  blackout_start_s: -1.0 # scenario time of a total outage; < 0: none
+  blackout_dur_s: 0.0
+  port_link: 47000
+  port_base: 47100
+
+# QNX only: scheduling (SCHED_FIFO priorities unless noted). The guest's network stack
+# (io-sock) was measured at priority 21 in the same guest image.
+prio:
+  world: 62
+  sup: 60
+  ctrl: 55
+  net: 50                # truck beacon rx/tx threads
+  v2v: 50                # link emulator
+  pred: 12               # learned predictor, SCHED_SPORADIC normal priority
+  pred_low: 6            # ... after its budget is used up
+  log: 8                 # log writers
+
+pred:
+  budget_ms: 2           # SCHED_SPORADIC: at most 2 ms of CPU ...
+  period_ms: 10          # ... per 10 ms at the normal priority
+  max_repl: 8

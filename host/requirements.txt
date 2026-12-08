@@ -1,0 +1,7 @@
+# Host-side Python dependencies (Python >= 3.10). Install into host/.venv:
+#   python3 -m venv host/.venv && host/.venv/bin/pip install -r host/requirements.txt
+numpy
+pyyaml
+matplotlib
+pytest
+ruff
