@@ -146,8 +146,8 @@ def draw(out: Path) -> Path:
                                  "user 840, outside the platoon group",
                                  "fixed-priority channel (no inheritance)"])
     _arrow(ax, (hop, bot), (hop, bt), LEARNED)
-    ax.text(hop + 0.1, (bus_y + bt) / 2, "MsgSend from each controller, 2 ms TimerTimeout",
-            fontsize=10, color=LEARNED, va="center")
+    ax.text(hop + 0.1, (bus_y + bt) / 2, "MsgSend from a thread of each truck;\n"
+            "the controller waits at most 2 ms", fontsize=10, color=LEARNED, va="center")
     _box(ax, 10.8, 0.5, 4.7, bt - 0.5)
     _title(ax, 11.0, bt - 0.13, "slm", "System Launch and Monitor")
     _lines(ax, 11.0, bt - 0.55, ["starts world, then link and predictor,", "then the trucks",

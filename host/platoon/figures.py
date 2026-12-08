@@ -278,6 +278,45 @@ def fig_p4(runs: Path, target: str) -> Path | None:
     return _save(fig, f"p4_modes_{target}.png")
 
 
+def fig_timeout(runs: Path, target: str) -> Path | None:
+    """P4 at load 15, the first set (DIR/<target>_set1) against the second: how old each
+    controller's latest proposal was when its supervisor looked."""
+    cases = [(runs / f"{target}_set1" / "p4_hog15_s2",
+              "first version: the controller's own MsgSend, 2 ms TimerTimeout"),
+             (runs / target / "p4_hog15_s2",
+              "fixed: a thread of its own sends, the controller waits at most 2 ms")]
+    if not all((d / "world.csv").exists() for d, _ in cases):
+        return None
+    fig, axes = plt.subplots(1, 2, figsize=(11, 3.3), sharey=True)
+    t0, t1 = 20.0, 50.0
+    for ax, (d, title) in zip(axes, cases, strict=True):
+        run = runlog.load(d)
+        _shade(ax, 25.0, 45.0, "load at 15 on every CPU")
+        stale = runlog.conf_float(run.conf, "sup.ctrl_stale_s")
+        ax.axhline(stale, color=AXIS, lw=0.8, zorder=1)
+        ax.text((t0 + t1) / 2, stale * 1.25, f"{stale * 1e3:.0f} ms: the supervisor takes "
+                "over (FALLBACK)", ha="center", va="bottom", color=INK2, fontsize=8)
+        for i in range(1, run.n):
+            tr = run.trucks.get(i)
+            if tr is None or not tr.size:
+                continue
+            m = (tr["t_s"] >= t0) & (tr["t_s"] <= t1) & (tr["ctrl_age_s"] >= 0)
+            ax.plot(tr["t_s"][m], tr["ctrl_age_s"][m], color=SLOT[i - 1], label=f"truck {i}")
+        ax.set_yscale("log")
+        ax.set_xlim(t0, t1)
+        ax.set_title(title, fontsize=9.5)
+        ax.set_xlabel("scenario time, s")
+    axes[0].set_ylim(1e-3, 60)
+    axes[0].set_ylabel("age of the controller's proposal, s")
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="upper right", ncol=3, fontsize=8,
+               bbox_to_anchor=(0.99, 1.03))
+    fig.suptitle("P4 at load 15, seed 2: before the fix, one controller hung in its call "
+                 "to the starved predictor", x=0.01, ha="left", color=INK, fontsize=11,
+                 y=1.03)
+    return _save(fig, f"p4_timeout_{target}.png")
+
+
 def fig_p5(runs: Path, target: str) -> Path | None:
     run = _load(runs, target, "p5_kill_truck2_s1")
     if run is None:
@@ -354,7 +393,7 @@ def _save(fig: Any, name: str) -> Path:
 
 def all_figures(runs: Path, target: str) -> list[Path]:
     out = []
-    for f in (fig_p1, fig_p2, fig_p3, fig_p4, fig_p5):
+    for f in (fig_p1, fig_p2, fig_p3, fig_p4, fig_timeout, fig_p5):
         p = f(runs, target)
         if p is not None:
             out.append(p)
