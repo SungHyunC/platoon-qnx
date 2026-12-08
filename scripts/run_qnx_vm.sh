@@ -21,6 +21,10 @@
 #     host without the feature QEMU prints a warning and starts anyway.
 #   - The MAC address is PLATOON_GUEST_MAC if set (default: the image's own), so that a
 #     copy of the image can run next to another guest on the same bridge.
+#   - With PLATOON_NET=user the guest is not on the bridge but on QEMU's user-mode
+#     network (its own DHCP server, no root needed on the host), and the guest's SSH
+#     port is forwarded to 127.0.0.1:PLATOON_GUEST_SSH_PORT (default 2223). The platoon
+#     itself talks only over the guest's loopback, so this changes nothing in a run.
 # (Reused from SpotOn's scripts/run_qnx_vm.sh, same author.)
 # The guest's serial console is written to $QNX_IMAGE_DIR/output/qemu.out.
 # "start --desktop" calls "mkqnximage --run" unchanged instead.
@@ -60,6 +64,18 @@ running() { [ -f output/qemu.pid ] && kill -0 "$(cat output/qemu.pid)" 2>/dev/nu
 # it once it answers a ping.
 find_ip() {
   local mac="${1,,}" tries="$2" ip
+  if [ "$PLATOON_NET" = user ]; then
+    # user-mode network: the guest is reachable only through the forwarded SSH port
+    while [ "$tries" -gt 0 ]; do
+      if PLATOON_GUEST_IP=127.0.0.1 gssh true >/dev/null 2>&1; then
+        echo 127.0.0.1
+        return 0
+      fi
+      sleep 1
+      tries=$((tries - 1))
+    done
+    return 1
+  fi
   while [ "$tries" -gt 0 ]; do
     ip="$(virsh -c qemu:///system net-dhcp-leases default --mac "$mac" 2>/dev/null |
           awk '$4 == "ipv4" { sub(/\/.*/, "", $5); print $5; exit }')" || true
@@ -79,10 +95,15 @@ case "${1:-}" in
   start)
     need_image
     [ -w /dev/kvm ] || die "/dev/kvm is missing or not writable: KVM is required (kvm group)"
-    ip link show "$BRIDGE" >/dev/null 2>&1 ||
-      die "no bridge $BRIDGE (with libvirt: virsh -c qemu:///system net-start default)"
-    grep -qs "^allow $BRIDGE" /etc/qemu/bridge.conf ||
-      die "/etc/qemu/bridge.conf has no 'allow $BRIDGE' line (needed by qemu-bridge-helper)"
+    if [ "$PLATOON_NET" = user ]; then
+      NETDEV="user,id=net0,hostfwd=tcp:127.0.0.1:$GUEST_SSH_PORT-:22"
+    else
+      ip link show "$BRIDGE" >/dev/null 2>&1 ||
+        die "no bridge $BRIDGE (with libvirt: virsh -c qemu:///system net-start default)"
+      grep -qs "^allow $BRIDGE" /etc/qemu/bridge.conf ||
+        die "/etc/qemu/bridge.conf has no 'allow $BRIDGE' line (needed by qemu-bridge-helper)"
+      NETDEV="bridge,br=$BRIDGE,id=net0"
+    fi
     if running; then
       echo "guest already running (QEMU pid $(cat output/qemu.pid))"
     elif [ "${2:-}" = "--desktop" ]; then
@@ -93,7 +114,7 @@ case "${1:-}" in
       qemu-system-x86_64 \
         -smp "$GUEST_CPUS" --enable-kvm --cpu "$GUEST_CPU" -m "${PLATOON_GUEST_RAM:-$OPT_RAM}" \
         -drive file=output/disk-qemu.vmdk,if=ide,id=drv0 \
-        -netdev "bridge,br=$BRIDGE,id=net0" \
+        -netdev "$NETDEV" \
         -device "virtio-net-pci,netdev=net0,mac=$MAC" \
         -kernel output/ifs.bin \
         -object rng-random,filename=/dev/urandom,id=rng0 -device virtio-rng-pci,rng=rng0 \

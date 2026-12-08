@@ -6,6 +6,8 @@
 #   QNX_IMAGE_DIR=$HOME/qnx-platoon/qemu     a copy of the image, for a second guest
 #   PLATOON_GUEST_MAC=52:54:00:9c:70:01      ... which then needs a MAC of its own
 #   PLATOON_GUEST_IP=192.168.122.57
+#   PLATOON_NET=user                         QEMU user-mode network instead of the bridge
+#   PLATOON_GUEST_SSH_PORT=2223              ... with the guest's SSH on this local port
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 [ -f "$ROOT/.platoon.env" ] && . "$ROOT/.platoon.env"
 
@@ -18,8 +20,10 @@ QNX_IMAGE_DIR="${QNX_IMAGE_DIR:-$QNX_SDP/images/qemu/qemu}"
 GUEST_USER="${PLATOON_GUEST_USER:-qnxuser}"
 GUEST_PASS="${PLATOON_GUEST_PASS:-$GUEST_USER}"      # QNX images: password = user name
 GUEST_DIR="${PLATOON_GUEST_DIR:-/data/platoon}"
+PLATOON_NET="${PLATOON_NET:-bridge}"
+GUEST_SSH_PORT="${PLATOON_GUEST_SSH_PORT:-$([ "$PLATOON_NET" = user ] && echo 2223 || echo 22)}"
 SSH_OPTS=(-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR
-          -o ConnectTimeout=5)
+          -o ConnectTimeout=5 -p "$GUEST_SSH_PORT")
 
 guest_ip() {
   if [ -n "${PLATOON_GUEST_IP:-}" ]; then echo "$PLATOON_GUEST_IP"
