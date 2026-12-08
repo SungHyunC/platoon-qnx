@@ -6,15 +6,19 @@
  *
  * It is kept away from the control path in three ways:
  *
- *   - Its channel is created with _NTO_CHF_FIXED_PRIORITY: a request from a controller
- *     at priority 55 does not lift the predictor to 55 (no priority inheritance). The
- *     channel has no _NTO_CHF_UNBLOCK, so a controller whose TimerTimeout expires
- *     leaves at once, without waiting for the predictor to let it go.
+ *   - Its channel is created with _NTO_CHF_FIXED_PRIORITY: a request from a truck at
+ *     priority 55 does not lift the predictor to 55 (no priority inheritance).
  *   - Its thread is SCHED_SPORADIC: prio.pred while it has budget left (pred.budget_ms
  *     of CPU time per pred.period_ms), prio.pred_low after that.
- *   - The controller waits at most ff.pred_timeout_s and checks that the answer is in
- *     [ff.u_lo, ff.u_hi]; otherwise it uses its fallback estimator. The supervisor
- *     never sees the prediction.
+ *   - The controller does not send to it: a thread of the truck does (MsgSend, no
+ *     timeout), and the controller waits for that thread's answer on a condition
+ *     variable, at most ff.pred_timeout_s (qnx/truck/truck.c: pred_call, pred_thread).
+ *     It checks that the answer is in [ff.u_lo, ff.u_hi]; otherwise it uses its
+ *     fallback estimator. The supervisor never sees the prediction.
+ *     (A TimerTimeout on the controller's own MsgSend was not enough: when the
+ *     predictor had received a request and then got no CPU, because a load above it
+ *     ran on every CPU, the controller was released only when the predictor ran again.
+ *     Experiment P4 found it; qnx/tools/replytimeout.c reproduces it.)
  *
  * Usage: predictor [-c platoon.conf] [-U uid:gid] [-S stall_ms]
  *   -S  fault injection: busy-wait this long before every answer
@@ -142,7 +146,7 @@ int main(int argc, char *argv[])
         rep.model_id = mlp_model_id();
         rep.ok = ff_estimate(FF_MLP, &P.ff, &msg.req.hist, msg.req.now, &rep.u);
         rep.busy_us = (double)(mono_ns() - t0) * 1e-3;
-        /* fails harmlessly if the controller has already given up on this answer */
+        /* fails harmlessly if the truck has gone meanwhile */
         MsgReply(rcvid, EOK, &rep, sizeof(rep));
         served++;
     }

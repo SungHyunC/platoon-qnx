@@ -1,7 +1,7 @@
 /*
  * truck.c - one truck of the platoon on QNX 8.0.
  *
- * A follower (id >= 1) runs five threads around the pure C core (core/truck_core.c,
+ * A follower (id >= 1) runs six threads around the pure C core (core/truck_core.c,
  * the same code the host reference simulation runs):
  *
  *   sup   SCHED_FIFO prio.sup, every sup.period_s, sup.phase_s after the controller.
@@ -10,9 +10,12 @@
  *         only writer of the actuator, and it never waits for the controller, the
  *         predictor or the radio.
  *   ctrl  SCHED_FIFO prio.ctrl, every ctrl.period_s. Reads the sensor device, asks the
- *         learned predictor when ff.kind = mlp (MsgSend bounded by TimerTimeout to
- *         ff.pred_timeout_s; no answer in time: the fallback estimator), runs the
- *         CACC or ACC law and publishes a proposal.
+ *         learned predictor when ff.kind = mlp (through the pred thread, waiting for
+ *         the answer at most ff.pred_timeout_s on a condition variable; no answer in
+ *         time: the fallback estimator), runs the CACC or ACC law and publishes a
+ *         proposal.
+ *   pred  SCHED_FIFO prio.ctrl. Sends the controller's request to the predictor
+ *         (MsgSend) and hands the answer back; it may wait, the controller does not.
  *   rx    SCHED_FIFO prio.net. Beacons (UDP) from the link emulator; keeps the
  *         predecessor's history.
  *   tx    SCHED_FIFO prio.net. One beacon every v2v.period_s to the link emulator.
@@ -138,40 +141,97 @@ static void sup_event(double t_scn, const char *what, double value)
 
 /* ---- learned predictor ----------------------------------------------------------- */
 
+/* The controller does not send to the predictor itself: the pred thread does, and the
+ * controller waits for the answer on a condition variable, at most ff.pred_timeout_s.
+ * (The first version called MsgSend from the controller, bounded by TimerTimeout. In
+ * experiment P4, while a CPU load above the predictor ran, one controller's call did
+ * not return for the whole 20 s of the load; see docs/RESULTS.md. The timeout of a
+ * condition variable does not depend on the predictor getting the CPU.) */
+static pthread_mutex_t pred_mx;
+static pthread_cond_t  pred_cv;          /* CLOCK_MONOTONIC */
+static pred_req_t      pred_req_slot;    /* the newest request, written by ctrl */
+static uint32_t        pred_req_seq, pred_rep_seq;
+static int             pred_busy;        /* pred is working on request pred_req_seq */
+static int             pred_rep_ok;
+static double          pred_rep_u;
+
 static int pred_call(const ff_hist_t *h, double now, double *u)
 {
-    static pred_req_t req;   /* ctrl thread only */
-    static uint32_t seq;
-    pred_rep_t rep;
-    uint64_t timeout = (uint64_t)llround(P.pred_timeout_s * 1e9);
-    int coid = atomic_load(&pred_coid);
+    static uint32_t seq;   /* ctrl thread only */
+    struct timespec deadline;
+    int rc = 0, answered, got = 0;
 
-    if (coid < 0) {
+    if (atomic_load(&pred_coid) < 0) {
         atomic_fetch_add(&pred_errors, 1);
         return 0;
     }
-    req.type = PRED_REQ;
-    req.truck = (uint16_t)id;
-    req.seq = ++seq;
-    req.now = now;
-    req.hist = *h;
-    /* The predictor runs below the controller's priority on a channel without priority
-     * inheritance. If it is late, the controller does not wait for it. */
-    TimerTimeout(CLOCK_MONOTONIC, _NTO_TIMEOUT_SEND | _NTO_TIMEOUT_REPLY, NULL, &timeout, NULL);
-    if (MsgSend(coid, &req, sizeof(req), &rep, sizeof(rep)) == -1) {
-        if (errno == ETIMEDOUT) {
-            atomic_fetch_add(&pred_timeouts, 1);
-        } else {
-            /* the predictor is gone: the log thread connects again */
-            atomic_fetch_add(&pred_errors, 1);
-            atomic_store(&pred_coid, -1);
-            name_close(coid);
-        }
+    pthread_mutex_lock(&pred_mx);
+    if (pred_busy) {
+        /* still no answer to an earlier request: do not wait at all */
+        pthread_mutex_unlock(&pred_mx);
+        atomic_fetch_add(&pred_timeouts, 1);
         return 0;
     }
-    if (!rep.ok) return 0;
-    *u = rep.u;
-    return 1;
+    pred_req_slot.type = PRED_REQ;
+    pred_req_slot.truck = (uint16_t)id;
+    pred_req_slot.seq = ++seq;
+    pred_req_slot.now = now;
+    pred_req_slot.hist = *h;
+    pred_req_seq = seq;
+    pred_busy = 1;
+    pthread_cond_broadcast(&pred_cv);
+    ns_to_timespec(mono_ns() + (int64_t)llround(P.pred_timeout_s * 1e9), &deadline);
+    while (pred_rep_seq != seq && rc == 0) /* until the answer, ETIMEDOUT or an error */
+        rc = pthread_cond_timedwait(&pred_cv, &pred_mx, &deadline);
+    answered = pred_rep_seq == seq;
+    if (answered && pred_rep_ok) {
+        *u = pred_rep_u;
+        got = 1;
+    }
+    pthread_mutex_unlock(&pred_mx);
+    if (!answered) atomic_fetch_add(&pred_timeouts, 1);
+    return got;
+}
+
+/* Sends each request of the controller to the predictor and hands the answer back. It
+ * may wait as long as the predictor takes; the controller does not wait for it. */
+static void *pred_thread(void *arg)
+{
+    pred_req_t req;
+    pred_rep_t rep;
+    uint32_t done = 0;
+
+    (void)arg;
+    for (;;) {
+        int coid, ok = 0;
+
+        pthread_mutex_lock(&pred_mx);
+        while (!pred_busy || pred_req_seq == done) pthread_cond_wait(&pred_cv, &pred_mx);
+        req = pred_req_slot;
+        pthread_mutex_unlock(&pred_mx);
+
+        memset(&rep, 0, sizeof(rep));
+        coid = atomic_load(&pred_coid);
+        if (coid >= 0) {
+            if (MsgSend(coid, &req, sizeof(req), &rep, sizeof(rep)) == -1) {
+                /* the predictor is gone: the log thread connects again */
+                atomic_fetch_add(&pred_errors, 1);
+                atomic_store(&pred_coid, -1);
+                name_close(coid);
+            } else {
+                ok = rep.ok;
+            }
+        }
+        pthread_mutex_lock(&pred_mx);
+        done = req.seq;
+        pred_rep_seq = req.seq;
+        pred_rep_ok = ok;
+        pred_rep_u = rep.u;
+        pred_busy = 0;
+        pthread_cond_broadcast(&pred_cv);
+        pthread_mutex_unlock(&pred_mx);
+    }
+    return NULL;
 }
 
 /* ---- threads ---------------------------------------------------------------------- */
@@ -516,6 +576,17 @@ int main(int argc, char *argv[])
     seqlock_init(&sup_lock);
     spsc_init(&row_ring, row_buf, ROW_RING, sizeof(truck_row_t));
     spsc_init(&ev_ring, ev_buf, EV_RING, sizeof(event_row_t));
+    {
+        pthread_mutexattr_t ma;
+        pthread_condattr_t ca;
+
+        pthread_mutexattr_init(&ma);
+        pthread_mutexattr_setprotocol(&ma, PTHREAD_PRIO_INHERIT);
+        pthread_mutex_init(&pred_mx, &ma);
+        pthread_condattr_init(&ca);
+        pthread_condattr_setclock(&ca, CLOCK_MONOTONIC);
+        pthread_cond_init(&pred_cv, &ca);
+    }
 
     sigemptyset(&sigs);
     sigaddset(&sigs, SIGTERM);
@@ -571,6 +642,7 @@ int main(int argc, char *argv[])
         start_fifo(&th, prio_log, log_thread, NULL) != 0 ||
         start_fifo(&th, prio_net, tx_thread, NULL) != 0 ||
         (id > 0 && (start_fifo(&th, prio_net, rx_thread, NULL) != 0 ||
+                    start_fifo(&th, prio_ctrl, pred_thread, NULL) != 0 ||
                     start_fifo(&th, prio_ctrl, ctrl_thread, NULL) != 0 ||
                     start_fifo(&th, prio_sup, sup_thread, NULL) != 0))) {
         logmsg(PROG, "cannot start threads: %s", strerror(errno));
