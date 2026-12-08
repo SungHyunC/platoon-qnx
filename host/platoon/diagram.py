@@ -100,9 +100,10 @@ def draw(out: Path) -> Path:
     top, bot = 5.75, 3.3
     _box(ax, 0.5, bot, 2.8, top - bot)
     _title(ax, 0.7, top - 0.13, "lead", "user 820")
-    _lines(ax, 0.7, top - 0.55, ["drives the drive cycle", "(the lead's driver)"])
+    _lines(ax, 0.7, top - 0.55, ["no actuator device: the world", "moves the lead along the",
+                                 "drive cycle; this process reads", "its sensor, sends beacons"],
+           size=10)
     _pill(ax, 0.62, bot + 0.12, 2.56, 0.38, "beacons · FIFO 50 · 20 Hz")
-    _arrow(ax, (2.0, top), (2.0, wb), SAFE)
     _arrow(ax, (2.9, wb), (2.9, top))
     xs = [3.5, 7.55, 11.6]
     w = 3.85
