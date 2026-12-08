@@ -1,4 +1,4 @@
-/* Host test of qnx/common/lockfree.h with real threads. */
+/* Host test of qnx/common/lockfree.h with real threads (reused from SpotOn, same author). */
 #include <pthread.h>
 #include <stdio.h>
 

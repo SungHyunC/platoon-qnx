@@ -1,5 +1,7 @@
 /*
- * lockfree.h - the two lock-free structures spraysched uses between its threads.
+ * lockfree.h - the two lock-free structures the programs use between their threads.
+ * Reused unchanged from SpotOn (qnx/common/lockfree.h, same author), apart from this
+ * comment and the include guard.
  *
  *   seqlock: one writer publishes a small snapshot, readers copy it without ever
  *            blocking the writer. Reads are bounded: a reader that keeps colliding
@@ -9,8 +11,8 @@
  *
  * C11 atomics only, no OS calls: tested on the host by tests/test_lockfree.c.
  */
-#ifndef SPOTON_LOCKFREE_H
-#define SPOTON_LOCKFREE_H
+#ifndef PL_LOCKFREE_H
+#define PL_LOCKFREE_H
 
 #include <stdatomic.h>
 #include <stdint.h>
@@ -103,4 +105,4 @@ static inline int spsc_pop(spsc_t *q, void *item)
     return 1;
 }
 
-#endif /* SPOTON_LOCKFREE_H */
+#endif /* PL_LOCKFREE_H */
