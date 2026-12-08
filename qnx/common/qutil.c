@@ -35,13 +35,22 @@ void ns_to_timespec(int64_t ns, struct timespec *ts)
 
 void logmsg(const char *prog, const char *fmt, ...)
 {
+    char line[512];
     va_list ap;
+    int n, m;
 
-    fprintf(stderr, "%s: ", prog);
+    /* One write() per line: the programs share one log file under slm, and lines
+     * written piecewise by several processes at once would be interleaved. */
+    n = snprintf(line, sizeof(line), "%s: ", prog);
+    if (n < 0) return;
     va_start(ap, fmt);
-    vfprintf(stderr, fmt, ap);
+    m = vsnprintf(line + n, sizeof(line) - (size_t)n - 1, fmt, ap);
     va_end(ap);
-    fputc('\n', stderr);
+    if (m < 0) m = 0;
+    n += m;
+    if (n > (int)sizeof(line) - 2) n = (int)sizeof(line) - 2;
+    line[n++] = '\n';
+    (void)!write(STDERR_FILENO, line, (size_t)n);
 }
 
 int parse_ids(const char *text, uid_t *uid, gid_t *gid)

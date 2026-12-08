@@ -61,6 +61,7 @@ struct w_ocb;
 #define ROW_RING      16384   /* world rows: 400 per second with 4 trucks */
 #define EV_RING       1024
 #define MAX_CATCHUP   50      /* steps per wake-up when the physics thread is behind */
+#define LATE_EVENT_MS 2.0     /* a wake-up this late is also logged as an event */
 
 typedef struct w_ocb {
     iofunc_ocb_t hdr;
@@ -199,6 +200,12 @@ static void *physics_thread(void *arg)
             st.late_wakeups++;
             if (steps > st.max_catchup) st.max_catchup = steps;
             if (late_ms > st.max_late_ms) st.max_late_ms = late_ms;
+            if (late_ms >= LATE_EVENT_MS) { /* when, to compare with the trucks' logs */
+                event_row_t e;
+
+                event_set(&e, world_t_scn(&W, (double)now * 1e-9), 0, "world_late", late_ms);
+                if (!spsc_push(&ev_ring, &e)) atomic_fetch_add(&log_dropped, 1);
+            }
         }
         st.run = W.run;
         st.t_scn = world_t_scn(&W, (double)(t_base + (int64_t)k * dt_ns) * 1e-9);
