@@ -1,0 +1,10 @@
+run,config,seed,collisions,min_gap_m,min_time_gap_s,mean_time_gap_s,min_true_margin_m,true_violation_s,violation_episodes,max_unbraked_ms,sup_brake_events,sup_brake_s,sup_hold_s,cacc_share,fallback_s,emergency_s,deadman_s,peak_decel_mps2,l2_gain_max,pred_timeouts,beacon_age_p95_ms,delivered_share,late_wakeups,max_late_ms,log_dropped,kill_t_s,deadman_after_kill_ms,control_back_after_kill_ms,window_ctrl_age_max_ms,window_beacon_age_max_ms,window_delivered_share,flags,on_fallback_ms,beacon_gap_ms
+p5_kill_truck2_s1,p5_kill_truck2,1,0,14.54,1.009,1.067,3.08,0,0,0,0,0,0,0.9941,0,0,0.03,3.552,0.9715,13,73.1,1,290,34.07,0,30,0.8,28.8,33.8,103,1,host_stall,,
+p5_kill_truck2_s2,p5_kill_truck2,2,0,14.47,1.007,1.066,2.943,0,0,0,0,0,0,0.9948,0,0,0.03,3.548,0.9716,0,74,1,143,8.66,0,30,0.8,29.8,16.9,93,1,,,
+p5_kill_truck2_s3,p5_kill_truck2,3,0,14.48,1.006,1.066,2.799,0,0,0,0,0,0,0.9945,0,0,0.04,3.537,0.9741,43,74,1,327,8.594,0,30,0.6,46.6,14.1,132.6,1,,,
+p5_kill_pred_s1,p5_kill_pred,1,0,14.82,1.025,1.067,4.898,0,0,0,0,0,0,0.9994,0,0,0,3.559,0.9514,0,73.9,1,106,8.156,0,30,,,15,75.1,1,,40,
+p5_kill_pred_s2,p5_kill_pred,2,0,14.81,1.025,1.067,4.812,0,0,0,0,0,0,0.9998,0,0,0,3.547,0.9517,0,74,1,112,13.73,0,30,,,14.9,75.2,1,,30,
+p5_kill_pred_s3,p5_kill_pred,3,0,14.7,1.022,1.068,4.808,0,0,0,0,0,0,0.9994,0,0,0,3.49,0.9533,0,74,1,114,28.18,0,30,,,33.1,75.1,1,host_stall,30,
+p5_kill_v2v_s1,p5_kill_v2v,1,0,14.84,1.025,1.067,4.885,0,0,0,0,0,0,0.9994,0,0,0,3.55,0.952,0,74.9,1,154,8.827,0,30,,,15.1,124.1,1,,,61
+p5_kill_v2v_s2,p5_kill_v2v,2,0,14.81,1.025,1.067,4.826,0,0,0,0,0,0,0.9993,0,0,0,3.555,0.952,2,74,1,260,8.128,0,30,,,15.1,125.1,1,,,27
+p5_kill_v2v_s3,p5_kill_v2v,3,0,14.84,1.024,1.067,4.874,0,0,0,0,0,0,0.9991,0,0,0,3.536,0.9518,2,74,1,140,8.916,0,30,,,14.9,115.1,1,,,71

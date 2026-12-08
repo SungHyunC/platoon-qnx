@@ -281,9 +281,9 @@ def fig_p4(runs: Path, target: str) -> Path | None:
 def fig_timeout(runs: Path, target: str) -> Path | None:
     """P4 at load 15, the first set (DIR/<target>_set1) against the second: how old each
     controller's latest proposal was when its supervisor looked."""
-    cases = [(runs / f"{target}_set1" / "p4_hog15_s2",
+    cases = [(runs / f"{target}_set1" / "p4_hog15_s1",
               "first version: the controller's own MsgSend, 2 ms TimerTimeout"),
-             (runs / target / "p4_hog15_s2",
+             (runs / target / "p4_hog15_s1",
               "fixed: a thread of its own sends, the controller waits at most 2 ms")]
     if not all((d / "world.csv").exists() for d, _ in cases):
         return None
@@ -311,7 +311,7 @@ def fig_timeout(runs: Path, target: str) -> Path | None:
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="upper right", ncol=3, fontsize=8,
                bbox_to_anchor=(0.99, 1.03))
-    fig.suptitle("P4 at load 15, seed 2: before the fix, one controller hung in its call "
+    fig.suptitle("P4 at load 15, seed 1: before the fix, one controller hung in its call "
                  "to the starved predictor", x=0.01, ha="left", color=INK, fontsize=11,
                  y=1.03)
     return _save(fig, f"p4_timeout_{target}.png")

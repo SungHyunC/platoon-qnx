@@ -1,0 +1,8 @@
+run,config,seed,collisions,min_gap_m,min_time_gap_s,mean_time_gap_s,min_true_margin_m,true_violation_s,violation_episodes,max_unbraked_ms,sup_brake_events,sup_brake_s,sup_hold_s,cacc_share,fallback_s,emergency_s,deadman_s,peak_decel_mps2,l2_gain_max,pred_timeouts,beacon_age_p95_ms,delivered_share,late_wakeups,max_late_ms,log_dropped,window_ctrl_age_max_ms,window_beacon_age_max_ms,window_delivered_share,flags
+p4_hog15_s1,p4_hog15,1,0,14.78,1.024,1.066,4.918,0,0,0,0,0,0,1,0,0,0,3.551,0.9527,6000,74,1,6,1.635,0,5.6,75.2,1,
+p4_hog15_s2,p4_hog15,2,0,14.7,1.015,1.098,4.04,0,0,0,0,0,0,0.9584,0.39,0,0.21,3.535,1.002,6304,74,1,5736,80.57,0,42.4,120,1,host_stall
+p4_hog40_s1,p4_hog40,1,0,12.04,1.021,1.477,0.1204,0,0,0,5,0.2,0.29,0.7059,0,0,0,3.547,1.063,135,1.659e+04,1,9,8.226,0,5.7,2.005e+04,1,
+p4_hog40_s2,p4_hog40,2,0,12.07,1.02,1.478,-0.3193,0.12,1,32,6,0.3,0.32,0.7059,0,0,0,3.595,1.058,135,1.659e+04,1,0,0,0,5.3,2.005e+04,1,
+p4_hog58_s1,p4_hog58,1,0,19.41,1.012,1.402,0.5228,0,0,0,1,0.02,0.01,0.7001,59.85,0,0,3.257,1.029,0,1.659e+04,1,16,10.28,0,2e+04,2.005e+04,1,
+p4_hog58_s2,p4_hog58,2,0,19.37,0.9985,1.403,0.5988,0,0,0,1,0.03,0.01,0.7003,59.67,0,0,3.256,1.03,0,1.659e+04,1,8,50.68,0,2e+04,2.006e+04,1,host_stall
+p4_hog61_s1,p4_hog61,1,0,19.41,1.021,5.401,6.14,0,0,0,0,0,0,0.6995,0.03,0,59.73,2,1.276,0,74,1,2,10.82,0,,,0,

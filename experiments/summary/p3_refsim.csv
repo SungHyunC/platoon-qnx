@@ -1,0 +1,5 @@
+run,config,seed,collisions,min_gap_m,min_time_gap_s,mean_time_gap_s,min_true_margin_m,true_violation_s,violation_episodes,max_unbraked_ms,sup_brake_events,sup_brake_s,sup_hold_s,cacc_share,fallback_s,emergency_s,deadman_s,peak_decel_mps2,l2_gain_max,pred_timeouts,beacon_age_p95_ms,delivered_share,to_acc_max_s,back_to_cacc_max_s,flags
+p3_black_s1,p3_black,1,0,12.34,0.8859,1.067,-0.1324,0.03,1,5,6,0.64,0,0.949,0,0,0,4.409,1.053,0,74,0.9571,0.499,1.069,
+p3_black_s2,p3_black,2,0,12.06,0.8854,1.067,-0.1695,0.07,2,15,7,0.4,0,0.949,0,0,0,4.372,1.049,0,74,0.9571,0.499,1.069,
+p3_black_s3,p3_black,3,0,12.21,0.8861,1.067,-0.0635,0.02,1,5,6,0.66,0,0.949,0,0,0,4.412,1.046,0,74,0.9571,0.499,1.069,
+p3_black_nosup_s1,p3_black_nosup,1,0,6.283,0.4841,1.063,-12.64,5.66,2,3240,0,0,0,0.949,0,0,0,4.128,1.072,0,74,0.9571,0.499,1.069,

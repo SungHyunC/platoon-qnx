@@ -1,0 +1,210 @@
+[
+ {
+  "run": "p3_black_s1",
+  "config": "p3_black",
+  "seed": 1,
+  "collisions": 0,
+  "min_gap_m": 12.021,
+  "min_time_gap_s": 0.8843066966976494,
+  "mean_time_gap_s": 1.0668971867985695,
+  "min_true_margin_m": 0.10555872642622077,
+  "true_violation_s": 0.0,
+  "violation_episodes": 0,
+  "max_unbraked_ms": 0.0,
+  "sup_brake_events": 6,
+  "sup_brake_s": 0.56,
+  "sup_hold_s": 0.0,
+  "cacc_share": 0.9486190476190477,
+  "fallback_s": 0.0,
+  "emergency_s": 0.0,
+  "deadman_s": 0.0,
+  "peak_decel_mps2": 4.4044,
+  "l2_gain_max": 1.0484200038060836,
+  "pred_timeouts": 0,
+  "beacon_age_p95_ms": 75.0,
+  "delivered_share": 0.9571428571428572,
+  "late_wakeups": 61.0,
+  "max_late_ms": 8.206,
+  "log_dropped": 0.0,
+  "to_acc_s": [
+   0.4989999999999988,
+   0.45899999999999963,
+   0.4690000000000012
+  ],
+  "back_to_cacc_s": [
+   1.0889999999999986,
+   1.0390000000000015,
+   1.0589999999999975
+  ],
+  "to_acc_max_s": 0.4989999999999988,
+  "back_to_cacc_max_s": 1.0889999999999986,
+  "host_load_start": [
+   0.74,
+   1.46,
+   1.99
+  ],
+  "host_load_end": [
+   5.42,
+   2.62,
+   2.34
+  ],
+  "terminations": [],
+  "flags": ""
+ },
+ {
+  "run": "p3_black_s2",
+  "config": "p3_black",
+  "seed": 2,
+  "collisions": 0,
+  "min_gap_m": 12.137,
+  "min_time_gap_s": 0.8795931698442642,
+  "mean_time_gap_s": 1.0976964679494914,
+  "min_true_margin_m": -0.7904547943954476,
+  "true_violation_s": 0.25,
+  "violation_episodes": 2,
+  "max_unbraked_ms": 57.00000000000216,
+  "sup_brake_events": 8,
+  "sup_brake_s": 0.7,
+  "sup_hold_s": 0.0,
+  "cacc_share": 0.9169999999999999,
+  "fallback_s": 0.21000000000000002,
+  "emergency_s": 0.03,
+  "deadman_s": 0.38,
+  "peak_decel_mps2": 4.4071,
+  "l2_gain_max": 1.0470242086715587,
+  "pred_timeouts": 34,
+  "beacon_age_p95_ms": 79.08999999999979,
+  "delivered_share": 0.9568552253116012,
+  "late_wakeups": 4166.0,
+  "max_late_ms": 75.972,
+  "log_dropped": 0.0,
+  "to_acc_s": [
+   0.4989999999999988,
+   0.45899999999999963,
+   0.4690000000000012
+  ],
+  "back_to_cacc_s": [
+   1.0889999999999986,
+   1.0390000000000015,
+   1.0489999999999995
+  ],
+  "to_acc_max_s": 0.4989999999999988,
+  "back_to_cacc_max_s": 1.0889999999999986,
+  "host_load_start": [
+   5.42,
+   2.62,
+   2.34
+  ],
+  "host_load_end": [
+   10.77,
+   4.55,
+   3.01
+  ],
+  "terminations": [],
+  "flags": "host_stall"
+ },
+ {
+  "run": "p3_black_s3",
+  "config": "p3_black",
+  "seed": 3,
+  "collisions": 0,
+  "min_gap_m": 12.091,
+  "min_time_gap_s": 0.8842255068411066,
+  "mean_time_gap_s": 1.0667114856912463,
+  "min_true_margin_m": -0.07652009591843978,
+  "true_violation_s": 0.02,
+  "violation_episodes": 1,
+  "max_unbraked_ms": 0.0,
+  "sup_brake_events": 6,
+  "sup_brake_s": 0.76,
+  "sup_hold_s": 0.0,
+  "cacc_share": 0.9488095238095238,
+  "fallback_s": 0.0,
+  "emergency_s": 0.0,
+  "deadman_s": 0.0,
+  "peak_decel_mps2": 4.3926,
+  "l2_gain_max": 1.0503194027512688,
+  "pred_timeouts": 0,
+  "beacon_age_p95_ms": 75.0,
+  "delivered_share": 0.9571428571428572,
+  "late_wakeups": 10.0,
+  "max_late_ms": 5.781,
+  "log_dropped": 0.0,
+  "to_acc_s": [
+   0.4989999999999988,
+   0.45899999999999963,
+   0.4690000000000012
+  ],
+  "back_to_cacc_s": [
+   1.0790000000000006,
+   1.0489999999999995,
+   1.0489999999999995
+  ],
+  "to_acc_max_s": 0.4989999999999988,
+  "back_to_cacc_max_s": 1.0790000000000006,
+  "host_load_start": [
+   7.89,
+   5.03,
+   3.29
+  ],
+  "host_load_end": [
+   5.2,
+   4.87,
+   3.39
+  ],
+  "terminations": [],
+  "flags": ""
+ },
+ {
+  "run": "p3_black_nosup_s1",
+  "config": "p3_black_nosup",
+  "seed": 1,
+  "collisions": 0,
+  "min_gap_m": 6.293,
+  "min_time_gap_s": 0.4847082233853873,
+  "mean_time_gap_s": 1.0641699186147335,
+  "min_true_margin_m": -12.61414502331178,
+  "true_violation_s": 5.790000000000001,
+  "violation_episodes": 2,
+  "max_unbraked_ms": 3239.999999999995,
+  "sup_brake_events": 0,
+  "sup_brake_s": 0.0,
+  "sup_hold_s": 0.0,
+  "cacc_share": 0.9488095238095238,
+  "fallback_s": 0.0,
+  "emergency_s": 0.0,
+  "deadman_s": 0.0,
+  "peak_decel_mps2": 4.1503,
+  "l2_gain_max": 1.0787937623534414,
+  "pred_timeouts": 0,
+  "beacon_age_p95_ms": 75.1,
+  "delivered_share": 0.9571428571428572,
+  "late_wakeups": 8.0,
+  "max_late_ms": 1.58,
+  "log_dropped": 0.0,
+  "to_acc_s": [
+   0.48999999999999844,
+   0.5,
+   0.46000000000000085
+  ],
+  "back_to_cacc_s": [
+   1.0700000000000003,
+   1.0900000000000034,
+   1.0399999999999991
+  ],
+  "to_acc_max_s": 0.5,
+  "back_to_cacc_max_s": 1.0900000000000034,
+  "host_load_start": [
+   5.2,
+   4.87,
+   3.39
+  ],
+  "host_load_end": [
+   4.68,
+   4.78,
+   3.5
+  ],
+  "terminations": [],
+  "flags": ""
+ }
+]

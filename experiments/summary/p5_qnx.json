@@ -1,0 +1,525 @@
+[
+ {
+  "run": "p5_kill_truck2_s1",
+  "config": "p5_kill_truck2",
+  "seed": 1,
+  "collisions": 0,
+  "min_gap_m": 14.512,
+  "min_time_gap_s": 1.0106532836084596,
+  "mean_time_gap_s": 1.0658030545125137,
+  "min_true_margin_m": 3.145971318575995,
+  "true_violation_s": 0.0,
+  "violation_episodes": 0,
+  "max_unbraked_ms": 0.0,
+  "sup_brake_events": 0,
+  "sup_brake_s": 0.0,
+  "sup_hold_s": 0.0,
+  "cacc_share": 0.9949523809523809,
+  "fallback_s": 0.0,
+  "emergency_s": 0.0,
+  "deadman_s": 0.03,
+  "peak_decel_mps2": 3.5551,
+  "l2_gain_max": 0.9679832030266683,
+  "pred_timeouts": 0,
+  "beacon_age_p95_ms": 74.0,
+  "delivered_share": 1.0,
+  "late_wakeups": 0.0,
+  "max_late_ms": 0.0,
+  "log_dropped": 0.0,
+  "kill_t_s": 30.0001,
+  "deadman_after_kill_ms": 0.9000000000014552,
+  "control_back_after_kill_ms": 29.90000000000137,
+  "window_s": [
+   29.0,
+   40.0
+  ],
+  "window_ctrl_age_max_ms": 5.3,
+  "window_beacon_age_max_ms": 92.89999999999999,
+  "window_modes": [
+   "ACC",
+   "CACC"
+  ],
+  "window_delivered_share": 1.0,
+  "host_load_start": [
+   1.36,
+   3.04,
+   6.23
+  ],
+  "host_load_end": [
+   0.55,
+   2.36,
+   5.69
+  ],
+  "terminations": [
+   "truck2:9"
+  ],
+  "flags": ""
+ },
+ {
+  "run": "p5_kill_truck2_s2",
+  "config": "p5_kill_truck2",
+  "seed": 2,
+  "collisions": 0,
+  "min_gap_m": 14.494,
+  "min_time_gap_s": 1.0085993852801851,
+  "mean_time_gap_s": 1.0657098622050167,
+  "min_true_margin_m": 3.0620495151634373,
+  "true_violation_s": 0.0,
+  "violation_episodes": 0,
+  "max_unbraked_ms": 0.0,
+  "sup_brake_events": 0,
+  "sup_brake_s": 0.0,
+  "sup_hold_s": 0.0,
+  "cacc_share": 0.9948095238095238,
+  "fallback_s": 0.0,
+  "emergency_s": 0.0,
+  "deadman_s": 0.03,
+  "peak_decel_mps2": 3.5491,
+  "l2_gain_max": 0.9697439248129548,
+  "pred_timeouts": 0,
+  "beacon_age_p95_ms": 74.0,
+  "delivered_share": 1.0,
+  "late_wakeups": 32.0,
+  "max_late_ms": 6.187,
+  "log_dropped": 0.0,
+  "kill_t_s": 30.0002,
+  "deadman_after_kill_ms": 0.8000000000016882,
+  "control_back_after_kill_ms": 28.80000000000038,
+  "window_s": [
+   29.0,
+   40.0
+  ],
+  "window_ctrl_age_max_ms": 6.4,
+  "window_beacon_age_max_ms": 93.10000000000001,
+  "window_modes": [
+   "ACC",
+   "CACC"
+  ],
+  "window_delivered_share": 1.0,
+  "host_load_start": [
+   0.55,
+   2.36,
+   5.69
+  ],
+  "host_load_end": [
+   0.77,
+   2.02,
+   5.26
+  ],
+  "terminations": [
+   "truck2:9"
+  ],
+  "flags": ""
+ },
+ {
+  "run": "p5_kill_truck2_s3",
+  "config": "p5_kill_truck2",
+  "seed": 3,
+  "collisions": 0,
+  "min_gap_m": 14.526,
+  "min_time_gap_s": 1.0068382349432374,
+  "mean_time_gap_s": 1.0659301169007551,
+  "min_true_margin_m": 3.0396582080923267,
+  "true_violation_s": 0.0,
+  "violation_episodes": 0,
+  "max_unbraked_ms": 0.0,
+  "sup_brake_events": 0,
+  "sup_brake_s": 0.0,
+  "sup_hold_s": 0.0,
+  "cacc_share": 0.995,
+  "fallback_s": 0.0,
+  "emergency_s": 0.0,
+  "deadman_s": 0.02,
+  "peak_decel_mps2": 3.5383,
+  "l2_gain_max": 0.9728609668899553,
+  "pred_timeouts": 0,
+  "beacon_age_p95_ms": 74.0,
+  "delivered_share": 1.0,
+  "late_wakeups": 2.0,
+  "max_late_ms": 2.868,
+  "log_dropped": 0.0,
+  "kill_t_s": 30.0004,
+  "deadman_after_kill_ms": 0.6000000000021544,
+  "control_back_after_kill_ms": 29.60000000000207,
+  "window_s": [
+   29.0,
+   40.0
+  ],
+  "window_ctrl_age_max_ms": 5.3,
+  "window_beacon_age_max_ms": 103.1,
+  "window_modes": [
+   "ACC",
+   "CACC"
+  ],
+  "window_delivered_share": 1.0,
+  "host_load_start": [
+   0.77,
+   2.02,
+   5.26
+  ],
+  "host_load_end": [
+   0.84,
+   1.72,
+   4.85
+  ],
+  "terminations": [
+   "truck2:9"
+  ],
+  "flags": ""
+ },
+ {
+  "run": "p5_kill_pred_s1",
+  "config": "p5_kill_pred",
+  "seed": 1,
+  "collisions": 0,
+  "min_gap_m": 14.815,
+  "min_time_gap_s": 1.0250148683475409,
+  "mean_time_gap_s": 1.066811735800556,
+  "min_true_margin_m": 4.891151630235992,
+  "true_violation_s": 0.0,
+  "violation_episodes": 0,
+  "max_unbraked_ms": 0.0,
+  "sup_brake_events": 0,
+  "sup_brake_s": 0.0,
+  "sup_hold_s": 0.0,
+  "cacc_share": 1.0,
+  "fallback_s": 0.0,
+  "emergency_s": 0.0,
+  "deadman_s": 0.0,
+  "peak_decel_mps2": 3.5533,
+  "l2_gain_max": 0.9515160595298109,
+  "pred_timeouts": 0,
+  "beacon_age_p95_ms": 74.0,
+  "delivered_share": 1.0,
+  "late_wakeups": 0.0,
+  "max_late_ms": 0.0,
+  "log_dropped": 0.0,
+  "kill_t_s": 30.0001,
+  "on_fallback_ms": 39.99999999999915,
+  "window_s": [
+   29.0,
+   40.0
+  ],
+  "window_ctrl_age_max_ms": 5.3,
+  "window_beacon_age_max_ms": 75.2,
+  "window_modes": [
+   "CACC"
+  ],
+  "window_delivered_share": 1.0,
+  "host_load_start": [
+   0.84,
+   1.72,
+   4.85
+  ],
+  "host_load_end": [
+   0.8,
+   1.45,
+   4.46
+  ],
+  "terminations": [
+   "predictor:9"
+  ],
+  "flags": ""
+ },
+ {
+  "run": "p5_kill_pred_s2",
+  "config": "p5_kill_pred",
+  "seed": 2,
+  "collisions": 0,
+  "min_gap_m": 14.792,
+  "min_time_gap_s": 1.0250110648445052,
+  "mean_time_gap_s": 1.06682409832295,
+  "min_true_margin_m": 4.825127292708341,
+  "true_violation_s": 0.0,
+  "violation_episodes": 0,
+  "max_unbraked_ms": 0.0,
+  "sup_brake_events": 0,
+  "sup_brake_s": 0.0,
+  "sup_hold_s": 0.0,
+  "cacc_share": 1.0,
+  "fallback_s": 0.0,
+  "emergency_s": 0.0,
+  "deadman_s": 0.0,
+  "peak_decel_mps2": 3.5491,
+  "l2_gain_max": 0.9508340195763361,
+  "pred_timeouts": 0,
+  "beacon_age_p95_ms": 74.0,
+  "delivered_share": 1.0,
+  "late_wakeups": 0.0,
+  "max_late_ms": 0.0,
+  "log_dropped": 0.0,
+  "kill_t_s": 30.0001,
+  "on_fallback_ms": 30.000000000001137,
+  "window_s": [
+   29.0,
+   40.0
+  ],
+  "window_ctrl_age_max_ms": 5.2,
+  "window_beacon_age_max_ms": 75.2,
+  "window_modes": [
+   "CACC"
+  ],
+  "window_delivered_share": 1.0,
+  "host_load_start": [
+   0.8,
+   1.45,
+   4.46
+  ],
+  "host_load_end": [
+   0.47,
+   1.19,
+   4.11
+  ],
+  "terminations": [
+   "predictor:9"
+  ],
+  "flags": ""
+ },
+ {
+  "run": "p5_kill_pred_s3",
+  "config": "p5_kill_pred",
+  "seed": 3,
+  "collisions": 0,
+  "min_gap_m": 14.5,
+  "min_time_gap_s": 1.0190993942557807,
+  "mean_time_gap_s": 1.0676754142717535,
+  "min_true_margin_m": 4.891128267558994,
+  "true_violation_s": 0.0,
+  "violation_episodes": 0,
+  "max_unbraked_ms": 0.0,
+  "sup_brake_events": 0,
+  "sup_brake_s": 0.0,
+  "sup_hold_s": 0.0,
+  "cacc_share": 1.0,
+  "fallback_s": 0.0,
+  "emergency_s": 0.0,
+  "deadman_s": 0.0,
+  "peak_decel_mps2": 3.5562,
+  "l2_gain_max": 0.9534053640534806,
+  "pred_timeouts": 0,
+  "beacon_age_p95_ms": 74.0,
+  "delivered_share": 1.0,
+  "late_wakeups": 5.0,
+  "max_late_ms": 15.927,
+  "log_dropped": 0.0,
+  "kill_t_s": 30.0013,
+  "on_fallback_ms": 39.99999999999915,
+  "window_s": [
+   29.0,
+   40.0
+  ],
+  "window_ctrl_age_max_ms": 10.1,
+  "window_beacon_age_max_ms": 74.2,
+  "window_modes": [
+   "CACC"
+  ],
+  "window_delivered_share": 1.0,
+  "host_load_start": [
+   0.51,
+   1.18,
+   4.09
+  ],
+  "host_load_end": [
+   0.7,
+   1.08,
+   3.79
+  ],
+  "terminations": [
+   "predictor:9"
+  ],
+  "flags": ""
+ },
+ {
+  "run": "p5_kill_v2v_s1",
+  "config": "p5_kill_v2v",
+  "seed": 1,
+  "collisions": 0,
+  "min_gap_m": 14.493,
+  "min_time_gap_s": 1.0170532403906525,
+  "mean_time_gap_s": 1.0675323374710093,
+  "min_true_margin_m": 2.3301020061506748,
+  "true_violation_s": 0.0,
+  "violation_episodes": 0,
+  "max_unbraked_ms": 0.0,
+  "sup_brake_events": 0,
+  "sup_brake_s": 0.0,
+  "sup_hold_s": 0.0,
+  "cacc_share": 0.9985238095238095,
+  "fallback_s": 0.01,
+  "emergency_s": 0.0,
+  "deadman_s": 0.0,
+  "peak_decel_mps2": 3.5577,
+  "l2_gain_max": 0.959795388519682,
+  "pred_timeouts": 0,
+  "beacon_age_p95_ms": 72.9,
+  "delivered_share": 1.0,
+  "late_wakeups": 4.0,
+  "max_late_ms": 148.475,
+  "log_dropped": 0.0,
+  "kill_t_s": 30.0011,
+  "beacon_gap_ms": 27.999999999998693,
+  "to_acc_s": [
+   null,
+   null,
+   null
+  ],
+  "back_to_cacc_after_kill_s": [
+   null,
+   null,
+   null
+  ],
+  "window_s": [
+   29.0,
+   40.0
+  ],
+  "window_ctrl_age_max_ms": 157.4,
+  "window_beacon_age_max_ms": 124.10000000000001,
+  "window_modes": [
+   "CACC",
+   "FALLBACK"
+  ],
+  "window_delivered_share": 1.0,
+  "host_load_start": [
+   0.7,
+   1.08,
+   3.79
+  ],
+  "host_load_end": [
+   0.69,
+   0.93,
+   3.49
+  ],
+  "terminations": [
+   "v2vlink:9"
+  ],
+  "flags": "host_stall"
+ },
+ {
+  "run": "p5_kill_v2v_s2",
+  "config": "p5_kill_v2v",
+  "seed": 2,
+  "collisions": 0,
+  "min_gap_m": 14.794,
+  "min_time_gap_s": 1.024772179978946,
+  "mean_time_gap_s": 1.0667832446836687,
+  "min_true_margin_m": 4.839042051962668,
+  "true_violation_s": 0.0,
+  "violation_episodes": 0,
+  "max_unbraked_ms": 0.0,
+  "sup_brake_events": 0,
+  "sup_brake_s": 0.0,
+  "sup_hold_s": 0.0,
+  "cacc_share": 1.0,
+  "fallback_s": 0.0,
+  "emergency_s": 0.0,
+  "deadman_s": 0.0,
+  "peak_decel_mps2": 3.5515,
+  "l2_gain_max": 0.9510684722179954,
+  "pred_timeouts": 0,
+  "beacon_age_p95_ms": 74.0,
+  "delivered_share": 1.0,
+  "late_wakeups": 0.0,
+  "max_late_ms": 0.0,
+  "log_dropped": 0.0,
+  "kill_t_s": 30.0013,
+  "beacon_gap_ms": 38.999999999997925,
+  "to_acc_s": [
+   null,
+   null,
+   null
+  ],
+  "back_to_cacc_after_kill_s": [
+   null,
+   null,
+   null
+  ],
+  "window_s": [
+   29.0,
+   40.0
+  ],
+  "window_ctrl_age_max_ms": 5.2,
+  "window_beacon_age_max_ms": 115.1,
+  "window_modes": [
+   "CACC"
+  ],
+  "window_delivered_share": 1.0,
+  "host_load_start": [
+   0.69,
+   0.93,
+   3.49
+  ],
+  "host_load_end": [
+   1.01,
+   1.02,
+   3.28
+  ],
+  "terminations": [
+   "v2vlink:9"
+  ],
+  "flags": ""
+ },
+ {
+  "run": "p5_kill_v2v_s3",
+  "config": "p5_kill_v2v",
+  "seed": 3,
+  "collisions": 0,
+  "min_gap_m": 14.837,
+  "min_time_gap_s": 1.022015626902077,
+  "mean_time_gap_s": 1.0673051905923325,
+  "min_true_margin_m": 4.859593701238996,
+  "true_violation_s": 0.0,
+  "violation_episodes": 0,
+  "max_unbraked_ms": 0.0,
+  "sup_brake_events": 0,
+  "sup_brake_s": 0.0,
+  "sup_hold_s": 0.0,
+  "cacc_share": 1.0,
+  "fallback_s": 0.0,
+  "emergency_s": 0.0,
+  "deadman_s": 0.0,
+  "peak_decel_mps2": 3.5397,
+  "l2_gain_max": 0.963728276224107,
+  "pred_timeouts": 0,
+  "beacon_age_p95_ms": 74.0,
+  "delivered_share": 1.0,
+  "late_wakeups": 0.0,
+  "max_late_ms": 0.0,
+  "log_dropped": 0.0,
+  "kill_t_s": 30.0012,
+  "beacon_gap_ms": 39.99999999999915,
+  "to_acc_s": [
+   null,
+   null,
+   null
+  ],
+  "back_to_cacc_after_kill_s": [
+   null,
+   null,
+   null
+  ],
+  "window_s": [
+   29.0,
+   40.0
+  ],
+  "window_ctrl_age_max_ms": 10.1,
+  "window_beacon_age_max_ms": 115.0,
+  "window_modes": [
+   "CACC"
+  ],
+  "window_delivered_share": 1.0,
+  "host_load_start": [
+   1.01,
+   1.02,
+   3.28
+  ],
+  "host_load_end": [
+   0.84,
+   0.97,
+   3.05
+  ],
+  "terminations": [
+   "v2vlink:9"
+  ],
+  "flags": ""
+ }
+]
