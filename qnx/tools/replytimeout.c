@@ -20,13 +20,21 @@
  * still waits for an earlier answer, the client does not wait at all. This is how the
  * platoon's trucks ask the predictor (qnx/truck/truck.c: pred_call, pred_thread).
  *
- * It prints every call that took longer than twice the timeout, and a summary.
+ * With -p a probe thread at SCHED_FIFO 30, above the load, asks procfs for the state of
+ * every thread of the process in the middle of the load (devctl DCMD_PROC_TIDSTATUS on
+ * /proc/self/ctl). No process is started and none ends for it, so it does not wait for
+ * anything that runs below the load.
+ *
+ * It prints every call that took longer than twice the timeout, a summary, and with -p
+ * what the probe saw.
  *
  * Build: qcc -Vgcc_ntox86_64 -std=gnu11 -Wall -Wextra -o replytimeout replytimeout.c
  * Run as root (SCHED_FIFO priorities):
- *     replytimeout [-u] [-s] [-c] [-n 4] [-d 3000] [-t 2000] [-w 20]
+ *     replytimeout [-u] [-s] [-c] [-p] [-n 4] [-d 3000] [-t 2000] [-w 20]
  */
+#include <devctl.h>
 #include <errno.h>
+#include <fcntl.h>
 #include <pthread.h>
 #include <sched.h>
 #include <stdatomic.h>
@@ -37,11 +45,17 @@
 #include <time.h>
 #include <unistd.h>
 #include <sys/neutrino.h>
+#include <sys/procfs.h>
+#include <sys/states.h>
 
-static int chid, coid, unblock_flag, sleep_mode, cv_mode, nload = 4;
+static int chid, coid, unblock_flag, sleep_mode, cv_mode, probe_mode, nload = 4;
 static int64_t load_ms = 3000, timeout_us = 2000, work_us = 20;
 static int64_t t_start;
 static atomic_int stop;
+
+/* who is who, for the probe */
+static pthread_t th_main, th_server, th_helper, th_probe, th_load[16];
+static char probe_out[1024];
 
 /* -c: the client and its helper */
 static pthread_mutex_t mx;
@@ -138,6 +152,65 @@ static void *helper(void *arg)
     return NULL;
 }
 
+static const char *role(pthread_t t)
+{
+    int i;
+
+    if (t == th_main) return "client";
+    if (t == th_server) return "server";
+    if (cv_mode && t == th_helper) return "helper";
+    if (probe_mode && t == th_probe) return "probe";
+    for (i = 0; i < nload; i++)
+        if (t == th_load[i]) return "load";
+    return "?";
+}
+
+static const char *state_name(unsigned s)
+{
+    switch (s) {
+    case STATE_DEAD: return "DEAD";
+    case STATE_RUNNING: return "RUNNING";
+    case STATE_READY: return "READY";
+    case STATE_SEND: return "SEND-blocked";
+    case STATE_RECEIVE: return "RECEIVE-blocked";
+    case STATE_REPLY: return "REPLY-blocked";
+    case STATE_NANOSLEEP: return "NANOSLEEP";
+    case STATE_MUTEX: return "MUTEX";
+    case STATE_CONDVAR: return "CONDVAR";
+    default: return "another state";
+    }
+}
+
+/* -p: in the middle of the load (or of the server's sleep with -s), the state of every
+ * thread of this process, from procfs, kept in probe_out for main to print */
+static void *probe(void *arg)
+{
+    debug_thread_t st;
+    pthread_t tid;
+    size_t len;
+    int fd;
+
+    (void)arg;
+    fifo(30);
+    sleep_until(t_start + 1000000000LL + load_ms * 500000LL);
+    len = (size_t)snprintf(probe_out, sizeof(probe_out), "probe at %.3f s:\n",
+                           (double)(now_ns() - t_start) / 1e9);
+    if ((fd = open("/proc/self/ctl", O_RDONLY)) == -1) {
+        snprintf(probe_out + len, sizeof(probe_out) - len, "  open: %s\n", strerror(errno));
+        return NULL;
+    }
+    for (tid = 1; len < sizeof(probe_out) - 80; tid = st.tid + 1) {
+        memset(&st, 0, sizeof(st));
+        st.tid = tid; /* this thread, or the next one that exists */
+        if (devctl(fd, DCMD_PROC_TIDSTATUS, &st, sizeof(st), NULL) != EOK) break;
+        len += (size_t)snprintf(probe_out + len, sizeof(probe_out) - len,
+                                "  thread %d  %-6s  priority %2u  %s\n", (int)st.tid,
+                                role(st.tid), st.priority, state_name(st.state));
+    }
+    close(fd);
+    return NULL;
+}
+
 /* one call of the client: 0 answered, ETIMEDOUT, EBUSY (-c: the helper is still busy,
  * not waited for) or another errno */
 static int call(void)
@@ -170,27 +243,28 @@ static int call(void)
 
 int main(int argc, char *argv[])
 {
-    pthread_t th;
     pthread_mutexattr_t ma;
     pthread_condattr_t ca;
     int opt, i, n = 0, ok = 0, timedout = 0, skipped = 0, other = 0;
     int64_t t, worst = 0, worst_at = 0;
 
-    while ((opt = getopt(argc, argv, "uscn:d:t:w:")) != -1) {
+    while ((opt = getopt(argc, argv, "uscpn:d:t:w:")) != -1) {
         switch (opt) {
         case 'u': unblock_flag = 1; break;
         case 's': sleep_mode = 1; break;
         case 'c': cv_mode = 1; break;
+        case 'p': probe_mode = 1; break;
         case 'n': nload = atoi(optarg); break;
         case 'd': load_ms = atoll(optarg); break;
         case 't': timeout_us = atoll(optarg); break;
         case 'w': work_us = atoll(optarg); break;
         default:
-            fprintf(stderr, "usage: replytimeout [-u] [-s] [-c] [-n threads] [-d ms] [-t us] "
-                            "[-w us]\n");
+            fprintf(stderr, "usage: replytimeout [-u] [-s] [-c] [-p] [-n threads] [-d ms] "
+                            "[-t us] [-w us]\n");
             return 2;
         }
     }
+    if (nload < 0) nload = 0;
     if (nload > 16) nload = 16;
     if (sleep_mode) nload = 0;
     chid = ChannelCreate(_NTO_CHF_FIXED_PRIORITY | (unblock_flag ? _NTO_CHF_UNBLOCK : 0));
@@ -220,9 +294,11 @@ int main(int argc, char *argv[])
                1.0 + (double)load_ms / 1000.0);
     fflush(stdout);
     t_start = now_ns();
-    pthread_create(&th, NULL, server, NULL);
-    if (cv_mode) pthread_create(&th, NULL, helper, NULL);
-    for (i = 0; i < nload; i++) pthread_create(&th, NULL, load, NULL);
+    th_main = pthread_self();
+    pthread_create(&th_server, NULL, server, NULL);
+    if (cv_mode) pthread_create(&th_helper, NULL, helper, NULL);
+    for (i = 0; i < nload; i++) pthread_create(&th_load[i], NULL, load, NULL);
+    if (probe_mode) pthread_create(&th_probe, NULL, probe, NULL);
     fifo(55);
     for (t = t_start + 10000000LL; t < t_start + 2000000000LL + load_ms * 1000000LL;
          t += 10000000LL) {
@@ -253,5 +329,9 @@ int main(int argc, char *argv[])
     if (cv_mode) printf("%d not waited for (the helper was still busy), ", skipped);
     printf("%d other errors; longest %.3f ms (call at %.3f s)\n", other, (double)worst / 1e6,
            (double)worst_at / 1e9);
+    if (probe_mode) {
+        pthread_join(th_probe, NULL);
+        printf("%s", probe_out);
+    }
     return 0;
 }
