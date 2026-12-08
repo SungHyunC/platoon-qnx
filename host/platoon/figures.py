@@ -292,24 +292,26 @@ def fig_p5(runs: Path, target: str) -> Path | None:
         m = (d["t"] >= t0) & (d["t"] <= t1)
         ax1.plot(d["t"][m], d["a"][m], color=SLOT[i - 1], label=f"truck {i}")
         ax2.plot(d["t"][m], d["gap"][m], color=SLOT[i - 1], label=f"truck {i}")
-    marks = []
+    # the dead-man interval lasts tens of milliseconds: one line, and the times in words
+    lines = []
     if tk is not None:
-        marks.append((tk, "SIGKILL to truck 2"))
-    for e in run.events:
-        if e["truck"] == 2 and e["event"] in ("deadman_gone", "ctrl_resume") and \
-                t0 <= e["t"] <= t1:
-            marks.append((e["t"], {"deadman_gone": "dead-man braking",
-                                   "ctrl_resume": "restarted truck 2 in control"}[e["event"]]))
-    for k, (t, label) in enumerate(marks):
         for ax in (ax1, ax2):
-            ax.axvline(t, color=INK2, lw=0.8, zorder=1)
-        ax1.annotate(label, (t, 1.0), xycoords=("data", "axes fraction"),
-                     xytext=(3, -10 - 10 * k), textcoords="offset points", fontsize=8,
-                     color=INK)
+            ax.axvline(tk, color=INK2, lw=0.8, zorder=1)
+        lines.append(f"SIGKILL to truck 2's process at {tk:.3f} s (grey line)")
+        for what, text in (("deadman_gone", "the world brakes it (dead-man) {} ms later"),
+                           ("ctrl_resume", "a new truck 2 process drives {} ms after the kill")):
+            te = next((e["t"] for e in run.events
+                       if e["truck"] == 2 and e["event"] == what and e["t"] >= tk), None)
+            if te is not None:
+                lines.append(text.format(f"{(te - tk) * 1e3:.1f}"))
+    if lines:
+        ax2.text(0.02, 0.06, "\n".join(lines), transform=ax2.transAxes, ha="left",
+                 va="bottom", fontsize=8, color=INK, linespacing=1.5,
+                 bbox={"fc": "white", "ec": "none", "pad": 2})
     ax1.set_ylabel("acceleration, m/s²")
     ax2.set_ylabel("gap to the truck ahead, m")
     ax2.set_xlabel("scenario time, s")
-    ax1.legend(loc="lower right", fontsize=8, ncol=3)
+    ax1.legend(loc="lower left", fontsize=8, ncol=3)
     fig.suptitle("P5: the middle truck's process is killed while the lead brakes hard",
                  x=0.01, ha="left", color=INK, fontsize=11)
     return _save(fig, f"p5_kill_truck2_{target}.png")
