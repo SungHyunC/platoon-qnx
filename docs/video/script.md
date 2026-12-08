@@ -70,7 +70,7 @@ Picture: replay of `video_kill_truck2`, a run made for the video with the settin
 
 > We send SIGKILL to truck 2's process at 30 seconds. Its connection to the actuator
 > closes, and the world brakes the truck within a millisecond. slm starts a new
-> process, which drives 30 milliseconds after the kill: first on radar, then with
+> process, which drives within 30 milliseconds of the kill: first on radar, then with
 > beacons again.
 
 ## 7 · 1:43 · CPU load (12 s)
