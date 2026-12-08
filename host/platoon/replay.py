@@ -2,25 +2,30 @@
 
     python -m platoon.replay RUN_DIR OUT_DIR [--t0 26] [--t1 40] [--fps 24]
                              [--title TEXT] [--caption T:TEXT] [--bottom PX]
-                             [--slow T0:T1:SPEED] [--encode OUT.mp4] [--ffmpeg PATH]
+                             [--slow T0:T1:SPEED] [--term] [--encode OUT.mp4]
+                             [--ffmpeg PATH]
 
 Draws one PNG per frame (1920x1080) from the run's logs: every truck at its logged
 position, coloured by what drives it (supervisor mode, or the world's dead-man
 braking), the gaps and speeds, the run's events as captions, and the gaps over time
 with a cursor. --bottom leaves a blank band of that many pixels at the bottom (for
 subtitles). --slow plays scenario time T0..T1 at SPEED (0.04 = 25 times slower) and
-says so on the frames. --encode joins the frames with ffmpeg (H.264). This is a
-replay of logged data, not a screen recording, and the frames say so.
+says so on the frames. --term adds a panel with what the run's fault lines printed on
+the guest (faultN.log, see platoon.qnx), each output line shown from the scenario time
+it names. --encode joins the frames with ffmpeg (H.264). This is a replay of logged
+data, not a screen recording, and the frames say so.
 """
 
 from __future__ import annotations
 
 import argparse
+import re
 import subprocess
 import sys
 from pathlib import Path
 
 import matplotlib
+import yaml
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
@@ -66,10 +71,51 @@ def frame_times(t0: float, t1: float, fps: int,
     return out
 
 
+# the scenario time a line of platoonctl's output names: "t   30.001 s  truck 2 ..."
+# (watch) or "... at scenario time 30.0002 s" (kill)
+TERM_TIME = re.compile(r"^t\s+(-?[0-9.]+) s\b|scenario time (-?[0-9.]+) s\b")
+
+
+def read_term(run_dir: Path) -> tuple[list[str], list[tuple[float, str]]]:
+    """The run's fault command lines, and the lines they printed on the guest with the
+    scenario time each names (lines that name none are left out)."""
+    info = yaml.safe_load((run_dir / "run.yaml").read_text())
+    cmds = list(info.get("faults") or [])
+    out: list[tuple[float, str]] = []
+    for n in range(1, len(cmds) + 1):
+        p = run_dir / f"fault{n}.log"
+        for ln in p.read_text().splitlines() if p.exists() else []:
+            m = TERM_TIME.search(ln)
+            if m:
+                out.append((float(m.group(1) or m.group(2)), ln.rstrip()))
+    return cmds, sorted(out, key=lambda x: x[0])
+
+
+def _term_panel(fig, rect: tuple[float, float, float, float], cmds: list[str],
+                lines: list[tuple[float, str]], t: float) -> None:
+    ax = fig.add_axes(rect)
+    ax.axis("off")
+    ax.add_patch(FancyBboxPatch((0, 0), 1, 1, boxstyle="round,pad=0,rounding_size=0.02",
+                                transform=ax.transAxes, fc="#f4f4f4", ec="none"))
+    ax.text(0.02, 0.95, "printed on the guest (fault lines run as root in /data/platoon)",
+            transform=ax.transAxes, fontsize=12, color=INK2, va="top")
+    y = 0.95 - 0.085
+    for c in cmds:
+        ax.text(0.02, y, f"# {c}", transform=ax.transAxes, fontsize=11, color=INK2,
+                va="top", family="monospace")
+        y -= 0.075
+    shown = [txt for (te, txt) in lines if te <= t]
+    room = max(1, int((y - 0.02) / 0.075))
+    for q, txt in enumerate(shown[-room:]):
+        ax.text(0.02, y - 0.075 * q, txt, transform=ax.transAxes, fontsize=11,
+                color=INK, va="top", family="monospace")
+
+
 def render(run_dir: Path, out_dir: Path, t0: float, t1: float, fps: int, title: str,
            captions: list[tuple[float, str]] | None = None, bottom_px: int = 0,
-           slow: tuple[float, float, float] | None = None) -> int:
+           slow: tuple[float, float, float] | None = None, term: bool = False) -> int:
     run = runlog.load(run_dir)
+    cmds, term_lines = read_term(run_dir) if term else ([], [])
     out_dir.mkdir(parents=True, exist_ok=True)
     for old in out_dir.glob("f*.png"):
         old.unlink()
@@ -147,7 +193,7 @@ def render(run_dir: Path, out_dir: Path, t0: float, t1: float, fps: int, title: 
             ax.text(x_lo + 1, 3.0 - 0.34 * q, txt, fontsize=14,
                     color=INK if q == 0 else INK2)
         # gaps over time
-        ax2 = fig.add_axes((0.06, 0.08 + b, 0.6, 0.38 - b))
+        ax2 = fig.add_axes((0.06, 0.08 + b, 0.5 if term else 0.6, 0.38 - b))
         for i in range(1, run.n):
             d = true[i]
             m = (d["t"] >= t0 - 5) & (d["t"] <= t1)
@@ -166,10 +212,17 @@ def render(run_dir: Path, out_dir: Path, t0: float, t1: float, fps: int, title: 
         ax2.legend(loc="lower left", bbox_to_anchor=(0.0, 1.0), fontsize=12, ncol=3,
                    borderaxespad=0.2)
         # legend of the colours
-        fig.legend(handles=[Patch(color=MODE_COLOR[m], label=m)
-                            for m in ("CACC", "ACC", "FALLBACK", "EMERGENCY", "dead-man")],
-                   loc="lower left", bbox_to_anchor=(0.7, max(0.3, b + 0.12)), fontsize=14,
-                   title="what drives each follower", title_fontsize=14)
+        handles = [Patch(color=MODE_COLOR[m], label=m)
+                   for m in ("CACC", "ACC", "FALLBACK", "EMERGENCY", "dead-man")]
+        if term:
+            fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(0.6, 0.5),
+                       fontsize=13, ncol=3, title="what drives each follower",
+                       title_fontsize=13)
+            _term_panel(fig, (0.6, b + 0.02, 0.37, 0.37 - b), cmds, term_lines, t)
+        else:
+            fig.legend(handles=handles, loc="lower left",
+                       bbox_to_anchor=(0.7, max(0.3, b + 0.12)), fontsize=14,
+                       title="what drives each follower", title_fontsize=14)
         fig.savefig(out_dir / f"f{k:05d}.png", facecolor="white", dpi=100)
     plt.close(fig)
     return len(times)
@@ -194,6 +247,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--caption", action="append", default=[], metavar="T:TEXT")
     ap.add_argument("--bottom", type=int, default=0, metavar="PX")
     ap.add_argument("--slow", metavar="T0:T1:SPEED")
+    ap.add_argument("--term", action="store_true")
     ap.add_argument("--encode", type=Path)
     ap.add_argument("--ffmpeg", default="ffmpeg")
     args = ap.parse_args(argv)
@@ -203,7 +257,7 @@ def main(argv: list[str] | None = None) -> int:
         caps.append((float(t), txt))
     slow = tuple(float(v) for v in args.slow.split(":")) if args.slow else None
     n = render(args.run_dir, args.out_dir, args.t0, args.t1, args.fps,
-               args.title or args.run_dir.name, caps, args.bottom, slow)
+               args.title or args.run_dir.name, caps, args.bottom, slow, args.term)
     print(f"{n} frames in {args.out_dir}")
     if args.encode:
         encode(args.out_dir, args.fps, args.encode, args.ffmpeg)

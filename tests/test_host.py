@@ -67,3 +67,32 @@ def test_standard_scenario_hard_brake() -> None:
     # the hard brake: -4 m/s^2 held between 30.5 and 32.5 s
     hard = (t >= 30.5) & (t <= 32.5)
     assert hard.any() and np.all(u[hard] == pytest.approx(-4.0))
+
+
+def test_replay_frame_times_slow_motion() -> None:
+    from platoon import replay
+
+    times = replay.frame_times(10.0, 11.0, 10, slow=(10.25, 10.55, 0.1))
+    t = [x for x, _ in times]
+    assert t[0] == 10.0 and np.all(np.diff(t) > 0) and t[-1] < 11.0
+    # inside the window a frame moves 0.01 s of scenario time instead of 0.1 s
+    slow = [x for x, s in times if s < 1.0]
+    assert 24 <= len(slow) <= 27
+    assert np.diff(slow) == pytest.approx(0.01)
+    assert all(10.25 <= x < 10.55 for x in slow)
+
+
+def test_replay_term_lines(tmp_path: Path) -> None:
+    from platoon import replay
+
+    (tmp_path / "run.yaml").write_text(
+        "faults:\n- bin/platoonctl kill 30 1\n- bin/platoonctl watch 26 40\n")
+    (tmp_path / "fault1.log").write_text("signal 9 to pid 7 at scenario time 30.0002 s\n")
+    (tmp_path / "fault2.log").write_text(
+        "t   26.001 s  truck 2  src truck    pid 7\n"
+        "t   30.001 s  truck 2  src truck -> deadman  pid 7 -> 0\n"
+        "no time on this line\n")
+    cmds, lines = replay.read_term(tmp_path)
+    assert cmds == ["bin/platoonctl kill 30 1", "bin/platoonctl watch 26 40"]
+    assert [t for t, _ in lines] == [26.001, 30.0002, 30.001]
+    assert lines[1][1].startswith("signal 9")
