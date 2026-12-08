@@ -5,7 +5,7 @@
 # The pure C core (../core) is compiled into every program unchanged; it is the same
 # code the host tests and the reference simulation build with gcc.
 #
-# Output: qnx/build/{world,truck,v2vlink,predictor,platoonctl,cpuhog}
+# Output: qnx/build/{world,truck,v2vlink,predictor,platoonctl,cpuhog,replytimeout}
 QCC     ?= qcc
 TARGET  ?= gcc_ntox86_64
 CFLAGS  ?= -O2 -g
@@ -17,7 +17,7 @@ CORE    := ../core/beacon.c ../core/cacc.c ../core/conf.c ../core/ff.c ../core/l
            ../core/supervisor.c ../core/truck_core.c ../core/vehicle.c ../core/world_core.c
 QCOMMON := common/qutil.c
 HDRS    := $(wildcard ../core/*.h common/*.h)
-PROGS   := world truck v2vlink predictor platoonctl cpuhog
+PROGS   := world truck v2vlink predictor platoonctl cpuhog replytimeout
 
 .PHONY: all clean check-env
 all: check-env $(addprefix $(BUILD)/,$(PROGS))
@@ -42,6 +42,9 @@ $(BUILD)/platoonctl: tools/platoonctl.c $(QCOMMON) $(HDRS) | $(BUILD)
 
 $(BUILD)/cpuhog: tools/cpuhog.c $(QCOMMON) $(HDRS) | $(BUILD)
 	$(QCC) $(CFLAGS) -o $@ tools/cpuhog.c $(QCOMMON)
+
+$(BUILD)/replytimeout: tools/replytimeout.c | $(BUILD)
+	$(QCC) $(CFLAGS) -o $@ tools/replytimeout.c
 
 $(BUILD):
 	mkdir -p $(BUILD)

@@ -13,7 +13,7 @@ OUT="$ROOT/qnx/build"
 (set +u; . "$QNX_SDP/qnxsdp-env.sh" >/dev/null; make -C "$ROOT/qnx")
 
 gput "$GUEST_DIR/bin" "$OUT/world" "$OUT/truck" "$OUT/v2vlink" "$OUT/predictor" \
-     "$OUT/platoonctl" "$OUT/cpuhog"
+     "$OUT/platoonctl" "$OUT/cpuhog" "$OUT/replytimeout"
 gput "$GUEST_DIR" "$ROOT/qnx/slm/platoon-slm.xml"
 # runs/: written by the processes of group 810 (pdev.h), new files keep the group
 groot "chmod 755 $GUEST_DIR/bin/*; chmod 644 $GUEST_DIR/platoon-slm.xml
