@@ -135,19 +135,22 @@ def draw(out: Path) -> Path:
     # bottom row
     _box(ax, 0.5, 0.5, 4.7, bt - 0.5)
     _title(ax, 0.7, bt - 0.13, "v2vlink", "SCHED_FIFO 50 · user 830")
-    _lines(ax, 0.7, bt - 0.55, ["the radio, emulated: delay, jitter,", "independent or bursty loss,",
-                          "blackouts", "io-sock runs at 21"])
+    _lines(ax, 0.7, bt - 0.55, ["the radio, emulated: delay, jitter,",
+                                "independent or bursty loss,", "blackouts",
+                                "io-sock runs at 21"])
     _box(ax, 5.45, 0.5, 5.1, bt - 0.5, edge=LEARNED, lw=2.0)
     _title(ax, 5.65, bt - 0.13, "predictor", "SCHED_SPORADIC 12, 6 over budget")
-    _lines(ax, 5.65, bt - 0.55, ["learned MLP: the predecessor's intended", "acceleration from late or lost beacons",
-                           "user 840, outside the platoon group", "fixed-priority channel (no inheritance)"])
+    _lines(ax, 5.65, bt - 0.55, ["learned MLP: the predecessor's intended",
+                                 "acceleration from late or lost beacons",
+                                 "user 840, outside the platoon group",
+                                 "fixed-priority channel (no inheritance)"])
     _arrow(ax, (hop, bot), (hop, bt), LEARNED)
     ax.text(hop + 0.1, (bus_y + bt) / 2, "MsgSend from each controller, 2 ms TimerTimeout",
             fontsize=10, color=LEARNED, va="center")
     _box(ax, 10.8, 0.5, 4.7, bt - 0.5)
     _title(ax, 11.0, bt - 0.13, "slm", "System Launch and Monitor")
     _lines(ax, 11.0, bt - 0.55, ["starts world, then link and predictor,", "then the trucks",
-                           "restarts a component that dies,", "and only that one"])
+                                 "restarts a component that dies,", "and only that one"])
 
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=100, facecolor="white")
