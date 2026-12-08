@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # Start, stop and inspect the Platoon processes on the QNX guest.
 #
-# Usage: scripts/qnx_ctl.sh start | stop | status | threads | log [lines]
+# Usage: scripts/qnx_ctl.sh start | stop | status | threads | perms | log [lines]
 #
 #   start    the QNX System Launch and Monitor with qnx/slm/platoon-slm.xml, as a second
 #            slm instance with its own name (the image's own slm is left alone)
 #   status   the world's status, the processes and their users, slm's view
 #   threads  every thread with its policy and priority
+#   perms    who may drive truck 1: tries its actuator as the login user and as root
+#            while the platoon runs (expect "Permission denied", then "Resource busy")
 set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/qnx_env.sh"
 
@@ -45,6 +47,13 @@ case "${1:-}" in
     groot "[ -e $SLM_NAME ] && slmctl -n $SLM_NAME 'listall -v'; true"
     ;;
   threads) pidin_all '%a %b %N %h %p %J %B' ;;
+  perms)
+    # each command is echoed before its output; "$" is the login user, "#" is root
+    gssh "for c in 'ls -l /dev/platoon/1' 'id' '$BIN/platoonctl poke 1 0'; do
+            echo \"\$ \$c\"; sh -c \"\$c\" 2>&1; done; true"
+    groot "for c in 'id' '$BIN/platoonctl poke 1 0'; do
+             echo \"# \$c\"; sh -c \"\$c\" 2>&1; done; true"
+    ;;
   log)     groot "tail -n ${2:-40} $LOG" ;;
-  *) echo "usage: $0 start | stop | status | threads | log [lines]" >&2; exit 1 ;;
+  *) echo "usage: $0 start | stop | status | threads | perms | log [lines]" >&2; exit 1 ;;
 esac

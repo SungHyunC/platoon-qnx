@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -56,12 +57,15 @@ def run(name: str, overrides: dict[str, Any] | None = None, scn: str = "standard
                                 timespec="seconds")}
     info.update(git_state())
     info.update(meta or {})
+    # the host's load average (1, 5, 15 min): other work on the host delays the guest
+    info["host_load_start"] = [round(x, 2) for x in os.getloadavg()]
     cmd = ["bash", str(ROOT / "scripts" / "qnx_run.sh"), str(run_dir)]
     for f in faults:
         cmd += ["-f", f]
     r = subprocess.run(cmd, capture_output=True, text=True)
     (run_dir / "qnx_run.out").write_text(r.stdout + r.stderr)
     info["qnx_run_rc"] = r.returncode
+    info["host_load_end"] = [round(x, 2) for x in os.getloadavg()]
     # the guest's copy of the inputs comes back with the logs; keep ours as the record
     (run_dir / "run.yaml").write_text(yaml.safe_dump(info, sort_keys=False))
     if r.returncode != 0:

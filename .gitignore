@@ -30,3 +30,4 @@ experiments/data/
 .DS_Store
 .platoon.env
 .guest_ip
+codelab/build/

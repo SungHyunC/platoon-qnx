@@ -36,6 +36,9 @@ ROOT = config.ROOT
 RUNS = ROOT / "experiments" / "runs"
 SUMMARY = ROOT / "experiments" / "summary"
 PAUSE = Path(os.environ.get("PLATOON_PAUSE", str(Path.home() / ".platoon_pause")))
+# A run starts only when the host's 1-minute load average is below this: the guest's
+# virtual CPUs are threads of the host, and other work on the host delays them.
+MAX_LOAD = float(os.environ.get("PLATOON_MAX_LOAD", "8"))
 
 HOG = "bin/platoonctl wait 25 && bin/cpuhog -n 4 -p {p} -d 20"
 KILL_TRUCK = "bin/platoonctl wait 20 && bin/platoonctl kill 30 $(bin/platoonctl pid {i})"
@@ -252,6 +255,14 @@ def wait_if_paused() -> None:
         time.sleep(5)
     if said:
         print("resumed", flush=True)
+    said = False
+    while os.getloadavg()[0] > MAX_LOAD:
+        if not said:
+            print(f"waiting: host load {os.getloadavg()[0]:.1f} > {MAX_LOAD:g}", flush=True)
+            said = True
+        time.sleep(10)
+    if said:
+        print(f"host load {os.getloadavg()[0]:.1f}: going on", flush=True)
 
 
 def run_one(c: Config, name: str, seed: int, target: str, out_root: Path) -> dict[str, Any]:
@@ -284,6 +295,14 @@ def summary_row(c: Config, name: str, seed: int, run_dir: Path) -> dict[str, Any
         if k in run.health:
             row[k] = run.health[k]
     row.update(extras(c, run_dir))
+    rec = run_dir / "run.yaml"
+    if rec.exists():
+        import yaml
+
+        info = yaml.safe_load(rec.read_text()) or {}
+        for k in ("host_load_start", "host_load_end"):
+            if k in info:
+                row[k] = info[k]
     flags = []
     if run.health.get("log_dropped", 0) > 0:
         flags.append("log_dropped")
