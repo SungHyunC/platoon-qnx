@@ -64,8 +64,10 @@ ctrl:
   kv: 0.5
 
 ff:                      # feedforward: estimate of the predecessor's desired acceleration
-  kind: zoh              # none | zoh | ca | kalman | mlp
-  fallback: zoh          # used when the learned predictor does not answer in time
+  # none | zoh | ca | kalman | mlp. mlp is the learned predictor in its own process
+  # (constant-rate estimate plus a learned correction, host/platoon/train.py).
+  kind: mlp
+  fallback: ca           # used when the learned predictor does not answer in time
   max_age_s: 1.0
   max_extrap_s: 0.5
   u_lo: -6.0

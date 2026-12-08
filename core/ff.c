@@ -101,7 +101,7 @@ int ff_estimate(int kind, const ff_param_t *p, const ff_hist_t *h, double now, d
         float x[FF_MLP_NF];
 
         ff_mlp_features(h, now, x);
-        est = h->s[0].u + FF_U_SCALE * (double)mlp_forward(x);
+        est = clampd(est_ca(p, h, age), p->u_lo, p->u_hi) + FF_U_SCALE * (double)mlp_forward(x);
         break;
     }
     case FF_ZOH:

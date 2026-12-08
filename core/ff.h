@@ -10,7 +10,8 @@
  *   FF_CA      the newest value extrapolated with the slope of the newest two
  *   FF_KALMAN  Kalman filter over the history, constant-rate model, then
  *              extrapolated
- *   FF_MLP     small learned network (mlp.h); on QNX it runs in its own process
+ *   FF_MLP     FF_CA plus a correction from a small learned network (mlp.h); on QNX
+ *              it runs in its own process
  *
  * Extrapolation is limited to max_extrap_s and the result to [u_lo, u_hi]. Nothing
  * is estimated from a newest beacon older than max_age_s.
@@ -60,7 +61,9 @@ int ff_estimate(int kind, const ff_param_t *p, const ff_hist_t *h, double now, d
 #define FF_V_SCALE   25.0
 
 /* Features: u_j / 3, age_j / 0.5 for the newest K samples (the oldest repeated if
- * fewer), then a_0 / 3 and v_0 / 25. The network predicts (u(now) - u_0) / 3. */
+ * fewer), then a_0 / 3 and v_0 / 25. The network predicts (u(now) - u_ca) / 3, where
+ * u_ca is the FF_CA estimate (limited to [u_lo, u_hi]): it learns a correction to the
+ * constant-rate extrapolation, which is already good for fresh beacons. */
 void ff_mlp_features(const ff_hist_t *h, double now, float x[FF_MLP_NF]);
 
 #endif /* PL_FF_H */
