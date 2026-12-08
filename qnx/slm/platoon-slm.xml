@@ -1,0 +1,95 @@
+<?xml version="1.0"?>
+<!--
+  Platoon start-up and recovery with the QNX System Launch and Monitor (slm).
+
+  Order: world (road, sensor and actuator devices) -> v2vlink (radio) and predictor
+  (learned model) -> the lead and the three followers. Each component is restarted
+  when it exits abnormally. The dependencies are "stateless": they give the start
+  order, but the restart of one component does not restart the others. A restarted
+  truck opens its devices again and resumes; while it is away, its actuator brakes
+  (world: close of the writer's connection).
+
+  Every component starts as root for the one step that needs it (attaching path names)
+  and then drops to its own user (-U uid:gid; qnx/common/pdev.h):
+
+      world      uid 810, gid 810 "platoon"  owns the devices; /dev/platoon/<i>/accel
+                                             belongs to uid 820 + i, mode 0200
+      lead       uid 820, gid 810
+      truck i    uid 820 + i, gid 810        the only user that may write its actuator
+      v2vlink    uid 830, gid 810
+      predictor  uid 840, gid 840            not in the platoon group
+
+  Start on a running system (as root; scripts/qnx_ctl.sh does this):
+      slm -V -n /dev/slm-platoon -R 30/min /data/platoon/platoon-slm.xml
+-->
+<SLM:system>
+    <SLM:component name="world">
+        <SLM:command>/data/platoon/bin/world</SLM:command>
+        <SLM:args>-c /data/platoon/platoon.conf -U 810:810</SLM:args>
+        <SLM:waitfor wait="pathname">/dev/platoon/world</SLM:waitfor>
+        <SLM:repair>restart</SLM:repair>
+        <SLM:stop stop="signal">SIGTERM</SLM:stop>
+    </SLM:component>
+
+    <SLM:component name="v2vlink">
+        <SLM:depend state="stateless">world</SLM:depend>
+        <SLM:command>/data/platoon/bin/v2vlink</SLM:command>
+        <SLM:args>-c /data/platoon/platoon.conf -U 830:810</SLM:args>
+        <SLM:repair>restart</SLM:repair>
+        <SLM:stop stop="signal">SIGTERM</SLM:stop>
+    </SLM:component>
+
+    <SLM:component name="predictor">
+        <SLM:depend state="stateless">world</SLM:depend>
+        <SLM:command>/data/platoon/bin/predictor</SLM:command>
+        <SLM:args>-c /data/platoon/platoon.conf -U 840:840</SLM:args>
+        <SLM:waitfor wait="pathname">/dev/name/local/platoon/pred</SLM:waitfor>
+        <SLM:repair>restart</SLM:repair>
+        <SLM:stop stop="signal">SIGTERM</SLM:stop>
+    </SLM:component>
+
+    <SLM:component name="lead">
+        <SLM:depend state="stateless">v2vlink</SLM:depend>
+        <SLM:command>/data/platoon/bin/truck</SLM:command>
+        <SLM:args>-c /data/platoon/platoon.conf -i 0 -U 820:810</SLM:args>
+        <SLM:repair>restart</SLM:repair>
+        <SLM:stop stop="signal">SIGTERM</SLM:stop>
+    </SLM:component>
+
+    <SLM:component name="truck1">
+        <SLM:depend state="stateless">v2vlink</SLM:depend>
+        <SLM:depend state="stateless">predictor</SLM:depend>
+        <SLM:command>/data/platoon/bin/truck</SLM:command>
+        <SLM:args>-c /data/platoon/platoon.conf -i 1 -U 821:810</SLM:args>
+        <SLM:repair>restart</SLM:repair>
+        <SLM:stop stop="signal">SIGTERM</SLM:stop>
+    </SLM:component>
+
+    <SLM:component name="truck2">
+        <SLM:depend state="stateless">v2vlink</SLM:depend>
+        <SLM:depend state="stateless">predictor</SLM:depend>
+        <SLM:command>/data/platoon/bin/truck</SLM:command>
+        <SLM:args>-c /data/platoon/platoon.conf -i 2 -U 822:810</SLM:args>
+        <SLM:repair>restart</SLM:repair>
+        <SLM:stop stop="signal">SIGTERM</SLM:stop>
+    </SLM:component>
+
+    <SLM:component name="truck3">
+        <SLM:depend state="stateless">v2vlink</SLM:depend>
+        <SLM:depend state="stateless">predictor</SLM:depend>
+        <SLM:command>/data/platoon/bin/truck</SLM:command>
+        <SLM:args>-c /data/platoon/platoon.conf -i 3 -U 823:810</SLM:args>
+        <SLM:repair>restart</SLM:repair>
+        <SLM:stop stop="signal">SIGTERM</SLM:stop>
+    </SLM:component>
+
+    <SLM:module name="platoon">
+        <SLM:member>world</SLM:member>
+        <SLM:member>v2vlink</SLM:member>
+        <SLM:member>predictor</SLM:member>
+        <SLM:member>lead</SLM:member>
+        <SLM:member>truck1</SLM:member>
+        <SLM:member>truck2</SLM:member>
+        <SLM:member>truck3</SLM:member>
+    </SLM:module>
+</SLM:system>
