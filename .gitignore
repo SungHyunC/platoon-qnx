@@ -1,0 +1,32 @@
+# Never commit QNX SDP files, license files or VM images
+qnx800/
+*.qcow2
+*.img
+*.ifs
+*.vmdk
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Build outputs
+*.o
+*.so
+qnx/build/
+tests/build/
+
+# Runs: raw logs stay local; summaries in experiments/summary/ are committed
+experiments/runs/
+experiments/runs_dev/
+experiments/runs_video/
+experiments/data/
+*.f32
+
+# Local state
+.dupcheck/
+.DS_Store
+.platoon.env
+.guest_ip
