@@ -16,6 +16,11 @@
  *                                because the truck already drives it. (If no truck drives
  *                                it, the command is taken, and closing the device then
  *                                counts as that writer leaving: dead-man braking.)
+ *   platoonctl watch T0 T1       from scenario time T0 to T1, print who drives each
+ *                                truck as the world sees it (its source and the pid of
+ *                                its writer): every truck once, then a line whenever one
+ *                                of them changes. Polls the world every 2 ms; for
+ *                                watching a fault from the guest itself.
  *
  * A fault at a scenario time is then a shell line on the guest, for example
  *     platoonctl wait 20 && platoonctl kill 30 $(platoonctl pid 2)
@@ -127,6 +132,58 @@ static int cmd_pid(int truck)
     return 0;
 }
 
+#define WATCH_MAX 8
+
+/* The "truck I  src NAME ... pid P" lines of the world's status into src[] and pid[];
+ * returns 1 + the highest truck number seen. */
+static int parse_trucks(const char *buf, char src[][16], int *pid)
+{
+    const char *line = buf, *p;
+    char name[16];
+    int n = 0, i;
+
+    while ((line = strstr(line, "truck ")) != NULL) {
+        if (sscanf(line, "truck %d src %15s", &i, name) == 2 && i >= 0 && i < WATCH_MAX) {
+            snprintf(src[i], 16, "%s", name);
+            p = strstr(line, " pid ");
+            pid[i] = p != NULL ? atoi(p + 5) : 0;
+            if (i + 1 > n) n = i + 1;
+        }
+        line += 6;
+    }
+    return n;
+}
+
+static int cmd_watch(double t0, double t1)
+{
+    static char buf[4096];
+    char src[WATCH_MAX][16], prev[WATCH_MAX][16];
+    int pid[WATCH_MAX], prev_pid[WATCH_MAX], n, i, fd;
+    double t;
+
+    if ((fd = wait_until(t0, 300.0)) < 0) return 1;
+    memset(src, 0, sizeof(src));
+    memset(prev, 0, sizeof(prev));
+    for (i = 0; i < WATCH_MAX; i++) prev_pid[i] = pid[i] = -1;
+    while ((t = scn_now(fd)) <= t1) {
+        if (read_status(buf, sizeof(buf)) != 0) break;
+        n = parse_trucks(buf, src, pid);
+        for (i = 0; i < n; i++) {
+            if (prev_pid[i] == -1)
+                printf("t %8.3f s  truck %d  src %-8s pid %d\n", t, i, src[i], pid[i]);
+            else if (strcmp(src[i], prev[i]) != 0 || pid[i] != prev_pid[i])
+                printf("t %8.3f s  truck %d  src %s -> %s  pid %d -> %d\n", t, i, prev[i],
+                       src[i], prev_pid[i], pid[i]);
+            memcpy(prev[i], src[i], sizeof(prev[i]));
+            prev_pid[i] = pid[i];
+        }
+        fflush(stdout);
+        sleep_until_ns(mono_ns() + 2000000LL);
+    }
+    close(fd);
+    return 0;
+}
+
 static int cmd_poke(int truck, double u)
 {
     char path[64];
@@ -171,7 +228,9 @@ int main(int argc, char *argv[])
                         argc >= 5 ? atoi(argv[4]) : SIGKILL);
     if (argc >= 4 && strcmp(argv[1], "poke") == 0)
         return cmd_poke(atoi(argv[2]), strtod(argv[3], NULL));
+    if (argc >= 4 && strcmp(argv[1], "watch") == 0)
+        return cmd_watch(strtod(argv[2], NULL), strtod(argv[3], NULL));
     fprintf(stderr, "usage: platoonctl status | wait T [limit_s] | pid I | kill T PID [SIG] | "
-                    "poke I U\n");
+                    "poke I U | watch T0 T1\n");
     return 2;
 }
