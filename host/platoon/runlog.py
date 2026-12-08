@@ -1,7 +1,9 @@
 """Reading the files of one run (QNX guest or reference simulation).
 
 A run directory holds the inputs (platoon.conf, scenario.csv, run.yaml) and the logs
-(world.csv, truck<i>.csv, events.csv, v2v.csv) written by core/logrow.c.
+(world.csv, truck<i>.csv, events.csv, v2v.csv) written by core/logrow.c. On the QNX
+guest each truck process writes its own events to events_truck<i>.csv, and the world
+writes "done" (a few health counters) when the run is over.
 """
 
 from __future__ import annotations
@@ -66,6 +68,7 @@ class Run:
     path: Path
     conf: dict[str, str]
     meta: dict[str, Any]
+    health: dict[str, float]
     world: np.ndarray
     trucks: dict[int, np.ndarray]
     events: list[dict[str, Any]]
@@ -98,13 +101,24 @@ def load(path: str | Path) -> Run:
         if t is not None:
             trucks[i] = t
     events: list[dict[str, Any]] = []
-    if (path / "events.csv").exists():
-        with open(path / "events.csv", newline="") as f:
+    for ev_file in [path / "events.csv", *sorted(path.glob("events_truck*.csv"))]:
+        if not ev_file.exists():
+            continue
+        with open(ev_file, newline="") as f:
             for row in csv.DictReader(f):
                 try:
                     events.append({"t": float(row["t_s"]), "truck": int(row["truck"]),
                                    "event": row["event"], "value": float(row["value"])})
-                except (KeyError, ValueError):
+                except (KeyError, ValueError, TypeError):
                     continue
+    events.sort(key=lambda e: e["t"])
+    health: dict[str, float] = {}
+    if (path / "done").exists():
+        for line in (path / "done").read_text().splitlines():
+            k, _, v = line.partition(" ")
+            try:
+                health[k] = float(v)
+            except ValueError:
+                continue
     v2v = _load_csv(path / "v2v.csv")
-    return Run(path, conf, meta, world, trucks, events, v2v)
+    return Run(path, conf, meta, health, world, trucks, events, v2v)
