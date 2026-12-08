@@ -6,12 +6,24 @@
  *                                lead's sensor device every millisecond); exit 1 if the
  *                                limit passes first (default 300 s)
  *   platoonctl pid I             pid of the process that drives truck I's actuator
+ *   platoonctl kill T PID [SIG]  wait until the scenario time is T, send SIG (default
+ *                                SIGKILL) to PID and print the scenario time it was
+ *                                sent at
+ *   platoonctl poke I U          try to write one command U (m/s^2) to truck I's
+ *                                actuator and print what the device said. While the
+ *                                truck runs, the device refuses it: only truck I's user
+ *                                may open it for writing, and even root gets EBUSY
+ *                                because the truck already drives it. (If no truck drives
+ *                                it, the command is taken, and closing the device then
+ *                                counts as that writer leaving: dead-man braking.)
  *
  * A fault at a scenario time is then a shell line on the guest, for example
- *     platoonctl wait 30 && kill -9 $(platoonctl pid 2)
+ *     platoonctl wait 20 && platoonctl kill 30 $(platoonctl pid 2)
+ * (the wait first, so that truck 2 is surely connected when its pid is looked up).
  */
 #include <errno.h>
 #include <fcntl.h>
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -36,7 +48,18 @@ static int read_status(char *buf, size_t size)
     return 0;
 }
 
-static int cmd_wait(double t, double limit_s)
+/* The scenario time now: the lead's sensor sample (stamped with the world's clock) plus
+ * the time since; -1000 if unknown. */
+static double scn_now(int fd)
+{
+    sensor_view_t sv;
+
+    if (read(fd, &sv, sizeof(sv)) != (ssize_t)sizeof(sv) || sv.t_scn <= -999.0) return -1000.0;
+    return sv.t_scn + (mono_s() - sv.t);
+}
+
+/* Wait until the scenario time is t. Returns the open sensor descriptor, or -1. */
+static int wait_until(double t, double limit_s)
 {
     char path[64];
     int64_t end = mono_ns() + (int64_t)(limit_s * 1e9);
@@ -44,22 +67,46 @@ static int cmd_wait(double t, double limit_s)
 
     snprintf(path, sizeof(path), "%s/0/sensor", PDEV_DIR);
     while ((fd = open(path, O_RDONLY)) < 0) {
-        if (mono_ns() > end) return 1;
+        if (mono_ns() > end) return -1;
         sleep_until_ns(mono_ns() + 100000000LL);
     }
-    for (;;) {
-        sensor_view_t sv;
-
-        if (read(fd, &sv, sizeof(sv)) == (ssize_t)sizeof(sv) && sv.t_scn > -999.0 &&
-            sv.t_scn + (mono_s() - sv.t) >= t)
-            break;
+    while (scn_now(fd) < t) {
         if (mono_ns() > end) {
             close(fd);
-            return 1;
+            return -1;
         }
         sleep_until_ns(mono_ns() + 1000000LL);
     }
+    return fd;
+}
+
+static int cmd_wait(double t, double limit_s)
+{
+    int fd = wait_until(t, limit_s);
+
+    if (fd < 0) return 1;
     close(fd);
+    return 0;
+}
+
+static int cmd_kill(double t, int pid, int sig)
+{
+    int fd;
+    double sent;
+
+    if (pid <= 0) {
+        logmsg(PROG, "kill: no pid");
+        return 1;
+    }
+    if ((fd = wait_until(t, 300.0)) < 0) return 1;
+    if (kill(pid, sig) != 0) {
+        logmsg(PROG, "kill %d: %s", pid, strerror(errno));
+        close(fd);
+        return 1;
+    }
+    sent = scn_now(fd);
+    close(fd);
+    printf("signal %d to pid %d at scenario time %.4f s\n", sig, pid, sent);
     return 0;
 }
 
@@ -80,6 +127,30 @@ static int cmd_pid(int truck)
     return 0;
 }
 
+static int cmd_poke(int truck, double u)
+{
+    char path[64];
+    accel_cmd_t c;
+    int fd;
+
+    memset(&c, 0, sizeof(c));
+    c.u = u;
+    c.seq = 1;
+    snprintf(path, sizeof(path), "%s/%d/accel", PDEV_DIR, truck);
+    if ((fd = open(path, O_WRONLY)) < 0) {
+        printf("open %s for writing: %s\n", path, strerror(errno));
+        return 1;
+    }
+    if (write(fd, &c, sizeof(c)) != (ssize_t)sizeof(c)) {
+        printf("write to %s: %s\n", path, strerror(errno));
+        close(fd);
+        return 1;
+    }
+    printf("write to %s: accepted\n", path);
+    close(fd);
+    return 0;
+}
+
 int main(int argc, char *argv[])
 {
     static char buf[4096];
@@ -95,6 +166,12 @@ int main(int argc, char *argv[])
     if (argc >= 3 && strcmp(argv[1], "wait") == 0)
         return cmd_wait(strtod(argv[2], NULL), argc >= 4 ? strtod(argv[3], NULL) : 300.0);
     if (argc >= 3 && strcmp(argv[1], "pid") == 0) return cmd_pid(atoi(argv[2]));
-    fprintf(stderr, "usage: platoonctl status | wait T [limit_s] | pid I\n");
+    if (argc >= 3 && strcmp(argv[1], "kill") == 0)
+        return cmd_kill(strtod(argv[2], NULL), argc >= 4 ? atoi(argv[3]) : 0,
+                        argc >= 5 ? atoi(argv[4]) : SIGKILL);
+    if (argc >= 4 && strcmp(argv[1], "poke") == 0)
+        return cmd_poke(atoi(argv[2]), strtod(argv[3], NULL));
+    fprintf(stderr, "usage: platoonctl status | wait T [limit_s] | pid I | kill T PID [SIG] | "
+                    "poke I U\n");
     return 2;
 }

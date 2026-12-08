@@ -6,7 +6,7 @@
 # RUN_DIR holds platoon.conf (its run.dir is the guest's $GUEST_DIR/runs/latest) and
 # scenario.csv. The script stops whatever runs, uploads the inputs, starts the platoon
 # with slm, starts each -f line on the guest as root in the background (fault
-# injection, for example "bin/platoonctl wait 30 && kill -9 \$(bin/platoonctl pid 2)",
+# injection, for example "bin/platoonctl wait 20 && bin/platoonctl kill 30 \$(bin/platoonctl pid 2)",
 # run in $GUEST_DIR), waits for the world to write runs/latest/done, stops everything
 # and copies the run directory back into RUN_DIR.
 set -euo pipefail
