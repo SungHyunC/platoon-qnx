@@ -1,13 +1,16 @@
 """Replay a recorded run as video frames: the road seen from above, and the gaps.
 
     python -m platoon.replay RUN_DIR OUT_DIR [--t0 26] [--t1 40] [--fps 24]
-                             [--title TEXT] [--encode OUT.mp4] [--ffmpeg PATH]
+                             [--title TEXT] [--caption T:TEXT] [--bottom PX]
+                             [--slow T0:T1:SPEED] [--encode OUT.mp4] [--ffmpeg PATH]
 
 Draws one PNG per frame (1920x1080) from the run's logs: every truck at its logged
 position, coloured by what drives it (supervisor mode, or the world's dead-man
 braking), the gaps and speeds, the run's events as captions, and the gaps over time
-with a cursor. --encode joins the frames with ffmpeg (H.264). This is a replay of
-logged data, not a screen recording, and the frames say so.
+with a cursor. --bottom leaves a blank band of that many pixels at the bottom (for
+subtitles). --slow plays scenario time T0..T1 at SPEED (0.04 = 25 times slower) and
+says so on the frames. --encode joins the frames with ffmpeg (H.264). This is a
+replay of logged data, not a screen recording, and the frames say so.
 """
 
 from __future__ import annotations
@@ -52,8 +55,20 @@ def _events(run: runlog.Run, extra: list[tuple[float, str]]) -> list[tuple[float
     return sorted(out)
 
 
+def frame_times(t0: float, t1: float, fps: int,
+                slow: tuple[float, float, float] | None = None) -> list[tuple[float, float]]:
+    """Scenario time of each frame, with the speed it is played at."""
+    out, t = [], t0
+    while t < t1 - 1e-9:
+        speed = slow[2] if slow and slow[0] <= t < slow[1] else 1.0
+        out.append((t, speed))
+        t += speed / fps
+    return out
+
+
 def render(run_dir: Path, out_dir: Path, t0: float, t1: float, fps: int, title: str,
-           captions: list[tuple[float, str]] | None = None) -> int:
+           captions: list[tuple[float, str]] | None = None, bottom_px: int = 0,
+           slow: tuple[float, float, float] | None = None) -> int:
     run = runlog.load(run_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     for old in out_dir.glob("f*.png"):
@@ -64,7 +79,7 @@ def render(run_dir: Path, out_dir: Path, t0: float, t1: float, fps: int, title: 
     lengths = [runlog.conf_float(run.conf, "truck.length_m", i) for i in range(run.n)]
     lead_u = w[0]["u_mps2"]
     events = _events(run, captions or [])
-    times = np.arange(t0, t1, 1.0 / fps)
+    times = frame_times(t0, t1, fps, slow)
     win = (true[1]["t"] >= t0 - 5) & (true[1]["t"] <= t1)
     gmax = max(float(true[i]["gap"][win].max()) for i in true) * 1.1
     # one scale for the whole clip: the longest the platoon gets in it
@@ -74,16 +89,22 @@ def render(run_dir: Path, out_dir: Path, t0: float, t1: float, fps: int, title: 
     extent = float(np.max((w[0]["s_m"][:n] - w[last]["s_m"][:n])[m0[:n]])) + lengths[last]
     x_lo = -(extent + 10.0)
     plt.rcParams["savefig.bbox"] = "standard"
+    b = bottom_px / 1080.0
 
     fig = plt.figure(figsize=(19.2, 10.8), dpi=100)
-    for k, t in enumerate(times):
+    for k, (t, speed) in enumerate(times):
         fig.clf()
         j = {i: min(int(np.searchsorted(w[i]["t_s"], t)), len(w[i]) - 1) for i in w}
         lead_s = float(w[0]["s_m"][j[0]])
         fig.text(0.03, 0.955, title, fontsize=26, color=INK)
         fig.text(0.03, 0.925, "Replay of a recorded run on the QNX 8.0 guest (simulated "
-                 "trucks) · not a screen recording", fontsize=14, color=INK2)
-        fig.text(0.97, 0.955, f"t = {t:5.1f} s", fontsize=26, color=INK, ha="right",
+                 f"trucks) · not a screen recording · run {run_dir.name}", fontsize=14,
+                 color=INK2)
+        if speed < 1.0:
+            fig.text(0.97, 0.915, f"slowed down {1 / speed:.0f} times", fontsize=16,
+                     color=INK, ha="right", weight="bold")
+        fig.text(0.97, 0.955, f"t = {t:6.3f} s" if speed < 1.0 else f"t = {t:5.1f} s",
+                 fontsize=26, color=INK, ha="right",
                  family="monospace")
         # the road, in the lead's frame
         ax = fig.add_axes((0.03, 0.56, 0.94, 0.32))
@@ -108,9 +129,9 @@ def render(run_dir: Path, out_dir: Path, t0: float, t1: float, fps: int, title: 
                                         fc=color, ec="none", zorder=3))
             ax.text(s - lengths[i] / 2, 0.5, f"{i}" if i else "L", color="white",
                     ha="center", va="center", fontsize=20, weight="bold", zorder=4)
-            ax.text(s - lengths[i] / 2, 1.45, f"{float(w[i]['v_mps'][j[i]]) * 3.6:4.0f} km/h",
+            ax.text(s - lengths[i] / 2, 1.35, f"{float(w[i]['v_mps'][j[i]]) * 3.6:4.0f} km/h",
                     ha="center", fontsize=14, color=INK)
-            ax.text(s - lengths[i] / 2, 1.95, label, ha="center", fontsize=12, color=INK2)
+            ax.text(s - lengths[i] / 2, 1.8, label, ha="center", fontsize=12, color=INK2)
             if prev_rear is not None:
                 gap = prev_rear - s
                 ax.annotate("", (s, -0.45), (prev_rear, -0.45),
@@ -123,10 +144,10 @@ def render(run_dir: Path, out_dir: Path, t0: float, t1: float, fps: int, title: 
                 color=INK)
         recent = [txt for (te, txt) in events if te <= t and t - te < 4.0]
         for q, txt in enumerate(reversed(recent[-3:])):
-            ax.text(x_lo + 1, 2.85 - 0.42 * q, txt, fontsize=15,
+            ax.text(x_lo + 1, 3.0 - 0.34 * q, txt, fontsize=14,
                     color=INK if q == 0 else INK2)
         # gaps over time
-        ax2 = fig.add_axes((0.06, 0.08, 0.6, 0.38))
+        ax2 = fig.add_axes((0.06, 0.08 + b, 0.6, 0.38 - b))
         for i in range(1, run.n):
             d = true[i]
             m = (d["t"] >= t0 - 5) & (d["t"] <= t1)
@@ -147,7 +168,7 @@ def render(run_dir: Path, out_dir: Path, t0: float, t1: float, fps: int, title: 
         # legend of the colours
         fig.legend(handles=[Patch(color=MODE_COLOR[m], label=m)
                             for m in ("CACC", "ACC", "FALLBACK", "EMERGENCY", "dead-man")],
-                   loc="lower left", bbox_to_anchor=(0.7, 0.3), fontsize=14,
+                   loc="lower left", bbox_to_anchor=(0.7, max(0.3, b + 0.12)), fontsize=14,
                    title="what drives each follower", title_fontsize=14)
         fig.savefig(out_dir / f"f{k:05d}.png", facecolor="white", dpi=100)
     plt.close(fig)
@@ -171,6 +192,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--fps", type=int, default=24)
     ap.add_argument("--title", default="")
     ap.add_argument("--caption", action="append", default=[], metavar="T:TEXT")
+    ap.add_argument("--bottom", type=int, default=0, metavar="PX")
+    ap.add_argument("--slow", metavar="T0:T1:SPEED")
     ap.add_argument("--encode", type=Path)
     ap.add_argument("--ffmpeg", default="ffmpeg")
     args = ap.parse_args(argv)
@@ -178,8 +201,9 @@ def main(argv: list[str] | None = None) -> int:
     for c in args.caption:
         t, _, txt = c.partition(":")
         caps.append((float(t), txt))
+    slow = tuple(float(v) for v in args.slow.split(":")) if args.slow else None
     n = render(args.run_dir, args.out_dir, args.t0, args.t1, args.fps,
-               args.title or args.run_dir.name, caps)
+               args.title or args.run_dir.name, caps, args.bottom, slow)
     print(f"{n} frames in {args.out_dir}")
     if args.encode:
         encode(args.out_dir, args.fps, args.encode, args.ffmpeg)
