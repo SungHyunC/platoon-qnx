@@ -228,14 +228,20 @@ static void *physics_thread(void *arg)
 
 static FILE *f_world, *f_ev;
 
+/* Write what the rings hold; once the files are closed (run over), drop it. */
 static void drain_logs(void)
 {
     world_row_t r;
     event_row_t e;
 
-    while (spsc_pop(&row_ring, &r)) world_csv_row(f_world, &r);
-    while (spsc_pop(&ev_ring, &e)) event_csv_row(f_ev, &e);
-    while (spsc_pop(&rm_ev_ring, &e)) event_csv_row(f_ev, &e);
+    while (spsc_pop(&row_ring, &r))
+        if (f_world != NULL) world_csv_row(f_world, &r);
+    while (spsc_pop(&ev_ring, &e))
+        if (f_ev != NULL) event_csv_row(f_ev, &e);
+    while (spsc_pop(&rm_ev_ring, &e))
+        if (f_ev != NULL) event_csv_row(f_ev, &e);
+    if (f_world != NULL) fflush(f_world);
+    if (f_ev != NULL) fflush(f_ev);
 }
 
 static void write_done(void)
@@ -263,10 +269,9 @@ static void *log_thread(void *arg)
     for (;;) {
         sleep_until_ns(mono_ns() + 50000000LL);
         drain_logs();
-        fflush(f_world);
-        fflush(f_ev);
         if (!done && atomic_load(&run_over)) {
-            /* the physics thread logs nothing more: close the files */
+            /* the run's rows are all in the rings now: write them and close the files.
+             * Events after this (late wake-ups, trucks leaving) are dropped. */
             sleep_until_ns(mono_ns() + 100000000LL);
             drain_logs();
             fclose(f_world);
@@ -275,15 +280,6 @@ static void *log_thread(void *arg)
             write_done();
             logmsg(PROG, "run over, logs written to %s", P.dir);
             done = 1;
-        }
-        if (done) {
-            /* rows that still come (none) and events of the dispatch loop are dropped */
-            event_row_t e;
-            world_row_t r;
-
-            while (spsc_pop(&row_ring, &r)) continue;
-            while (spsc_pop(&ev_ring, &e)) continue;
-            while (spsc_pop(&rm_ev_ring, &e)) continue;
         }
         if (atomic_load(&stop_req)) {
             if (!done) {
@@ -450,12 +446,18 @@ static FILE *open_log(const char *name, void (*header)(FILE *))
     char path[CONF_MAX_VALUE + 32];
     FILE *f;
 
+    /* Append: a world restarted by slm in the middle of a run must not wipe the logs
+     * of the run (the run is then invalid, and its logs show why). */
     snprintf(path, sizeof(path), "%s/%s", P.dir, name);
-    if ((f = fopen(path, "w")) == NULL) {
+    if ((f = fopen(path, "a")) == NULL) {
         logmsg(PROG, "%s: %s", path, strerror(errno));
         exit(EXIT_FAILURE);
     }
-    header(f);
+    {
+        struct stat st;
+
+        if (fstat(fileno(f), &st) == 0 && st.st_size == 0) header(f);
+    }
     return f;
 }
 
