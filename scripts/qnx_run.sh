@@ -37,7 +37,11 @@ groot "chmod 644 $GUEST_DIR/platoon.conf $GRUN/scenario.csv"
 n=0
 for f in "${FAULTS[@]+"${FAULTS[@]}"}"; do
   n=$((n + 1))
-  groot "cd $GUEST_DIR && nohup sh -c $(printf '%q' "$f") > $GRUN/fault$n.log 2>&1 < /dev/null &"
+  # Only the fault line goes into the background, with all its output redirected, so
+  # the ssh returns at once. ("cd DIR && line &" would put the cd in the background
+  # with it, in a shell that keeps the session's output open until the line ends, and
+  # the next fault line would start only then.)
+  groot "cd $GUEST_DIR || exit 1; nohup sh -c $(printf '%q' "$f") > $GRUN/fault$n.log 2>&1 < /dev/null &"
 done
 
 t0=$(date +%s)
