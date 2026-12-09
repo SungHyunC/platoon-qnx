@@ -1,0 +1,80 @@
+<template>
+  <style>
+    /*@CSS*/
+    #root { position: absolute; inset: 0; background: #ffffff; overflow: hidden; }
+    #s09-term { position: absolute; left: 96px; top: 200px; width: 1728px; height: 668px; padding: 30px 40px;
+                background: #f4f4f4; border-radius: 12px; font-family: "IBM Plex Mono", monospace; font-weight: 500;
+                font-size: 24px; line-height: 47px; color: #191919; }
+    #s09-term .tl { height: 47px; white-space: pre; }
+    #s09-term .cmd > span { display: inline-block; }
+    #s09-term .hl { box-shadow: inset 0 -4px 0 #191919; font-weight: 700; }
+    #s09-notes { position: absolute; left: 0; top: 0; }
+    #s09-notes div { position: absolute; left: 1040px; font-family: Roboto, sans-serif; font-weight: 500;
+                     font-size: 28px; line-height: 47px; color: #191919; white-space: nowrap; }
+  </style>
+  <div id="root" data-composition-id="s09" data-width="1920" data-height="1080">
+    <div class="head wide">
+      <h1 id="s09-title" class="title">Who may drive a truck</h1>
+      <p id="s09-prov" class="prov">Printed by the QNX 8.0 guest (<b>scripts/qnx_ctl.sh perms</b>): first as an
+        ordinary user ($), then as root (#), while the platoon runs</p>
+    </div>
+    <div id="s09-term">
+      <!--@TERM:perms-->
+    </div>
+    <div id="s09-notes">
+      <div id="s09-n1">← owner 821 is truck 1's user; write-only</div>
+      <div id="s09-n2">← another user</div>
+      <div id="s09-n3">← even root, while truck 1 holds it</div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      /*@LIB*/
+      var tl = gsap.timeline({ paused: true });
+      var lines = Array.prototype.slice.call(document.querySelectorAll("#s09-term .tl"));
+      function find(re) { for (var k = 0; k < lines.length; k++) if (re.test(lines[k].textContent)) return k; return -1; }
+      // mark what the narration names, in the guest's own words
+      function mark(k, s) {
+        if (k < 0) return;
+        var t = lines[k].textContent, i = t.indexOf(s);
+        if (i < 0) return;
+        lines[k].innerHTML = "";
+        lines[k].appendChild(document.createTextNode(t.slice(0, i)));
+        var h = document.createElement("span"); h.className = "hl"; h.textContent = s; lines[k].appendChild(h);
+        lines[k].appendChild(document.createTextNode(t.slice(i + s.length)));
+      }
+      var kAccel = find(/ accel$/), kDenied = find(/Permission denied/), kBusy = find(/Resource busy/);
+      mark(kAccel, "n-w-------  1 821"); mark(kDenied, "Permission denied"); mark(kBusy, "Resource busy");
+      // notes beside those lines
+      var top0 = 200 + 30;
+      [[kAccel, "#s09-n1"], [kDenied, "#s09-n2"], [kBusy, "#s09-n3"]].forEach(function (p) {
+        document.querySelector(p[1]).style.top = (top0 + p[0] * 47) + "px";
+      });
+      plqWordsIn(tl, document.getElementById("s09-title"), 0.1);
+      plqBlurIn(tl, ["#s09-prov"], 0.25, 0.25);
+      plqEnter(tl, ["#s09-term"], 0.2);
+      // the session plays at the narration's pace: a command types, its output appears at once
+      var at = { 0: 0.5, 4: 3.9, 6: 4.4, 8: 7.0, 10: 7.5 }, t = 0.5;
+      lines.forEach(function (ln, k) {
+        if (at[k] !== undefined) t = at[k];
+        if (/\bcmd\b/.test(ln.className)) {
+          var n = ln.textContent.length, d = Math.min(0.7, 0.025 * n);
+          var sp = document.createElement("span"); sp.textContent = ln.textContent; ln.textContent = ""; ln.appendChild(sp);
+          tl.fromTo(ln, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t);
+          tl.fromTo(sp, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: d,
+                    ease: "steps(" + n + ")" }, t);
+          t += d + 0.15;
+        } else {
+          tl.fromTo(ln, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t);
+          t += 0.05;
+        }
+      });
+      plqBlurIn(tl, ["#s09-n1"], 1.4, 0.3);
+      plqBlurIn(tl, ["#s09-n2"], 5.4, 0.3);
+      plqBlurIn(tl, ["#s09-n3"], 8.6, 0.3);
+      // the text leaves; the grey panel stays as the results' panel in the next scene
+      plqBlurOut(tl, ["#s09-title", "#s09-prov", "#s09-notes", "#s09-term .tl"], 10.84, 0.16);
+      window.__timelines["s09"] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,40 @@
+<template>
+  <style>
+    /*@CSS*/
+    #root { position: absolute; inset: 0; background: #ffffff; overflow: hidden; }
+    #s13-line { position: absolute; left: 96px; top: 640px; margin: 0; font-family: Roboto, sans-serif;
+                font-weight: 700; font-size: 50px; line-height: 1.15; color: #191919; white-space: nowrap; }
+    #s13-repo { position: absolute; left: 98px; top: 732px; margin: 0; font-family: "IBM Plex Mono", monospace;
+                font-weight: 500; font-size: 36px; line-height: 1.2; color: #191919; }
+    #s13-note { position: absolute; left: 98px; top: 792px; margin: 0; font-family: Roboto, sans-serif;
+                font-weight: 400; font-size: 30px; line-height: 1.2; color: #666666; }
+  </style>
+  <div id="root" data-composition-id="s13" data-width="1920" data-height="1080">
+    <div id="s13-stage" class="stage"></div>
+    <div class="head">
+      <p id="s13-prov" class="prov" style="margin: 0">A replay of run <b id="s13-run"></b> on the QNX 8.0 guest,
+        drawn from its logs</p>
+    </div>
+    <div id="s13-clock" class="clock"><span id="s13-clock-t" class="t"></span><span id="s13-clock-s" class="s"></span></div>
+    <h1 id="s13-line">AI helps; deterministic code on QNX keeps the trucks apart.</h1>
+    <p id="s13-repo">platoon-qnx · MIT licence</p>
+    <p id="s13-note">(simulation, not for real vehicles)</p>
+  </div>
+  <script>
+    (function () {
+      /*@LIB*/
+      var D = /*@DATA:end*/;
+      document.getElementById("s13-run").textContent = D.run;
+      var S = plqReplay({ id: "s13", D: D, dur: 5, road: { chart: null, strips: null } });
+      var tl = S.tl;
+      // the road comes back as the panel of scene 12 leaves; the card is the title's, mirrored
+      plqBlurIn(tl, [S.R.layers.road, S.R.layers.obj], 0, 0.3);
+      plqFadeIn(tl, ["#s13-prov", "#s13-clock"], 0.3, 0.4);
+      plqWordsIn(tl, document.getElementById("s13-line"), 0.4);
+      plqBlurIn(tl, ["#s13-repo"], 1.4, 0.3);
+      plqFadeIn(tl, ["#s13-note"], 1.8, 0.4);
+      S.draw(0);
+      window.__timelines["s13"] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,249 @@
+"""Build the HyperFrames compositions from src/ and data/.
+
+    python tools/build.py
+
+src/scenes/<id>.html are scene files with placeholders that this script fills:
+
+    /*@CSS*/            src/lib/common.css
+    /*@LIB*/            src/lib/road.js and src/lib/scene.js
+    /*@DATA:name*/      data/<name>.json, inline (a composition may not fetch files)
+    <!--@TERM:name-->   material/<name>.txt, one div per line, exactly as the guest
+                        printed it
+    <!--@ROWS:name-->   the same folder's <name>.txt as rows of two cells
+
+It writes compositions/<id>.html, compositions/captions.html (from src/captions.json)
+and index.html (the scene hosts, the captions host and, if assets/bgm/ holds a track,
+the music). The scene table below is the script's (docs/video/script.md): 14 scenes,
+177 s.
+"""
+
+from __future__ import annotations
+
+import html
+import json
+import re
+import sys
+from itertools import pairwise
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent.parent
+MATERIAL = HERE / "material"
+
+# id, start (s), length (s): the script's scene times
+SCENES = [
+    ("s00", 0, 5), ("s01", 5, 12), ("s02", 17, 20), ("s03", 37, 12), ("s04", 49, 12),
+    ("s05", 61, 18), ("s06", 79, 24), ("s07", 103, 12), ("s08", 115, 15), ("s09", 130, 11),
+    ("s10", 141, 13), ("s11", 154, 10), ("s12", 164, 8), ("s13", 172, 5),
+]
+TOTAL = 177
+MUSIC_VOLUME = 0.32  # a quiet bed under captions: no voice to duck for
+
+
+def data_json(name: str) -> str:
+    text = (HERE / "data" / f"{name}.json").read_text(encoding="utf-8")
+    json.loads(text)  # must parse
+    return text.replace("</", "<\\/")
+
+
+def term_lines(name: str) -> str:
+    lines = (MATERIAL / f"{name}.txt").read_text(encoding="utf-8").rstrip("\n").split("\n")
+    out = []
+    for k, ln in enumerate(lines):
+        cls = "tl cmd" if ln.startswith(("$ ", "# ")) else "tl"
+        out.append(f'<div class="{cls}" data-k="{k}">{html.escape(ln) or "&#8203;"}</div>')
+    return "\n      ".join(out)
+
+
+def table_rows(name: str) -> str:
+    """A material table (columns split by two or more spaces) as rows of two cells."""
+    lines = (MATERIAL / f"{name}.txt").read_text(encoding="utf-8").rstrip("\n").split("\n")
+    out = []
+    for k, ln in enumerate(lines):
+        cells = re.split(r"\s{2,}", ln.strip(), maxsplit=1)
+        if len(cells) != 2:
+            raise SystemExit(f"{name}.txt line {k + 1}: not two columns: {ln!r}")
+        cls = "row th" if k == 0 else "row"
+        out.append(f'<div class="{cls}"><span class="f">{html.escape(cells[0])}</span>'
+                   f'<span class="w">{html.escape(cells[1])}</span></div>')
+    return "\n      ".join(out)
+
+
+def build_scene(sid: str, lib: str, css: str) -> str:
+    src = (HERE / "src" / "scenes" / f"{sid}.html").read_text(encoding="utf-8")
+    src = src.replace("/*@CSS*/", css).replace("/*@LIB*/", lib)
+    src = re.sub(r"/\*@DATA:(\w+)\*/", lambda m: data_json(m.group(1)), src)
+    src = re.sub(r"<!--@TERM:(\w+)-->", lambda m: term_lines(m.group(1)), src)
+    src = re.sub(r"<!--@ROWS:(\w+)-->", lambda m: table_rows(m.group(1)), src)
+    left = re.findall(r"/\*@\w+[^*]*\*/|<!--@\w+", src)
+    if left:
+        raise SystemExit(f"{sid}: unfilled placeholders {left}")
+    if f'data-composition-id="{sid}"' not in src or f'window.__timelines["{sid}"]' not in src:
+        raise SystemExit(f"{sid}: root id or timeline key does not match the scene id")
+    return src
+
+
+def build_captions() -> str:
+    caps = json.loads((HERE / "src" / "captions.json").read_text(encoding="utf-8"))
+    start = {sid: s for sid, s, _ in SCENES}
+    length = {sid: d for sid, _, d in SCENES}
+    groups, prev_end = [], 0.0
+    for scene in caps["scenes"]:
+        sid = scene["scene"]
+        for a, b, text in scene["groups"]:
+            if not (0 <= a < b <= length[sid]):
+                raise SystemExit(f"caption outside scene {sid}: {a}-{b} {text!r}")
+            t0, t1 = round(start[sid] + a, 3), round(start[sid] + b, 3)
+            if t0 < prev_end - 1e-9:
+                raise SystemExit(f"captions overlap at {t0}: {text!r}")
+            prev_end = t1
+            groups.append((t0, t1, text))
+    divs = []
+    for n, (t0, t1, text) in enumerate(groups):
+        divs.append(
+            f'<div id="cap-{n:02d}" class="clip cap" data-start="{t0:g}" '
+            f'data-duration="{round(t1 - t0, 3):g}" data-track-index="0">'
+            f'<span class="cap-t">{html.escape(text)}</span></div>')
+    body = "\n    ".join(divs)
+    # the template's lines are the generated file's, so a long one stays long (noqa below)
+    return f"""<template>
+  <style>
+    #root {{ position: absolute; inset: 0; pointer-events: none; }}
+    .cap {{ position: absolute; left: 0; top: 924px; width: 1920px; height: 120px;
+            display: flex; align-items: center; justify-content: center; }}
+    .cap-t {{ display: block; max-width: 1560px; text-align: center; color: #191919;
+              font-family: Roboto, sans-serif; font-weight: 500; font-size: 40px;
+              line-height: 1.25; }}
+  </style>
+  <div id="root" data-composition-id="captions" data-width="1920" data-height="1080">
+    {body}
+  </div>
+  <script>
+    (function () {{
+      var tl = gsap.timeline({{ paused: true }});
+      document.querySelectorAll(".cap").forEach(function (g) {{
+        if (!/^cap-\\d+$/.test(g.id)) return;
+        var a = parseFloat(g.getAttribute("data-start")), d = parseFloat(g.getAttribute("data-duration"));
+        var s = g.querySelector(".cap-t");
+        tl.fromTo(s, {{ opacity: 0 }}, {{ opacity: 1, duration: 0.12, ease: "power2.out" }}, a);
+        tl.fromTo(s, {{ opacity: 1 }}, {{ opacity: 0, duration: 0.12, ease: "power2.in",
+                                       immediateRender: false }}, a + d - 0.12);
+      }});
+      tl.set({{}}, {{}}, {TOTAL});
+      window.__timelines["captions"] = tl;
+    }})();
+  </script>
+</template>
+"""  # noqa: E501
+
+
+def check_narration() -> None:
+    """The captions must be the script's narration, word for word, scene by scene."""
+    script = HERE.parent / "docs" / "video" / "script.md"
+    if not script.exists():
+        print("script.md not found: narration not checked")
+        return
+    said: dict[str, str] = {}
+    cur = None
+    for ln in script.read_text(encoding="utf-8").splitlines():
+        m = re.match(r"## (\d+) · ", ln)
+        if m:
+            cur = f"s{int(m.group(1)):02d}"
+            continue
+        if cur and ln.startswith(">"):
+            said[cur] = (said.get(cur, "") + " " + ln[1:].strip()).strip()
+    caps = json.loads((HERE / "src" / "captions.json").read_text(encoding="utf-8"))
+    shown = {s["scene"]: " ".join(g[2] for g in s["groups"]) for s in caps["scenes"]}
+    for sid, text in said.items():
+        if sid not in shown:
+            print(f"{sid}: narration not in captions (must be on screen): {text!r}")
+        elif " ".join(shown[sid].split()) != " ".join(text.split()):
+            raise SystemExit(f"{sid}: captions differ from the script\n  script:   {text}\n"
+                             f"  captions: {shown[sid]}")
+    for sid in shown:
+        if sid not in said:
+            raise SystemExit(f"{sid}: captions but no narration in the script")
+
+
+def build_index() -> str:
+    hosts = []
+    for sid, s, d in SCENES:
+        if not (HERE / "compositions" / f"{sid}.html").exists():
+            print(f"index: {sid} not built yet, left out")
+            continue
+        hosts.append(
+            f'<div id="{sid}" data-composition-id="{sid}"'
+            f' data-composition-src="compositions/{sid}.html"\n'
+            f'           data-start="{s}" data-duration="{d}" data-track-index="1"'
+            f' data-track-kind="graphics"\n'
+            f'           data-width="1920" data-height="1080"></div>')
+    hosts.append(
+        '<div id="captions" data-composition-id="captions"'
+        ' data-composition-src="compositions/captions.html"\n'
+        f'           data-start="0" data-duration="{TOTAL}" data-track-index="2"'
+        ' data-track-kind="captions"\n'
+        '           data-width="1920" data-height="1080"></div>')
+    bgm = HERE / "assets" / "bgm"
+    tracks = sorted(bgm.glob("bed.*")) if bgm.is_dir() else []
+    if tracks:
+        rel = tracks[0].relative_to(HERE).as_posix()
+        hosts.append(
+            f'<audio id="bgm" class="clip" src="{rel}" data-start="0" data-duration="{TOTAL}"\n'
+            f'             data-track-index="3" data-volume="{MUSIC_VOLUME}"></audio>')
+    body = "\n      ".join(hosts)
+    # as in build_captions: the template's lines are the generated file's (noqa below)
+    return f"""<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Platoon: a deterministic safety supervisor on QNX 8.0</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * {{ margin: 0; padding: 0; box-sizing: border-box; }}
+      html, body {{ margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #ffffff; }}
+      #root {{ position: relative; width: 100%; height: 100%; background: #ffffff; }}
+    </style>
+  </head>
+  <body>
+    <!-- generated by tools/build.py from src/: edit there, then rebuild -->
+    <div id="root" data-composition-id="main" data-start="0" data-duration="{TOTAL}"
+         data-width="1920" data-height="1080">
+      {body}
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {{}};
+      window.__timelines["main"] = gsap.timeline({{ paused: true }});
+    </script>
+  </body>
+</html>
+"""  # noqa: E501
+
+
+def main() -> int:
+    assert sum(d for _, _, d in SCENES) == TOTAL
+    for (_, s, d), (_, s2, _) in pairwise(SCENES):
+        assert s + d == s2, "scenes must be back to back"
+    lib = "\n".join((HERE / "src" / "lib" / f).read_text(encoding="utf-8")
+                    for f in ("road.js", "scene.js"))
+    css = (HERE / "src" / "lib" / "common.css").read_text(encoding="utf-8")
+    out = HERE / "compositions"
+    out.mkdir(exist_ok=True)
+    only = set(sys.argv[1:])
+    for sid, _, _ in SCENES:
+        if only and sid not in only:
+            continue
+        if not (HERE / "src" / "scenes" / f"{sid}.html").exists():
+            print(f"{sid}: no source yet")
+            continue
+        text = build_scene(sid, lib, css)
+        (out / f"{sid}.html").write_text(text, encoding="utf-8", newline="\n")
+        print(f"{sid}.html {len(text) / 1024:7.1f} KiB")
+    check_narration()
+    (out / "captions.html").write_text(build_captions(), encoding="utf-8", newline="\n")
+    (HERE / "index.html").write_text(build_index(), encoding="utf-8", newline="\n")
+    print("captions.html, index.html")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

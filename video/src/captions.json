@@ -1,0 +1,62 @@
+{
+  "note": "The narration of docs/video/script.md, word for word, in groups; times in seconds from the start of each scene. Scene 0 has no narration; scene 13's line is on its end card.",
+  "scenes": [
+    {"scene": "s01", "groups": [
+      [0.3, 3.6, "Four simulated trucks drive 0.8 seconds apart."],
+      [3.7, 8.0, "Radio beacons let each one brake as soon as the truck ahead does."],
+      [8.1, 11.6, "What keeps them apart when something fails?"]]},
+    {"scene": "s02", "groups": [
+      [0.5, 3.0, "Everything runs on one QNX 8.0 guest."],
+      [3.1, 5.6, "The world process simulates the trucks"],
+      [5.7, 8.3, "and owns their actuators as a resource manager."],
+      [8.4, 11.4, "In each truck, only the supervisor may write the actuator,"],
+      [11.5, 14.6, "using its own radar and a closed-form safe distance."],
+      [14.7, 19.4, "The learned predictor only advises, at low priority."]]},
+    {"scene": "s03", "groups": [
+      [0.3, 3.4, "Without the radio, radar-only control"],
+      [3.5, 6.4, "at the same 0.8 second gap is not enough."],
+      [6.5, 11.7, "With the supervisor switched off, truck 3 runs into truck 2."]]},
+    {"scene": "s04", "groups": [
+      [0.3, 3.0, "The same drive with the supervisor on:"],
+      [3.1, 7.6, "it brakes whenever the gap falls inside its safe distance."],
+      [7.7, 11.7, "In all three runs, no collision."]]},
+    {"scene": "s05", "groups": [
+      [0.3, 3.7, "Now CACC with a three second radio blackout during the hard braking."],
+      [3.8, 6.4, "Each follower sees its beacons go stale"],
+      [6.5, 10.4, "and drops to radar-only control within half a second,"],
+      [10.5, 15.0, "then returns to CACC about a second after the radio does."]]},
+    {"scene": "s06", "groups": [
+      [0.3, 3.3, "We send SIGKILL to truck 2's process at 30 seconds."],
+      [3.4, 6.0, "Its connection to the actuator closes,"],
+      [6.1, 8.9, "and the world brakes the truck within a millisecond."],
+      [9.0, 13.4, "slm starts a new process, which drives within 30 milliseconds of the kill:"],
+      [13.5, 17.5, "first on radar, then with beacons again."]]},
+    {"scene": "s07", "groups": [
+      [0.3, 3.4, "A busy loop on all four CPUs at priority 58"],
+      [3.5, 6.6, "does not reach the supervisor at 60."],
+      [6.7, 9.3, "At 61, above it, it does:"],
+      [9.4, 11.8, "outside the design, and shown on purpose."]]},
+    {"scene": "s08", "groups": [
+      [0.3, 2.6, "Our first version had a bug:"],
+      [2.7, 6.0, "under load, a controller's call to the starved predictor"],
+      [6.1, 9.4, "hung for 20 seconds despite its 2 ms timeout."],
+      [9.5, 12.0, "The supervisor drove that truck itself."],
+      [12.1, 14.8, "We fixed it and reran everything."]]},
+    {"scene": "s09", "groups": [
+      [0.3, 4.0, "Truck 1's actuator belongs to truck 1's user and is write-only."],
+      [4.1, 6.9, "Another user gets permission denied;"],
+      [7.0, 10.8, "even root gets busy while truck 1 holds it."]]},
+    {"scene": "s10", "groups": [
+      [0.3, 3.6, "In 59 runs with the supervisor on: no collision,"],
+      [3.7, 6.3, "and every stretch inside the safe distance"],
+      [6.4, 8.8, "was braked within 60 milliseconds."],
+      [8.9, 12.8, "Twelve runs still spent some time inside it."]]},
+    {"scene": "s11", "groups": [
+      [0.3, 3.9, "Late or lost beacons: the trucks stay apart."],
+      [4.0, 6.9, "At 400 milliseconds with loss,"],
+      [7.0, 9.8, "they fall back to radar only, at twice the gap."]]},
+    {"scene": "s12", "groups": [
+      [0.3, 3.9, "Every QNX feature used here is in the README,"],
+      [4.0, 7.8, "with the file and the function where it is used."]]}
+  ]
+}

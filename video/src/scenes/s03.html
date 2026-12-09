@@ -1,0 +1,32 @@
+<template>
+  <style>
+    /*@CSS*/
+    #root { position: absolute; inset: 0; background: #ffffff; overflow: hidden; }
+  </style>
+  <div id="root" data-composition-id="s03" data-width="1920" data-height="1080">
+    <div id="s03-stage" class="stage"></div>
+    <div class="head">
+      <h1 id="s03-title" class="title">Radar only at a 0.8 s gap, supervisor off</h1>
+      <p id="s03-prov" class="prov">Replay of run <b>p1_acc08_nosup_s1</b>, recorded on the QNX 8.0 guest and drawn
+        from its logs · the supervisor is switched off in this run</p>
+    </div>
+    <div id="s03-clock" class="clock"><span id="s03-clock-t" class="t"></span><span id="s03-clock-s" class="s"></span></div>
+  </div>
+  <script>
+    (function () {
+      /*@LIB*/
+      var D = /*@DATA:nosup*/;
+      var S = plqReplay({ id: "s03", D: D, dur: 12 });
+      var tl = S.tl, L = S.R.layers;
+      // the road is already here (the guest box became it); the rest arrives on it
+      plqWordsIn(tl, document.getElementById("s03-title"), 0.1);
+      plqBlurIn(tl, ["#s03-prov", "#s03-clock"], 0.25, 0.25);
+      plqBlurIn(tl, [L.obj], 0, 0.25);
+      plqEnter(tl, [L.chart, L.strips], 0.3, 0.08);
+      // blur swap into scene 4, on the same road
+      plqBlurOut(tl, ["#s03-title", "#s03-prov", "#s03-clock", L.obj, L.chart, L.strips], 11.84, 0.16);
+      S.draw(0);
+      window.__timelines["s03"] = tl;
+    })();
+  </script>
+</template>

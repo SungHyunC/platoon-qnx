@@ -1,0 +1,111 @@
+<template>
+  <style>
+    /*@CSS*/
+    #root { position: absolute; inset: 0; background: #ffffff; overflow: hidden; font-family: Roboto, sans-serif; }
+    #s07-lad { position: absolute; left: 96px; top: 186px; width: 600px; height: 700px; }
+    #s07-lad .h { position: absolute; left: 0; top: 0; font-weight: 500; font-size: 24px; color: #666666; }
+    #s07-lad .row { position: absolute; left: 0; height: 44px; width: 600px; display: flex; align-items: center; }
+    #s07-lad .p { width: 70px; text-align: right; font-family: "IBM Plex Mono", monospace; font-weight: 500;
+                  font-size: 28px; color: #191919; }
+    #s07-lad .tick { width: 22px; height: 2px; background: #c2c2c2; margin: 0 14px 0 12px; }
+    #s07-lad .n { font-size: 26px; color: #191919; white-space: nowrap; }
+    #s07-lad .slot .p { color: #a0a0a0; }
+    #s07-lad .slot .n { color: #a0a0a0; font-size: 22px; }
+    #s07-lad .sup .n { font-weight: 700; color: #1f64b4; }
+    #s07-bar { position: absolute; left: 118px; top: 0; width: 390px; height: 40px; border-radius: 6px;
+               background: #191919; color: #ffffff; font-weight: 500; font-size: 22px; line-height: 40px;
+               padding-left: 16px; white-space: nowrap; }
+    #s07-runs { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+  </style>
+  <div id="root" data-composition-id="s07" data-width="1920" data-height="1080">
+    <div class="head wide">
+      <h1 id="s07-title" class="title">CPU load: a busy loop on all four CPUs</h1>
+      <p id="s07-prov" class="prov">Runs <b>p4_hog15_s1</b>, <b>p4_hog40_s1</b>, <b>p4_hog58_s1</b> and
+        <b>p4_hog61_s1</b> on the QNX 8.0 guest · the load: <b>cpuhog -n 4 -p &lt;priority&gt; -d 20</b> from 25 s</p>
+    </div>
+    <div id="s07-lad">
+      <div class="h">threads on the guest, by priority</div>
+      <div class="row" data-p="62"><span class="p">62</span><i class="tick"></i><span class="n">world: vehicle physics, devices</span></div>
+      <div class="row slot" data-p="61"><span class="p">61</span><i class="tick"></i><span class="n"></span></div>
+      <div class="row sup" data-p="60"><span class="p">60</span><i class="tick"></i><span class="n">supervisors</span></div>
+      <div class="row slot" data-p="58"><span class="p">58</span><i class="tick"></i><span class="n"></span></div>
+      <div class="row" data-p="55"><span class="p">55</span><i class="tick"></i><span class="n">controllers</span></div>
+      <div class="row" data-p="50"><span class="p">50</span><i class="tick"></i><span class="n">beacons, the radio link</span></div>
+      <div class="row slot" data-p="40"><span class="p">40</span><i class="tick"></i><span class="n"></span></div>
+      <div class="row" data-p="21"><span class="p">21</span><i class="tick"></i><span class="n">io-sock (network)</span></div>
+      <div class="row slot" data-p="15"><span class="p">15</span><i class="tick"></i><span class="n"></span></div>
+      <div class="row" data-p="12"><span class="p">12</span><i class="tick"></i><span class="n">predictor (sporadic)</span></div>
+      <div class="row" data-p="8"><span class="p">8</span><i class="tick"></i><span class="n">logs</span></div>
+      <div id="s07-bar">busy loop on 4 CPUs</div>
+    </div>
+    <svg id="s07-runs" viewBox="0 0 1920 1080"></svg>
+  </div>
+  <script>
+    (function () {
+      /*@LIB*/
+      var P4 = /*@DATA:p4modes*/;
+      var tl = gsap.timeline({ paused: true });
+      var el = PLQ.el, txt = PLQ.txt, MODE = PLQ.MODE;
+      // the ladder: one row per priority in use, equal steps (the numbers carry the order)
+      var rows = Array.prototype.slice.call(document.querySelectorAll("#s07-lad .row"));
+      var Y = {};
+      rows.forEach(function (r, k) { var y = 44 + k * 54; r.style.top = y + "px"; Y[r.getAttribute("data-p")] = y; });
+      // what drove each follower in each run, 20-50 s; the load from 25 to 45 s
+      var svg = document.getElementById("s07-runs");
+      var X0 = 800, X1 = 1824, T0 = 20, T1 = 50;
+      function SX(t) { return X0 + (t - T0) / (T1 - T0) * (X1 - X0); }
+      var groups = {}, GY = { 15: 190, 40: 350, 58: 510, 61: 670 };
+      var SAY = { 15: "CACC throughout", 40: "radar only (ACC) during the load",
+                  58: "FALLBACK: the supervisors drive, the whole load",
+                  61: "DEAD-MAN: the world's watchdog brakes the trucks" };
+      P4.loads.forEach(function (ld) {
+        var g = el("g", { id: "s07-g" + ld.prio }, svg), y0 = GY[ld.prio];
+        groups[ld.prio] = g;
+        txt({ x: X0, y: y0 + 24, "font-family": "Roboto", "font-weight": 700, "font-size": 28, fill: "#191919" },
+            "load at " + ld.prio, g);
+        txt({ x: X0 + 170, y: y0 + 24, "font-family": "Roboto", "font-size": 26, fill: "#191919" }, SAY[ld.prio], g);
+        el("rect", { x: SX(25), y: y0 + 36, width: SX(45) - SX(25), height: 90, fill: "#f1f1f1" }, g);
+        for (var i = 1; i <= 3; i++) {
+          var y = y0 + 42 + (i - 1) * 28, chg = ld.rows[i];
+          txt({ x: X0 - 12, y: y + 10, "text-anchor": "end", "dominant-baseline": "central", "font-family": "Roboto",
+                "font-size": 18, fill: "#666666" }, "truck " + i, g);
+          for (var c = 0; c < chg.length; c++) {
+            var a = Math.max(chg[c][0], T0), b = c + 1 < chg.length ? chg[c + 1][0] : T1;
+            el("rect", { x: SX(a), y: y, width: Math.max(1.2, SX(b) - SX(a)), height: 20,
+                         fill: MODE[chg[c][1]] || MODE["no log"] }, g);
+          }
+        }
+      });
+      var axis = el("g", { id: "s07-axis" }, svg);
+      for (var t = T0; t <= T1; t += 5)
+        txt({ x: SX(t), y: GY[61] + 156, "text-anchor": "middle", "font-family": "IBM Plex Mono", "font-size": 18,
+              fill: "#666666" }, t + " s", axis);
+      txt({ x: SX(35), y: GY[61] + 186, "text-anchor": "middle", "font-family": "Roboto", "font-size": 20,
+            fill: "#666666" }, "grey: while the load runs (25 to 45 s)", axis);
+      txt({ x: 96, y: 868, "font-family": "Roboto", "font-weight": 500, "font-size": 26, fill: "#191919",
+            id: "s07-out" }, "61 is above the supervisors: outside the design, shown on purpose", svg);
+
+      plqWordsIn(tl, document.getElementById("s07-title"), 0.1);
+      plqBlurIn(tl, ["#s07-prov"], 0.25, 0.25);
+      plqFadeIn(tl, ["#s07-lad .h"].concat(rows), 0.2, 0.3, 0.03);
+      // the load climbs the ladder: 15, 40, 58 (does not reach the supervisors at 60), then 61
+      var bar = document.getElementById("s07-bar");
+      var steps = [[15, 0.7], [40, 1.9], [58, 3.1], [61, 6.8]];
+      tl.fromTo(bar, { y: Y["15"] + 140, opacity: 0 }, { y: Y["15"] + 2, opacity: 1, duration: 0.5, ease: "expo.out" }, 0.7);
+      steps.slice(1).forEach(function (s, n) {
+        tl.fromTo(bar, { y: Y[String(steps[n][0])] + 2 }, { y: Y[String(s[0])] + 2, duration: 0.5, ease: "power2.inOut",
+                  immediateRender: false }, s[1]);
+      });
+      // what the load starves: every thread below it
+      var starve = { 15: ["12", "8"], 40: ["21"], 58: ["55", "50"], 61: ["60"] };
+      steps.forEach(function (s) {
+        var rs = rows.filter(function (r) { return starve[s[0]].indexOf(r.getAttribute("data-p")) >= 0; });
+        tl.fromTo(rs, { opacity: 1 }, { opacity: 0.28, duration: 0.3, immediateRender: false }, s[1] + 0.35);
+      });
+      steps.forEach(function (s) { plqEnter(tl, [groups[s[0]]], s[1] + 0.3); });
+      plqFadeIn(tl, ["#s07-axis"], 1.0, 0.4);
+      tl.fromTo("#s07-out", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 8.6);
+      window.__timelines["s07"] = tl;
+    })();
+  </script>
+</template>

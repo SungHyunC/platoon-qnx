@@ -1,0 +1,46 @@
+<template>
+  <style>
+    /*@CSS*/
+    #root { position: absolute; inset: 0; background: #ffffff; overflow: hidden; }
+    #s12-panel { left: 96px; top: 200px; width: 1728px; height: 668px; }
+    #s12-table { position: absolute; left: 136px; top: 224px; width: 1648px; }
+    #s12-table .row { display: flex; align-items: baseline; height: 44px; border-bottom: 1.5px solid #dcdcdc; }
+    #s12-table .row:last-child { border-bottom: none; }
+    #s12-table .f { flex: none; width: 760px; font-family: Roboto, sans-serif; font-weight: 500; font-size: 27px;
+                    line-height: 44px; color: #191919; white-space: nowrap; }
+    #s12-table .w { font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 24px; line-height: 44px;
+                    color: #666666; white-space: nowrap; }
+    #s12-table .th .f, #s12-table .th .w { font-family: Roboto, sans-serif; font-weight: 500; font-size: 24px;
+                                           color: #666666; }
+  </style>
+  <div id="root" data-composition-id="s12" data-width="1920" data-height="1080">
+    <div class="head wide">
+      <h1 id="s12-title" class="title">QNX features used, and where (README)</h1>
+      <p id="s12-prov" class="prov">The README's table "QNX evidence", shortened to fit; the README also says what each
+        feature does here and which runs show it</p>
+    </div>
+    <div id="s12-panel" class="panel"></div>
+    <div id="s12-table">
+      <!--@ROWS:evidence-->
+    </div>
+  </div>
+  <script>
+    (function () {
+      /*@LIB*/
+      var tl = gsap.timeline({ paused: true });
+      var rows = Array.prototype.slice.call(document.querySelectorAll("#s12-table .row"));
+      var body = rows.slice(1), where = body.map(function (r) { return r.querySelector(".w"); });
+      plqWordsIn(tl, document.getElementById("s12-title"), 0.1);
+      plqBlurIn(tl, ["#s12-prov"], 0.25, 0.25);
+      // "Every QNX feature used here is in the README," the rows arrive 0.25 s apart
+      plqFadeIn(tl, [rows[0]], 0.3, 0.3);
+      tl.fromTo(body, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4, stagger: 0.25, ease: "expo.out" }, 0.5);
+      // "with the file and the function where it is used." that column comes forward
+      tl.fromTo(where, { color: "#666666" }, { color: "#191919", duration: 0.3, stagger: 0.07, ease: "power1.out",
+                                                immediateRender: false }, 4.0);
+      // leave: the panel too; the end card is on the road again
+      plqBlurOut(tl, ["#s12-title", "#s12-prov", "#s12-table", "#s12-panel"], 7.84, 0.16);
+      window.__timelines["s12"] = tl;
+    })();
+  </script>
+</template>

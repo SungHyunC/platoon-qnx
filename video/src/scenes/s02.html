@@ -1,0 +1,159 @@
+<template>
+  <style>
+    /*@CSS*/
+    #root { position: absolute; inset: 0; background: #ffffff; overflow: hidden; font-family: Roboto, sans-serif; }
+    #s02-stage .bx { position: absolute; background: #ffffff; border: 1.5px solid #c2c2c2; border-radius: 10px; }
+    #s02-stage .nm { position: absolute; left: 16px; top: 10px; white-space: nowrap; }
+    #s02-stage .nm b { font-weight: 700; font-size: 27px; color: #191919; margin-right: 12px; }
+    #s02-stage .nm span { font-weight: 400; font-size: 20px; color: #666666; }
+    #s02-stage .tx { position: absolute; left: 16px; right: 14px; font-size: 19px; line-height: 1.32; color: #3a3a3a; }
+    #s02-stage .pill { position: absolute; left: 12px; right: 12px; background: #fafafa; border: 1.5px solid #c2c2c2;
+                 border-radius: 8px; padding: 6px 12px; }
+    #s02-stage .pill .a { display: block; font-weight: 500; font-size: 20px; color: #191919; white-space: nowrap; }
+    #s02-stage .pill .b { display: block; font-weight: 400; font-size: 17px; color: #666666; white-space: nowrap; margin-top: 2px; }
+    #s02-stage .safe { border: 3px solid #257de0; }
+    #s02-stage .learned { border: 3px solid #f47230; }
+    #s02-guest { position: absolute; left: 96px; top: 166px; width: 1728px; height: 742px;
+                 border: 2px solid #e7e7e7; border-radius: 12px; background: #ffffff; }
+    #s02-glabel { position: absolute; left: 124px; top: 180px; font-weight: 500; font-size: 22px; color: #666666; }
+    #s02-key { position: absolute; left: 1196px; top: 178px; font-size: 20px; color: #191919; }
+    #s02-key div { display: flex; align-items: center; height: 28px; }
+    #s02-key i { display: block; width: 36px; height: 4px; margin-right: 12px; }
+    #s02-flood { position: absolute; left: 448px; top: 424px; width: 436px; height: 250px; background: #257de0;
+                 border-radius: 10px; }
+    #s02-arrows { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+  </style>
+  <div id="root" data-composition-id="s02" data-width="1920" data-height="1080">
+    <div id="s02-stage" class="stage">
+      <div id="s02-guest"></div>
+      <div class="head wide">
+        <h1 id="s02-title" class="title">How it fits together</h1>
+      </div>
+      <div id="s02-glabel">QNX 8.0 guest (QEMU x86_64, 4 vCPUs)</div>
+      <div id="s02-key">
+        <div id="s02-key1"><i style="background:#257de0"></i>deterministic: decides what reaches the actuator</div>
+        <div id="s02-key2"><i style="background:#f47230"></i>learned: advice only, may be late or wrong</div>
+      </div>
+
+      <div id="s02-world" class="bx safe" style="left:124px; top:236px; width:1672px; height:122px">
+        <div class="nm"><b>world</b><span>SCHED_FIFO 62 · user 810 · resource manager</span></div>
+        <div id="s02-world-t" class="tx" style="top:50px">1 kHz vehicle dynamics, radar and actuator of every truck.
+          /dev/platoon/&lt;i&gt;/sensor: read. /dev/platoon/&lt;i&gt;/accel: mode 0200, owner truck i, one writer (EBUSY for the rest).<br>
+          Dead-man: brakes a truck the moment its actuator connection closes (io_close_ocb), or when its commands stop for 0.1 s.</div>
+      </div>
+
+      <div id="s02-lead" class="bx" style="left:124px; top:424px; width:300px; height:250px">
+        <div class="nm"><b>lead</b><span>user 820</span></div>
+        <div class="tx" style="top:52px; font-size:18px">no actuator device: the world moves the lead along the
+          drive cycle; this process reads its sensor and sends beacons</div>
+        <div class="pill bcn" style="top:192px"><span class="a">beacons · FIFO 50 · 20 Hz</span></div>
+      </div>
+      <div id="s02-t1" class="bx" style="left:448px; top:424px; width:436px; height:250px">
+        <div class="nm"><b>truck 1</b><span>user 821</span></div>
+        <div class="pill safe sup" style="top:50px"><span class="a">supervisor · FIFO 60 · 100 Hz</span>
+          <span class="b">radar + safe distance only; sole writer</span></div>
+        <div class="pill ctl" style="top:124px"><span class="a">controller · FIFO 55 · 100 Hz</span>
+          <span class="b">CACC or ACC law; only proposes</span></div>
+        <div class="pill bcn" style="top:196px"><span class="a">beacons · FIFO 50 · 20 Hz · UDP</span></div>
+      </div>
+      <div id="s02-t2" class="bx" style="left:904px; top:424px; width:436px; height:250px">
+        <div class="nm"><b>truck 2</b><span>user 822</span></div>
+        <div class="pill safe sup" style="top:50px"><span class="a">supervisor · FIFO 60 · 100 Hz</span>
+          <span class="b">radar + safe distance only; sole writer</span></div>
+        <div class="pill ctl" style="top:124px"><span class="a">controller · FIFO 55 · 100 Hz</span>
+          <span class="b">CACC or ACC law; only proposes</span></div>
+        <div class="pill bcn" style="top:196px"><span class="a">beacons · FIFO 50 · 20 Hz · UDP</span></div>
+      </div>
+      <div id="s02-t3" class="bx" style="left:1360px; top:424px; width:436px; height:250px">
+        <div class="nm"><b>truck 3</b><span>user 823</span></div>
+        <div class="pill safe sup" style="top:50px"><span class="a">supervisor · FIFO 60 · 100 Hz</span>
+          <span class="b">radar + safe distance only; sole writer</span></div>
+        <div class="pill ctl" style="top:124px"><span class="a">controller · FIFO 55 · 100 Hz</span>
+          <span class="b">CACC or ACC law; only proposes</span></div>
+        <div class="pill bcn" style="top:196px"><span class="a">beacons · FIFO 50 · 20 Hz · UDP</span></div>
+      </div>
+
+      <div id="s02-v2v" class="bx" style="left:124px; top:748px; width:520px; height:146px">
+        <div class="nm"><b>v2vlink</b><span>SCHED_FIFO 50 · user 830</span></div>
+        <div class="tx" style="top:50px">the radio, emulated: delay, jitter, independent or bursty loss,
+          blackouts; io-sock runs at 21</div>
+      </div>
+      <div id="s02-pred" class="bx learned" style="left:668px; top:748px; width:616px; height:146px">
+        <div class="nm"><b>predictor</b><span>SCHED_SPORADIC 12, 6 over budget</span></div>
+        <div class="tx" style="top:50px">learned MLP: estimates the truck ahead's acceleration from late
+          or lost beacons; asked with a 2 ms limit</div>
+      </div>
+      <div id="s02-slm" class="bx" style="left:1308px; top:748px; width:488px; height:146px">
+        <div class="nm"><b>slm</b><span>System Launch and Monitor</span></div>
+        <div class="tx" style="top:50px">starts world, then link and predictor, then trucks; restarts
+          only what dies</div>
+      </div>
+
+      <svg id="s02-arrows" viewBox="0 0 1920 1080">
+        <defs>
+          <marker id="s02-ah-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M0 0 L10 5 L0 10 z" fill="#666666"/></marker>
+          <marker id="s02-ah-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M0 0 L10 5 L0 10 z" fill="#257de0"/></marker>
+          <marker id="s02-ah-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M0 0 L10 5 L0 10 z" fill="#f47230"/></marker>
+        </defs>
+        <g id="s02-sensor" stroke="#666666" stroke-width="2" fill="none" marker-end="url(#s02-ah-g)">
+          <path d="M384 360 V420"/><path d="M748 360 V420"/><path d="M1204 360 V420"/><path d="M1660 360 V420"/>
+        </g>
+        <text id="s02-sensor-l" x="660" y="396" font-family="Roboto" font-size="19" fill="#666666" text-anchor="end">sensor</text>
+        <g id="s02-accel" stroke="#257de0" stroke-width="3" fill="none" marker-end="url(#s02-ah-b)">
+          <path d="M836 424 V364"/><path d="M1292 424 V364"/><path d="M1748 424 V364"/>
+        </g>
+        <text id="s02-accel-l" x="848" y="396" font-family="Roboto" font-weight="500" font-size="19" fill="#1f64b4">accel</text>
+        <g id="s02-bus" stroke="#666666" stroke-width="2" fill="none">
+          <path d="M274 674 V700"/><path d="M666 674 V700"/><path d="M1122 674 V700"/><path d="M1578 674 V700"/>
+          <path d="M274 700 H1048"/><path d="M1060 700 H1578"/>
+          <path d="M300 700 V744" marker-end="url(#s02-ah-g)"/>
+        </g>
+        <text id="s02-bus-l" x="314" y="728" font-family="Roboto" font-size="19" fill="#666666">UDP beacons through io-sock</text>
+        <path id="s02-ask" d="M1054 674 V744" stroke="#f47230" stroke-width="3" fill="none" marker-end="url(#s02-ah-o)"/>
+      </svg>
+      <div id="s02-flood"></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      /*@LIB*/
+      var tl = gsap.timeline({ paused: true });
+      var $ = function (s) { return document.querySelector(s); };
+      var $$ = function (s) { return document.querySelectorAll(s); };
+      // out of truck 1: its blue body shrinks back to truck 1's box inside the guest
+      tl.fromTo("#s02-flood", { scaleX: 4.6, scaleY: 4.6, x: 294, y: -9, backgroundColor: "#257de0" },
+                { scaleX: 1, scaleY: 1, x: 0, y: 0, duration: 0.6, ease: "power2.inOut" }, 0);
+      tl.fromTo("#s02-flood", { backgroundColor: "#257de0" },
+                { backgroundColor: "#ffffff", duration: 0.25, ease: "power2.out", immediateRender: false }, 0.45);
+      tl.fromTo("#s02-flood", { opacity: 1 }, { opacity: 0, duration: 0.15, immediateRender: false }, 0.68);
+      // "Everything runs on one QNX 8.0 guest."
+      plqFadeIn(tl, ["#s02-guest", "#s02-glabel"], 0.35, 0.4);
+      plqFadeIn(tl, ["#s02-t1"], 0.5, 0.2);
+      plqFadeIn(tl, ["#s02-t1 .nm"], 0.75, 0.3);  // the box we came out of keeps its name
+      plqWordsIn(tl, $("#s02-title"), 0.4);
+      // "The world process simulates the trucks and owns their actuators as a resource manager."
+      plqBlurIn(tl, ["#s02-world", "#s02-key1"], 3.1, 0.3);
+      plqFadeIn(tl, ["#s02-sensor", "#s02-sensor-l"], 5.8, 0.4);
+      // "In each truck, only the supervisor may write the actuator,"
+      plqBlurIn(tl, ["#s02-lead", "#s02-t2", "#s02-t3"], 8.4, 0.3);
+      plqFadeIn(tl, ["#s02-t1 .sup"], 8.4, 0.3);
+      plqFadeIn(tl, ["#s02-accel", "#s02-accel-l"], 9.0, 0.4);
+      // "using its own radar and a closed-form safe distance."
+      plqFadeIn(tl, $$("#s02-stage .ctl, #s02-stage .bcn"), 11.6, 0.35, 0.04);
+      // "The learned predictor only advises, at low priority."
+      plqBlurIn(tl, ["#s02-pred", "#s02-key2", "#s02-ask"], 14.8, 0.3);
+      plqFadeIn(tl, ["#s02-v2v", "#s02-slm", "#s02-bus", "#s02-bus-l"], 15.6, 0.4, 0.1);
+      // into the next replay: the parts leave and the guest box becomes the road
+      plqBlurOut(tl, ["#s02-world", "#s02-lead", "#s02-t1", "#s02-t2", "#s02-t3", "#s02-v2v", "#s02-pred",
+                      "#s02-slm", "#s02-arrows", "#s02-glabel", "#s02-key", "#s02-title"], 19.35, 0.2);
+      tl.fromTo("#s02-guest", { scaleX: 1, scaleY: 1, y: 0, backgroundColor: "#ffffff", borderColor: "#e7e7e7",
+                                borderRadius: 12 },
+                { scaleX: 1.12, scaleY: 0.2022, y: -110, backgroundColor: "#3d4248", borderColor: "#3d4248",
+                  borderRadius: 0, duration: 0.5, ease: "power2.inOut", immediateRender: false }, 19.5);
+      window.__timelines["s02"] = tl;
+    })();
+  </script>
+</template>

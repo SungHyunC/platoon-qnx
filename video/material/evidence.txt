@@ -1,0 +1,14 @@
+QNX feature                                  where (file: function)
+resource manager: iofunc, dispatch           qnx/world/world.c: main, attach_path, io_read, io_write
+actuator mode 0200, one writer (EBUSY)       world.c: attach_path, io_write
+dead-man when a writer's connection closes   world.c: io_close_ocb
+pulse timers on absolute time                qnx/common/qutil.c: ptimer_start, ptimer_wait
+SCHED_FIFO priorities 62 > 60 > 55 > 50      qutil.c: start_fifo, self_fifo
+SCHED_SPORADIC 12, 6 over budget             qutil.c: self_sporadic; qnx/predictor/predictor.c: main
+_NTO_CHF_FIXED_PRIORITY, name_attach/open    predictor.c: main; qnx/truck/truck.c: log_thread
+MsgSend bounded by TimerTimeout              truck.c: read_sensor, sup_thread (5 ms)
+MsgSend in a thread, CLOCK_MONOTONIC cond    truck.c: pred_call, pred_thread (2 ms)
+slm: start order, restart of what dies       qnx/slm/platoon-slm.xml; scripts/qnx_ctl.sh
+dropping root: procmgr_ability, setuid       qutil.c: drop_privileges
+UDP beacons through io-sock                  truck.c: tx_thread, rx_thread; qnx/v2vlink/v2vlink.c
+PTHREAD_PRIO_INHERIT mutex, monotonic cond   v2vlink.c: main, tx_thread

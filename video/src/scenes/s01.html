@@ -1,0 +1,62 @@
+<template>
+  <style>
+    /*@CSS*/
+    #root { position: absolute; inset: 0; background: #ffffff; overflow: hidden; }
+    #s01-key { position: absolute; left: 1176px; top: 596px; width: 640px; font-family: Roboto, sans-serif; }
+    #s01-key .h { font-weight: 500; font-size: 24px; color: #666666; margin-bottom: 12px; }
+    #s01-key .r { display: flex; align-items: center; height: 36px; font-size: 24px; color: #191919; }
+    #s01-key .r svg, #s01-key .r i { flex: none; width: 56px; height: 26px; margin-right: 14px; }
+    #s01-key .r i { display: block; width: 44px; height: 22px; border-radius: 4px; margin: 0 26px 0 6px; }
+    #s01-key .r b { font-weight: 700; margin-right: 6px; }
+  </style>
+  <div id="root" data-composition-id="s01" data-width="1920" data-height="1080">
+    <div id="s01-stage" class="stage"></div>
+    <div class="head">
+      <h1 id="s01-title" class="title">CACC at a 0.8 s time gap: the lead brakes at 4 m/s²</h1>
+      <p id="s01-prov" class="prov">Replay of run <b>p1_cacc08_s1</b>, recorded on the QNX 8.0 guest and drawn
+        from its logs · simulated trucks, not a screen recording</p>
+    </div>
+    <div id="s01-clock" class="clock"><span id="s01-clock-t" class="t"></span><span id="s01-clock-s" class="s"></span></div>
+    <div id="s01-key">
+      <div class="h">how to read the replay</div>
+      <div class="r"><svg viewBox="0 0 56 26"><path d="M4 22 Q28 -6 52 22" fill="none" stroke="#666666" stroke-width="2"/><circle cx="28" cy="8" r="5" fill="#191919"/></svg>
+        <span>a radio beacon from the truck ahead, 20 a second</span></div>
+      <div class="r"><svg viewBox="0 0 56 26"><defs><pattern id="s01-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="8" fill="#ffffff" fill-opacity="0.42"/></pattern></defs><rect x="0" y="0" width="56" height="26" fill="#3d4248"/><rect x="2" y="5" width="42" height="16" fill="url(#s01-hatch)"/><line x1="45" y1="1" x2="45" y2="25" stroke="#ffffff" stroke-width="2.5" stroke-dasharray="4 3"/></svg>
+        <span>its safe distance: inside it, the supervisor brakes</span></div>
+      <div class="r"><svg viewBox="0 0 56 26"><rect x="3" y="3" width="50" height="20" rx="5" fill="#257de0" stroke="#d7263d" stroke-width="3.5"/></svg>
+        <span>red outline: the supervisor is braking</span></div>
+      <div class="r"><i style="background:#257de0"></i><span><b>CACC</b> radar and beacons</span></div>
+      <div class="r"><i style="background:#f47230"></i><span><b>ACC</b> radar only</span></div>
+      <div class="r"><i style="background:#00b894"></i><span><b>FALLBACK</b> the supervisor drives</span></div>
+      <div class="r"><i style="background:#ee7fac"></i><span><b>DEAD-MAN</b> the world brakes the truck</span></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      /*@LIB*/
+      var D = /*@DATA:question*/;
+      var DUR = 12, ZOOM = 11.3;
+      var S = plqReplay({ id: "s01", D: D, dur: DUR, road: { strips: null },
+        onFrame: function (g, u, R) {
+          // the last 0.7 s: look into truck 1 until its body fills the frame (power3.in)
+          var p = Math.max(0, Math.min(1, (u - ZOOM) / (DUR - ZOOM)));
+          if (p <= 0) { R.view(1); return; }
+          var cx = g.rear[1] + 0.409 * (g.front[1] - g.rear[1]), s = 1 + 39 * p * p * p;
+          R.view(s, cx, g.cy, cx + (960 - cx) * p, g.cy + (540 - g.cy) * p);
+        } });
+      var tl = S.tl;
+      plqWordsIn(tl, document.getElementById("s01-title"), 0.12);
+      plqBlurIn(tl, ["#s01-prov"], 0.3, 0.25);
+      plqBlurIn(tl, [S.R.layers.obj], 0, 0.2);
+      plqEnter(tl, [S.R.layers.chart], 0.25);
+      var rows = document.querySelectorAll("#s01-key .h, #s01-key .r");
+      plqEnter(tl, rows, 0.7, 0.07);
+      // into truck 1: everything but the road and the trucks leaves first
+      plqBlurOut(tl, ["#s01-title", "#s01-prov", "#s01-key", S.R.layers.chart, "#s01-clock"], ZOOM, 0.25);
+      tl.fromTo("#s01-stage .plq-spd, #s01-stage .plq-num", { opacity: 1 },
+                { opacity: 0, duration: 0.2, ease: "power2.in", immediateRender: false }, ZOOM);
+      S.draw(0);
+      window.__timelines["s01"] = tl;
+    })();
+  </script>
+</template>

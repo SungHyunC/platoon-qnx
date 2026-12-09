@@ -1,0 +1,12 @@
+$ ls -l /dev/platoon/1
+total 0
+n-w-------  1 821 810 0 2026-12-08 17:00 accel
+nr--r--r--  1 810 810 0 2026-12-08 17:00 sensor
+$ id
+uid=1000(qnxuser) gid=1000(qnxuser) groups=1000(qnxuser),27(sudo),2001(abuild),36(screen),521(sensor)
+$ /data/platoon/bin/platoonctl poke 1 0
+open /dev/platoon/1/accel for writing: Permission denied
+# id
+uid=0(root) gid=0(root) groups=0(root)
+# /data/platoon/bin/platoonctl poke 1 0
+write to /dev/platoon/1/accel: Resource busy

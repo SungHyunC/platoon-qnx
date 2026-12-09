@@ -181,6 +181,7 @@ Everything else was written for this project.
 | `docs/RESULTS.md` | what the measurements showed, met or not |
 | `experiments/summary/` | per-run summaries (raw logs are not committed); `set1/`: the first set's |
 | `docs/video/script.md` | the demo video's scenes, pictures and narration |
+| `video/` | the demo video as HyperFrames source: scenes, run data, build and render (`video/README.md`) |
 | `tests/` | host tests of the core and the Python tools |
 
 ## References

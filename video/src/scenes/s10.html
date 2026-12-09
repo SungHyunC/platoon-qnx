@@ -1,0 +1,157 @@
+<template>
+  <style>
+    /*@CSS*/
+    #root { position: absolute; inset: 0; background: #ffffff; overflow: hidden; }
+    /* the same grey panel as the terminal of scene 9 and the panels of scenes 11 and 12 */
+    #s10-panel { left: 96px; top: 200px; width: 1728px; height: 668px; }
+    #s10-svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+  </style>
+  <div id="root" data-composition-id="s10" data-width="1920" data-height="1080">
+    <div class="head wide">
+      <h1 id="s10-title" class="title">Results</h1>
+      <p id="s10-prov" class="prov">One row per run in <b>experiments/summary/p&lt;N&gt;_qnx.json</b>, all from commit
+        <b>063ada0</b>; the targets were set in SPEC.md before the runs. <span id="s10-nflag"></span> runs are flagged
+        because the host held up a physics wake-up by more than 20 ms; none was discarded or repeated.</p>
+    </div>
+    <div id="s10-panel" class="panel"></div>
+    <svg id="s10-svg" viewBox="0 0 1920 1080"></svg>
+  </div>
+  <script>
+    (function () {
+      /*@LIB*/
+      var S = /*@DATA:summary*/;
+      var el = PLQ.el, txt = PLQ.txt, INK = PLQ.INK, INK2 = PLQ.INK2, RED = PLQ.RED;
+      var PANEL = "#f4f4f4", GREY = "#8f8f8f";
+      var svg = document.getElementById("s10-svg");
+      var tl = gsap.timeline({ paused: true });
+      // every number below is computed from the summary rows
+      var runs = S.runs;
+      function pick(f) { return runs.filter(f); }
+      var within = pick(function (r) { return r.within; });
+      var off = pick(function (r) { return r.sup_off; }), outside = pick(function (r) { return r.outside; });
+      var offColl = off.filter(function (r) { return r.collisions > 0; });
+      var nColl = within.reduce(function (a, r) { return a + r.collisions; }, 0);
+      var minGap = Math.min.apply(null, within.map(function (r) { return r.min_gap_m; }));
+      var maxUnb = Math.max.apply(null, within.map(function (r) { return r.max_unbraked_ms; }));
+      var viol = within.filter(function (r) { return r.true_violation_s > 0; });
+      var worst = viol.reduce(function (b, r) { return r.true_violation_s > b.true_violation_s ? r : b; });
+      var deepest = Math.min.apply(null, within.map(function (r) { return r.min_true_margin_m; }));
+      var nFlag = pick(function (r) { return r.flagged; }).length;
+      document.getElementById("s10-title").textContent = "Results: " + runs.length + " runs on the QNX 8.0 guest";
+      document.getElementById("s10-nflag").textContent = nFlag;
+
+      // left: one dot per run, by experiment; within the design first, then the others
+      var EXP = [["p1", "P1", "Baseline"], ["p2", "P2", "Link degradation"], ["p3", "P3", "Blackout"],
+                 ["p4", "P4", "CPU load"], ["p5", "P5", "Process kill"]];
+      var X0 = 432, DX = 30, PER = 17, RD = 10, GAPX = 16;
+      txt({ x: 136, y: 254, "font-family": "Roboto", "font-weight": 500, "font-size": 24, fill: INK2, id: "s10-dh" },
+          "each dot is one run", svg);
+      function dot(x, y, r, parent) {
+        if (r.within) return el("circle", { cx: x, cy: y, r: RD, fill: INK }, parent);
+        if (r.collisions > 0) return el("circle", { cx: x, cy: y, r: RD, fill: RED }, parent);
+        if (r.outside) return el("circle", { cx: x, cy: y, r: RD, fill: GREY }, parent);
+        return el("circle", { cx: x, cy: y, r: RD - 1.25, fill: PANEL, stroke: INK, "stroke-width": 2.5 }, parent);
+      }
+      var rows = [], at = {}, y = 314;
+      EXP.forEach(function (e, k) {
+        var rs = pick(function (r) { return r.run.indexOf(e[0] + "_") === 0; });
+        var list = rs.filter(function (r) { return r.within; }).concat(rs.filter(function (r) { return !r.within; }));
+        var g = el("g", { id: "s10-row" + k }, svg), labels = [];
+        labels.push(txt({ x: 136, y: y + 10, "font-family": "Roboto", "font-weight": 700, "font-size": 28, fill: INK },
+                        e[1], g));
+        labels.push(txt({ x: 182, y: y + 9, "font-family": "Roboto", "font-size": 24, fill: INK2 }, e[2], g));
+        var x = X0, col = 0, cy = y, gapped = false, dots = [];
+        list.forEach(function (r) {
+          if (col === PER) { col = 0; x = X0; cy += 40; }
+          if (!r.within && !gapped) { x += GAPX; gapped = true; }
+          dots.push(dot(x, cy, r, g));
+          at[r.run] = [x, cy];
+          x += DX; col++;
+        });
+        rows.push({ labels: labels, dots: dots, y: y, end: x - DX });
+        y = cy + 70;
+      });
+      // the key, under the dots
+      function key(x, yy, kind, label, id) {
+        var g = el("g", { id: id }, svg), c = yy - 8;
+        if (kind === "ring") {
+          el("circle", { cx: x, cy: c, r: RD, fill: INK }, g);
+          el("circle", { cx: x, cy: c, r: 16, fill: "none", stroke: RED, "stroke-width": 3 }, g);
+        } else dot(x, c, kind, g);
+        txt({ x: x + 26, y: yy, "font-family": "Roboto", "font-size": 24, fill: INK }, label, g);
+        return g;
+      }
+      key(146, 726, { within: true }, "supervisor on, within the design: " + within.length, "s10-k1");
+      key(626, 726, { collisions: 0 }, "supervisor off: " + off.length, "s10-k2");
+      key(146, 768, { collisions: 1 }, "collision (supervisor off): " + offColl.length, "s10-k3");
+      key(626, 768, { outside: true }, "load above the supervisor: " + outside.length, "s10-k4");
+      key(146, 810, "ring", "some time inside the safe distance: " + viol.length, "s10-k5");
+      // red rings: the runs within the design that spent some time inside the safe distance
+      var ringG = el("g", { id: "s10-rings" }, svg), rings = viol.map(function (r) {
+        return el("circle", { cx: at[r.run][0], cy: at[r.run][1], r: 16, fill: "none", stroke: RED,
+                              "stroke-width": 3 }, ringG);
+      });
+      var p3 = rows[2];
+      txt({ x: p3.end + 30, y: p3.y + 8, "font-family": "Roboto", "font-weight": 500, "font-size": 24, fill: INK,
+            id: "s10-worst" },
+          "← " + worst.run + ": " + worst.true_violation_s.toFixed(2) + " s, " +
+          Math.round(worst.max_unbraked_ms) + " ms", svg);
+
+      // right: the targets set before the runs (SPEC.md section 4), and the proposal's own
+      var CX0 = 1024, CX1 = 1784;
+      txt({ x: CX0, y: 262, "font-family": "Roboto", "font-weight": 700, "font-size": 32, fill: INK, id: "s10-ch" },
+          "The " + within.length + " runs with the supervisor on", svg);
+      txt({ x: CX0, y: 298, "font-family": "Roboto", "font-size": 22, fill: INK2, id: "s10-cs" },
+          "all but the " + off.length + " with it switched off and " +
+          outside.map(function (r) { return r.config; }).join(", ") + ", a load above it", svg);
+      var ROWS = [
+        ["target: no collision", nColl + " collisions", nColl === 0],
+        ["target: every gap at least 2 m", "smallest gap " + minGap.toFixed(1) + " m", minGap >= 2],
+        ["target: inside the safe distance, braked within 60 ms", "longest " + Math.round(maxUnb) + " ms",
+         maxUnb <= 60],
+        ["the proposal: no time inside the safe distance",
+         viol.length + " runs: up to " + worst.true_violation_s.toFixed(2) + " s, " + (-deepest).toFixed(2) +
+         " m inside", viol.length === 0]
+      ];
+      var card = ROWS.map(function (rw, k) {
+        var top = 330 + k * 112, g = el("g", { id: "s10-c" + k }, svg);
+        var lab = txt({ x: CX0, y: top + 28, "font-family": "Roboto", "font-size": 24, fill: INK2 }, rw[0], g);
+        var val = txt({ x: CX0, y: top + 72, "font-family": "Roboto", "font-weight": 700, "font-size": 32, fill: INK },
+                      rw[1], g);
+        var st = txt({ x: CX1, y: top + 72, "text-anchor": "end", "font-family": "Roboto", "font-weight": 700,
+                       "font-size": 26, fill: rw[2] ? INK : RED }, rw[2] ? "met" : "not met", g);
+        var rule = k < ROWS.length - 1 ?
+          el("line", { x1: CX0, x2: CX1, y1: top + 98, y2: top + 98, stroke: "#dcdcdc", "stroke-width": 1.5 }, g) : null;
+        return { lab: lab, val: val, st: st, rule: rule };
+      });
+
+      plqWordsIn(tl, document.getElementById("s10-title"), 0.1);
+      plqBlurIn(tl, ["#s10-prov"], 0.25, 0.25);
+      plqFadeIn(tl, ["#s10-dh"], 0.3, 0.3);
+      rows.forEach(function (rw, k) {
+        plqFadeIn(tl, rw.labels, 0.4 + k * 0.16, 0.3);
+        tl.fromTo(rw.dots, { opacity: 0, scale: 0.2, transformOrigin: "50% 50%" },
+                  { opacity: 1, scale: 1, duration: 0.3, stagger: 0.014, ease: "back.out(2)" }, 0.45 + k * 0.16);
+      });
+      plqFadeIn(tl, ["#s10-k1", "#s10-k2", "#s10-k3", "#s10-k4"], 1.4, 0.3, 0.08);
+      // "In 59 runs with the supervisor on: no collision,"
+      plqBlurIn(tl, ["#s10-ch"], 0.5, 0.3);
+      plqBlurIn(tl, ["#s10-cs"], 0.75, 0.3);
+      plqEnter(tl, [card[0].lab, card[0].val, card[0].st, card[0].rule], 2.0);
+      plqEnter(tl, [card[1].lab, card[1].val, card[1].st, card[1].rule], 2.8);
+      // "and every stretch inside the safe distance / was braked within 60 milliseconds."
+      plqEnter(tl, [card[2].lab, card[2].rule], 3.8);
+      plqBlurIn(tl, [card[2].val, card[2].st], 6.5, 0.3);
+      // "Twelve runs still spent some time inside it."
+      tl.fromTo(rings, { opacity: 0, attr: { r: 30 } },
+                { opacity: 1, attr: { r: 16 }, duration: 0.35, stagger: 0.06, ease: "power2.out" }, 9.0);
+      plqFadeIn(tl, ["#s10-k5"], 9.3, 0.3);
+      plqEnter(tl, [card[3].lab, card[3].val], 9.0, 0.08);
+      plqBlurIn(tl, [card[3].st], 9.7, 0.3);
+      plqBlurIn(tl, ["#s10-worst"], 10.9, 0.3);
+      // leave: all but the grey panel, which carries on into the next scene
+      plqBlurOut(tl, ["#s10-title", "#s10-prov", "#s10-svg"], 12.84, 0.16);
+      window.__timelines["s10"] = tl;
+    })();
+  </script>
+</template>

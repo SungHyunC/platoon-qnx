@@ -1,0 +1,99 @@
+<template>
+  <style>
+    /*@CSS*/
+    #root { position: absolute; inset: 0; background: #ffffff; overflow: hidden; }
+    #s11-panel { left: 96px; top: 200px; width: 1728px; height: 668px; }
+    #s11-svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+  </style>
+  <div id="root" data-composition-id="s11" data-width="1920" data-height="1080">
+    <div class="head wide">
+      <h1 id="s11-title" class="title">Late or lost beacons (P2)</h1>
+      <p id="s11-prov" class="prov">One run per cell on the QNX 8.0 guest (<b>p2_d&lt;delay&gt;_l&lt;loss&gt;_s1</b>): CACC
+        at a <span id="s11-hc"></span> s gap; the link delays every beacon and loses each with the given probability</p>
+    </div>
+    <div id="s11-panel" class="panel"></div>
+    <svg id="s11-svg" viewBox="0 0 1920 1080"></svg>
+  </div>
+  <script>
+    (function () {
+      /*@LIB*/
+      var S = /*@DATA:summary*/;
+      var el = PLQ.el, txt = PLQ.txt, INK = PLQ.INK, INK2 = PLQ.INK2, MODE = PLQ.MODE;
+      var svg = document.getElementById("s11-svg");
+      var tl = gsap.timeline({ paused: true });
+      var hC = S.config["ctrl.h_cacc_s"], hA = S.config["ctrl.h_acc_s"];
+      document.getElementById("s11-hc").textContent = hC;
+      // the 16 cells; no time in FALLBACK, EMERGENCY or dead-man in any of them (tools/export_data.py
+      // prints the check), so what is not CACC is radar-only ACC
+      var cell = {};
+      S.runs.forEach(function (r) {
+        var m = /^p2_d(\d+)_l(\d+)$/.exec(r.config);
+        if (m) cell[+m[1] + "_" + +m[2]] = r;
+      });
+      var DEL = [20, 100, 200, 400], LOSS = [0, 10, 20, 30];
+      var GX = 368, CW = 330, CS = 354, GY = 304, RH = 118;
+      function two(x, y, a, b, parent) {
+        var t = el("text", { x: x, y: y }, parent);
+        el("tspan", { "font-family": "Roboto", "font-weight": 500, "font-size": 24, fill: INK2 }, t).textContent = a;
+        el("tspan", { "font-family": "IBM Plex Mono", "font-weight": 500, "font-size": 28, fill: INK }, t).textContent = b;
+        return t;
+      }
+      // the three cells the last caption is about, behind them: lit at 7.0 s
+      var lit = el("rect", { id: "s11-lit", x: GX + CS - 14, y: GY + 3 * RH - 10, width: 3 * CS - (CS - CW) + 28,
+                             height: RH + 8, rx: 10, fill: "#ffffff" }, svg);
+      var cols = el("g", { id: "s11-cols" }, svg);
+      LOSS.forEach(function (l, ci) { two(GX + ci * CS, 276, "lost ", l + " %", cols); });
+      var rows = DEL.map(function (d, ri) {
+        var top = GY + ri * RH, g = el("g", { id: "s11-r" + ri }, svg), cells = [];
+        var lab = two(136, top + 35, "delay ", d + " ms", g);
+        LOSS.forEach(function (l, ci) {
+          var r = cell[d + "_" + l], x = GX + ci * CS, sh = r.cacc_share, pct = Math.round(sh * 100);
+          var w1 = sh * CW, w2 = Math.max(0, CW - w1 - (w1 > 0 ? 2 : 0));
+          var b1 = el("rect", { x: x, y: top + 8, width: w1, height: 34, rx: 4, fill: MODE.CACC }, g);
+          var b2 = el("rect", { x: x + CW - w2, y: top + 8, width: w2, height: 34, rx: 4, fill: MODE.ACC }, g);
+          var t1 = txt({ x: x, y: top + 76, "font-family": "IBM Plex Mono", "font-weight": 500, "font-size": 24,
+                         fill: INK }, "CACC " + pct + " %" + (pct < 100 ? " · ACC " + (100 - pct) + " %" : ""), g);
+          var t2 = txt({ x: x, y: top + 106, "font-family": "Roboto", "font-size": 24, fill: INK2 },
+                       "smallest gap " + r.min_gap_m.toFixed(1) + " m", g);
+          cells.push({ b1: b1, b2: b2, w1: w1, w2: w2, x: x, t1: t1, t2: t2, loss: l });
+        });
+        return { lab: lab, cells: cells };
+      });
+      var keyG = el("g", { id: "s11-key" }, svg);
+      el("rect", { x: 136, y: 800, width: 22, height: 22, rx: 4, fill: MODE.CACC }, keyG);
+      txt({ x: 168, y: 819, "font-family": "Roboto", "font-size": 24, fill: INK }, "CACC, with beacons", keyG);
+      el("rect", { x: 396, y: 800, width: 22, height: 22, rx: 4, fill: MODE.ACC }, keyG);
+      txt({ x: 428, y: 819, "font-family": "Roboto", "font-size": 24, fill: INK }, "radar only (ACC)", keyG);
+      var ratio = Math.round(hA / hC * 100) / 100;
+      txt({ x: GX + CS, y: 819, "font-family": "Roboto", "font-weight": 500, "font-size": 26, fill: INK, id: "s11-note" },
+          "↑ radar only (ACC) keeps a " + hA + " s time gap, " + (ratio === 2 ? "twice" : ratio + " times") +
+          " CACC's " + hC + " s (config/platoon.yaml)", svg);
+
+      plqWordsIn(tl, document.getElementById("s11-title"), 0.1);
+      plqBlurIn(tl, ["#s11-prov"], 0.25, 0.25);
+      plqFadeIn(tl, ["#s11-cols", "#s11-key"], 0.4, 0.3);
+      // "Late or lost beacons: the trucks stay apart." rows 20 to 200 ms; "At 400 milliseconds with loss," the last
+      rows.forEach(function (rw, ri) {
+        var at = ri < 3 ? 0.6 + ri * 0.4 : 4.0, step = ri < 3 ? 0.06 : 0.18;
+        plqFadeIn(tl, [rw.lab], at, 0.25);
+        rw.cells.forEach(function (c, ci) {
+          var t0 = at + ci * step;
+          tl.fromTo(c.b1, { attr: { width: 0 } }, { attr: { width: c.w1 }, duration: 0.45, ease: "power2.out" }, t0);
+          if (c.w2 > 0)
+            tl.fromTo(c.b2, { attr: { x: c.x + CW, width: 0 } },
+                      { attr: { x: c.x + CW - c.w2, width: c.w2 }, duration: 0.45, ease: "power2.out" }, t0 + 0.3);
+          plqFadeIn(tl, [c.t1, c.t2], t0 + 0.2, 0.3);
+        });
+      });
+      // "they fall back to radar only, at twice the gap."
+      plqFadeIn(tl, [lit], 5.6, 0.3);
+      rows[3].cells.forEach(function (c) {
+        if (c.loss > 0) tl.set(c.t2, { attr: { fill: INK, "font-weight": 700 } }, 7.1);
+      });
+      plqBlurIn(tl, ["#s11-note"], 5.8, 0.3);
+      // leave: all but the grey panel, which carries on into the next scene
+      plqBlurOut(tl, ["#s11-title", "#s11-prov", "#s11-svg"], 9.84, 0.16);
+      window.__timelines["s11"] = tl;
+    })();
+  </script>
+</template>

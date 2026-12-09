@@ -1,0 +1,51 @@
+<template>
+  <style>
+    /*@CSS*/
+    #root { position: absolute; inset: 0; background: #ffffff; overflow: hidden; }
+    #s04-all { position: absolute; left: 96px; top: 196px; font-family: Roboto, sans-serif; font-weight: 500;
+               font-size: 28px; color: #191919; }
+    #s04-all .mono { font-size: 26px; }
+  </style>
+  <div id="root" data-composition-id="s04" data-width="1920" data-height="1080">
+    <div id="s04-stage" class="stage"></div>
+    <div class="head">
+      <h1 id="s04-title" class="title">Radar only at a 0.8 s gap, supervisor on</h1>
+      <p id="s04-prov" class="prov">Replay of run <b>p1_acc08_s2</b>, recorded on the QNX 8.0 guest and drawn
+        from its logs · of the three runs, the one that came closest to the safe distance</p>
+    </div>
+    <div id="s04-clock" class="clock"><span id="s04-clock-t" class="t"></span><span id="s04-clock-s" class="s"></span></div>
+    <div id="s04-all"></div>
+  </div>
+  <script>
+    (function () {
+      /*@LIB*/
+      var D = /*@DATA:sup*/;
+      var SUM = /*@DATA:summary*/;
+      // the first time the supervisor brakes in this window: say what the red outline is
+      var first = null;
+      for (var i = 1; i < D.rel.length; i++)
+        (D.brake[i] || []).forEach(function (iv) {
+          if (iv[0] >= D.t0 && (!first || iv[0] < first.t)) first = { t: iv[0], tr: i };
+        });
+      var extra = first ? [{ tr: first.tr, t: first.t, row: 1, dur: 3.6,
+                             text: "red outline: its supervisor brakes" }] : [];
+      var S = plqReplay({ id: "s04", D: D, dur: 12, road: { extra: extra } });
+      var tl = S.tl, L = S.R.layers;
+      // the three runs of this setting, from experiments/summary/p1_qnx.json
+      var runs = SUM.runs.filter(function (r) { return r.config === "p1_acc08"; })
+                         .sort(function (a, b) { return a.seed - b.seed; });
+      var coll = runs.reduce(function (n, r) { return n + r.collisions; }, 0);
+      var all = document.getElementById("s04-all");
+      all.innerHTML = "All three runs of <span class=\"mono\">" + runs[0].config + "</span>: " +
+        (coll ? coll + " collisions" : "no collision") + "; smallest gaps " +
+        runs.map(function (r) { return r.min_gap_m.toFixed(1); }).join(", ").replace(/, ([^,]*)$/, " and $1") + " m";
+      plqWordsIn(tl, document.getElementById("s04-title"), 0.1);
+      plqBlurIn(tl, ["#s04-prov", "#s04-clock"], 0.25, 0.25);
+      plqBlurIn(tl, [L.obj, L.chart, L.strips], 0, 0.22);
+      plqBlurIn(tl, ["#s04-all"], 7.7, 0.3);
+      plqBlurOut(tl, ["#s04-title", "#s04-prov", "#s04-clock", "#s04-all", L.obj, L.chart, L.strips], 11.84, 0.16);
+      S.draw(0);
+      window.__timelines["s04"] = tl;
+    })();
+  </script>
+</template>

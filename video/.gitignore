@@ -1,0 +1,16 @@
+# Written by tools/build.py from src/, data/ and material/: edit those, then build
+compositions/
+index.html
+
+# HyperFrames working state, snapshots and renders
+.hyperframes/
+renders/
+*.mp4
+*.mov
+*.webm
+
+# Music stays local: a catalog track's licence may not allow putting it in a repository
+assets/bgm/
+
+node_modules/
+__pycache__/
