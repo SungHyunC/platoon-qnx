@@ -124,7 +124,7 @@ Picture: `docs/media/p2_grid_qnx.png`.
 
 ## 12 · 2:44 · QNX evidence (8 s)
 
-Picture: the README's QNX evidence table, as a list.
+Picture: seven rows of the README's QNX evidence table, and one line naming the other six.
 
 > Every QNX feature used here is in the README, with the file and the function where
 > it is used.
@@ -135,7 +135,7 @@ Picture: end card.
 
 ```card
 AI helps; deterministic code on QNX keeps the trucks apart.
-platoon-qnx · MIT licence
+github.com/SungHyunC/platoon-qnx · MIT licence
 (simulation, not for real vehicles)
 ```
 
