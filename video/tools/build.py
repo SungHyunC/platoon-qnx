@@ -110,7 +110,7 @@ def build_captions() -> str:
     #root {{ position: absolute; inset: 0; pointer-events: none; }}
     .cap {{ position: absolute; left: 0; top: 924px; width: 1920px; height: 120px;
             display: flex; align-items: center; justify-content: center; }}
-    .cap-t {{ display: block; max-width: 1560px; text-align: center; color: #191919;
+    .cap-t {{ display: block; max-width: 1560px; text-align: center; color: #eef1f3;
               font-family: Roboto, sans-serif; font-weight: 500; font-size: 40px;
               line-height: 1.25; }}
   </style>
@@ -200,8 +200,8 @@ def build_index() -> str:
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
     <style>
       * {{ margin: 0; padding: 0; box-sizing: border-box; }}
-      html, body {{ margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #ffffff; }}
-      #root {{ position: relative; width: 100%; height: 100%; background: #ffffff; }}
+      html, body {{ margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #0f1216; }}
+      #root {{ position: relative; width: 100%; height: 100%; background: #0f1216; }}
     </style>
   </head>
   <body>

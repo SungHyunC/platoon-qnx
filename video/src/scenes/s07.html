@@ -1,19 +1,19 @@
 <template>
   <style>
     /*@CSS*/
-    #root { position: absolute; inset: 0; background: #ffffff; overflow: hidden; font-family: Roboto, sans-serif; }
+    #root { position: absolute; inset: 0; background: #0f1216; overflow: hidden; font-family: Roboto, sans-serif; }
     #s07-lad { position: absolute; left: 96px; top: 186px; width: 600px; height: 700px; }
-    #s07-lad .h { position: absolute; left: 0; top: 0; font-weight: 500; font-size: 24px; color: #666666; }
+    #s07-lad .h { position: absolute; left: 0; top: 0; font-weight: 500; font-size: 24px; color: #9aa4ad; }
     #s07-lad .row { position: absolute; left: 0; height: 44px; width: 600px; display: flex; align-items: center; }
     #s07-lad .p { width: 70px; text-align: right; font-family: "IBM Plex Mono", monospace; font-weight: 500;
-                  font-size: 28px; color: #191919; }
-    #s07-lad .tick { width: 22px; height: 2px; background: #c2c2c2; margin: 0 14px 0 12px; }
-    #s07-lad .n { font-size: 26px; color: #191919; white-space: nowrap; }
-    #s07-lad .slot .p { color: #a0a0a0; }
-    #s07-lad .slot .n { color: #a0a0a0; font-size: 22px; }
-    #s07-lad .sup .n { font-weight: 700; color: #1f64b4; }
+                  font-size: 28px; color: #eef1f3; }
+    #s07-lad .tick { width: 22px; height: 2px; background: #3a424b; margin: 0 14px 0 12px; }
+    #s07-lad .n { font-size: 26px; color: #eef1f3; white-space: nowrap; }
+    #s07-lad .slot .p { color: #6f7983; }
+    #s07-lad .slot .n { color: #6f7983; font-size: 22px; }
+    #s07-lad .sup .n { font-weight: 700; color: #5aa2f0; }
     #s07-bar { position: absolute; left: 118px; top: 0; width: 390px; height: 40px; border-radius: 6px;
-               background: #191919; color: #ffffff; font-weight: 500; font-size: 22px; line-height: 40px;
+               background: #f2b134; color: #14181c; font-weight: 500; font-size: 22px; line-height: 40px;
                padding-left: 16px; white-space: nowrap; }
     #s07-runs { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
   </style>
@@ -61,14 +61,14 @@
       P4.loads.forEach(function (ld) {
         var g = el("g", { id: "s07-g" + ld.prio }, svg), y0 = GY[ld.prio];
         groups[ld.prio] = g;
-        txt({ x: X0, y: y0 + 24, "font-family": "Roboto", "font-weight": 700, "font-size": 28, fill: "#191919" },
+        txt({ x: X0, y: y0 + 24, "font-family": "Roboto", "font-weight": 700, "font-size": 28, fill: "#eef1f3" },
             "load at " + ld.prio, g);
-        txt({ x: X0 + 170, y: y0 + 24, "font-family": "Roboto", "font-size": 26, fill: "#191919" }, SAY[ld.prio], g);
-        el("rect", { x: SX(25), y: y0 + 36, width: SX(45) - SX(25), height: 90, fill: "#f1f1f1" }, g);
+        txt({ x: X0 + 170, y: y0 + 24, "font-family": "Roboto", "font-size": 26, fill: "#eef1f3" }, SAY[ld.prio], g);
+        el("rect", { x: SX(25), y: y0 + 36, width: SX(45) - SX(25), height: 90, fill: "#1c2228" }, g);
         for (var i = 1; i <= 3; i++) {
           var y = y0 + 42 + (i - 1) * 28, chg = ld.rows[i];
           txt({ x: X0 - 12, y: y + 10, "text-anchor": "end", "dominant-baseline": "central", "font-family": "Roboto",
-                "font-size": 18, fill: "#666666" }, "truck " + i, g);
+                "font-size": 18, fill: "#9aa4ad" }, "truck " + i, g);
           for (var c = 0; c < chg.length; c++) {
             var a = Math.max(chg[c][0], T0), b = c + 1 < chg.length ? chg[c + 1][0] : T1;
             el("rect", { x: SX(a), y: y, width: Math.max(1.2, SX(b) - SX(a)), height: 20,
@@ -79,10 +79,10 @@
       var axis = el("g", { id: "s07-axis" }, svg);
       for (var t = T0; t <= T1; t += 5)
         txt({ x: SX(t), y: GY[61] + 156, "text-anchor": "middle", "font-family": "IBM Plex Mono", "font-size": 18,
-              fill: "#666666" }, t + " s", axis);
+              fill: "#9aa4ad" }, t + " s", axis);
       txt({ x: SX(35), y: GY[61] + 186, "text-anchor": "middle", "font-family": "Roboto", "font-size": 20,
-            fill: "#666666" }, "grey: while the load runs (25 to 45 s)", axis);
-      txt({ x: 96, y: 868, "font-family": "Roboto", "font-weight": 500, "font-size": 26, fill: "#191919",
+            fill: "#9aa4ad" }, "grey: while the load runs (25 to 45 s)", axis);
+      txt({ x: 96, y: 868, "font-family": "Roboto", "font-weight": 500, "font-size": 26, fill: "#eef1f3",
             id: "s07-out" }, "61 is above the supervisors: outside the design, shown on purpose", svg);
 
       plqWordsIn(tl, document.getElementById("s07-title"), 0.1);

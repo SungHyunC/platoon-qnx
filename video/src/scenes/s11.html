@@ -1,7 +1,7 @@
 <template>
   <style>
     /*@CSS*/
-    #root { position: absolute; inset: 0; background: #ffffff; overflow: hidden; }
+    #root { position: absolute; inset: 0; background: #0f1216; overflow: hidden; }
     #s11-panel { left: 96px; top: 200px; width: 1728px; height: 668px; }
     #s11-svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
   </style>
@@ -40,7 +40,7 @@
       }
       // the three cells the last caption is about, behind them: lit at 7.0 s
       var lit = el("rect", { id: "s11-lit", x: GX + CS - 14, y: GY + 3 * RH - 10, width: 3 * CS - (CS - CW) + 28,
-                             height: RH + 8, rx: 10, fill: "#ffffff" }, svg);
+                             height: RH + 8, rx: 10, fill: "#232a31" }, svg);
       var cols = el("g", { id: "s11-cols" }, svg);
       LOSS.forEach(function (l, ci) { two(GX + ci * CS, 276, "lost ", l + " %", cols); });
       var rows = DEL.map(function (d, ri) {

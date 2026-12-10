@@ -38,18 +38,22 @@ TIME: 177 s x 30 = 5,310 frames; 14 scenes at the script's times
 
 ## LOOK
 
-- Ground `#ffffff`; ink `#191919`; ink-2 `#666666`; rules `#c2c2c2`; grid `#e7e7e7`;
-  panel `#f4f4f4` (the repository's figure colours, so the film matches the docs).
-- Road: asphalt `#3d4248`, 150 px high; lane dashes white 70 %, 4 m long every 12 m,
-  moving with the lead; edge lines white 35 %, 3 px.
-- What drives a follower (fills the truck, the strip, the dot): CACC `#257de0`, ACC
-  `#f47230`, FALLBACK `#00b894`, EMERGENCY `#f2a600`, dead-man `#ee7fac`; lead `#c9ced4`.
-  Learned (predictor) `#f47230` outline only in the diagram. Red `#d7263d` only for the
-  collision, the supervisor's brake override and "not met".
-- Type: Roboto 700 titles 52 px (-0.5 % tracking); Roboto 400/500 body 24-30 px;
-  IBM Plex Mono 500 for numbers, clock (40 px) and terminal (22 px). Captions Roboto 500
-  40 px, ink on white, one line where possible, centred in y 930-1040.
+Night highway (redesign branch). The road at night and its signage: a dark ground, the
+lane markings and an amber edge line, sign-like condensed titles.
+
+- Ground `#0f1216`; ink `#eef1f3`; ink-2 `#9aa4ad`; rules `#3a424b`; grid `#252b32`;
+  panel `#191e24`; box surface `#151a1f`; text on a mode-coloured fill `#14181c`.
+- Road: asphalt `#262c33`, 150 px high; lane dashes white 70 %; edge lines amber
+  `#f2b134` 70 %, 3 px. Amber is also the bar before every title and the busy loop.
+- What drives a follower: unchanged, so the film matches the repository's figures: CACC
+  `#257de0`, ACC `#f47230`, FALLBACK `#00b894`, EMERGENCY `#f2a600`, dead-man `#ee7fac`;
+  lead `#c9ced4`. Red `#ff5a67` (lighter than the figures' `#d7263d`, to read on the dark
+  ground) only for the collision, the brake override and "not met".
+- Type: Oswald 600 titles 56 px (+1 % tracking) behind an 8 px amber bar; the name on the
+  title card Oswald 700 164 px, upper case; Roboto 400/500 body; IBM Plex Mono 500 for
+  numbers, clock and terminal. Captions Roboto 500 40 px, ink on the ground.
 - Flat: no shadows, glows, gradients or grain.
+- BANNED: white grounds, blur-only swaps, fade-and-slide-up entrances.
 
 ## OBJECTS
 
@@ -76,12 +80,15 @@ TIME: 177 s x 30 = 5,310 frames; 14 scenes at the script's times
 
 - Replays move by the data; nothing else moves on top of them except callouts.
 - Enter: `expo.out` 0.5 s; move: `power2.inOut`; exit: `power3.in` 0.25 s.
-- Titles: per word, blur 6 px to 0 and opacity 0 to 1 in 0.13 s, 0.067 s apart; then
-  still until they leave.
+- Titles: per word from the rules grey `#3a424b` to ink in 0.16 s, 0.08 s apart, no blur and
+  no move; then still until they leave.
+- Everything moves with the traffic (left to right): an element arrives from 56 px to the
+  left (`expo.out`, at least 0.3 s, blur 8 px to 0) and leaves 56 px to the right
+  (`power3.in`); an entering block comes from 40 px to the left.
 - Diagram parts and chart rows appear when the caption names them.
-- Seams: replay to replay, a blur swap on the same road (0.2 s); question to diagram,
+- Seams: replay to replay, the trucks leave to the right and arrive from the left on the same road; question to diagram,
   the camera pushes into truck 1 and its body floods the frame (0.7 s); diagram to
-  replay, the guest box shrinks back to the road (0.5 s); charts, a hard cut on white
+  replay, the guest box shrinks back to the road (0.5 s); charts, a hard cut on the dark ground
   with the next title arriving; terminal to results to grid to evidence, the panel
   carries across; evidence to end card, the panel leaves and the road returns.
 

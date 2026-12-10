@@ -1,19 +1,19 @@
 <template>
   <style>
     /*@CSS*/
-    #root { position: absolute; inset: 0; background: #ffffff; overflow: hidden; }
+    #root { position: absolute; inset: 0; background: #0f1216; overflow: hidden; }
     #s12-panel { left: 96px; top: 200px; width: 1728px; height: 668px; }
     #s12-table { position: absolute; left: 136px; top: 224px; width: 1648px; }
-    #s12-table .row { display: flex; align-items: baseline; height: 62px; border-bottom: 1.5px solid #dcdcdc; }
+    #s12-table .row { display: flex; align-items: baseline; height: 62px; border-bottom: 1.5px solid #2c333a; }
     #s12-table .row:last-child { border-bottom: none; }
     #s12-table .f { flex: none; width: 720px; font-family: Roboto, sans-serif; font-weight: 500; font-size: 32px;
-                    line-height: 62px; color: #191919; white-space: nowrap; }
+                    line-height: 62px; color: #eef1f3; white-space: nowrap; }
     #s12-table .w { font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 28px; line-height: 62px;
-                    color: #666666; white-space: nowrap; }
+                    color: #9aa4ad; white-space: nowrap; }
     #s12-table .th .f, #s12-table .th .w { font-family: Roboto, sans-serif; font-weight: 500; font-size: 24px;
-                                           color: #666666; }
+                                           color: #9aa4ad; }
     #s12-more { position: absolute; left: 136px; top: 776px; margin: 0; font-family: Roboto, sans-serif;
-                font-weight: 400; font-size: 26px; line-height: 1.3; color: #666666; white-space: nowrap; }
+                font-weight: 400; font-size: 26px; line-height: 1.3; color: #9aa4ad; white-space: nowrap; }
   </style>
   <div id="root" data-composition-id="s12" data-width="1920" data-height="1080">
     <div class="head wide">
@@ -41,7 +41,7 @@
       tl.fromTo(body, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4, stagger: 0.35, ease: "expo.out" }, 0.5);
       plqFadeIn(tl, ["#s12-more"], 3.3, 0.4);
       // "with the file and the function where it is used." that column comes forward
-      tl.fromTo(where, { color: "#666666" }, { color: "#191919", duration: 0.3, stagger: 0.07, ease: "power1.out",
+      tl.fromTo(where, { color: "#9aa4ad" }, { color: "#eef1f3", duration: 0.3, stagger: 0.07, ease: "power1.out",
                                                 immediateRender: false }, 4.0);
       // leave: the panel too; the end card is on the road again
       plqBlurOut(tl, ["#s12-title", "#s12-prov", "#s12-table", "#s12-more", "#s12-panel"], 7.84, 0.16);

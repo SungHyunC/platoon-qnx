@@ -1,14 +1,14 @@
 <template>
   <style>
     /*@CSS*/
-    #root { position: absolute; inset: 0; background: #ffffff; overflow: hidden; }
-    #s00-name { position: absolute; left: 92px; top: 588px; margin: 0; font-family: Roboto, sans-serif;
-                font-weight: 700; font-size: 136px; line-height: 1; letter-spacing: -0.01em; color: #191919; }
+    #root { position: absolute; inset: 0; background: #0f1216; overflow: hidden; }
+    #s00-name { position: absolute; left: 92px; top: 560px; margin: 0; font-family: Oswald, sans-serif;
+                font-weight: 700; font-size: 164px; line-height: 1; letter-spacing: 0.01em; color: #eef1f3; text-transform: uppercase; }
     #s00-name span { display: inline-block; }
     #s00-sub { position: absolute; left: 98px; top: 756px; margin: 0; font-family: Roboto, sans-serif;
-               font-weight: 400; font-size: 42px; line-height: 1.2; color: #191919; }
+               font-weight: 400; font-size: 42px; line-height: 1.2; color: #eef1f3; }
     #s00-note { position: absolute; left: 98px; top: 820px; margin: 0; font-family: Roboto, sans-serif;
-                font-weight: 400; font-size: 30px; line-height: 1.2; color: #666666; }
+                font-weight: 400; font-size: 30px; line-height: 1.2; color: #9aa4ad; }
   </style>
   <div id="root" data-composition-id="s00" data-width="1920" data-height="1080">
     <div id="s00-stage" class="stage"></div>
@@ -33,8 +33,8 @@
       chars.forEach(function (ch) {
         var s = document.createElement("span"); s.textContent = ch; name.appendChild(s); letters.push(s);
       });
-      tl.fromTo(letters, { opacity: 0.3, filter: "blur(4px)", color: "#c9ced4" },
-                { opacity: 1, filter: "blur(0px)", color: "#191919", duration: 0.2, stagger: 0.1,
+      tl.fromTo(letters, { opacity: 0.3, filter: "blur(4px)", color: "#3a424b" },
+                { opacity: 1, filter: "blur(0px)", color: "#eef1f3", duration: 0.2, stagger: 0.1,
                   ease: "power2.out" }, 0.2);
       plqWordsIn(tl, document.getElementById("s00-sub"), 1.0);
       plqFadeIn(tl, [document.getElementById("s00-note")], 1.9, 0.4);

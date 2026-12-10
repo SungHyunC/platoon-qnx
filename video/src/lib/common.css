@@ -2,16 +2,16 @@
 .stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
 .head { position: absolute; left: 96px; top: 48px; width: 1380px; }
 .head.wide { width: 1728px; }  /* scenes without a clock */
-.title { margin: 0; font-family: Roboto, sans-serif; font-weight: 700; font-size: 52px;
-         line-height: 1.12; letter-spacing: -0.005em; color: #191919; }
-.prov { margin: 12px 0 0; font-family: Roboto, sans-serif; font-weight: 400; font-size: 22px;
-        line-height: 1.35; color: #666666; }
-.prov b { font-family: "IBM Plex Mono", monospace; font-weight: 500; color: #191919; white-space: nowrap; }
+.title { margin: 0; padding-left: 26px; border-left: 8px solid #f2b134; font-family: Oswald, sans-serif;
+         font-weight: 600; font-size: 56px; line-height: 1.1; letter-spacing: 0.01em; color: #eef1f3; }
+.prov { margin: 12px 0 0 34px; font-family: Roboto, sans-serif; font-weight: 400; font-size: 22px;
+        line-height: 1.35; color: #9aa4ad; }
+.prov b { font-family: "IBM Plex Mono", monospace; font-weight: 500; color: #eef1f3; white-space: nowrap; }
 .clock { position: absolute; right: 96px; top: 54px; text-align: right; }
 .clock .t { display: block; font-family: "IBM Plex Mono", monospace; font-weight: 500;
-            font-size: 40px; line-height: 1; color: #191919; white-space: pre; }
+            font-size: 40px; line-height: 1; color: #eef1f3; white-space: pre; }
 .clock .s { display: block; height: 28px; margin-top: 12px; font-family: Roboto, sans-serif;
-            font-weight: 500; font-size: 22px; line-height: 28px; color: #666666; }
-.panel { position: absolute; background: #f4f4f4; border-radius: 12px; }
+            font-weight: 500; font-size: 22px; line-height: 28px; color: #9aa4ad; }
+.panel { position: absolute; background: #191e24; border-radius: 12px; }
 .mono { font-family: "IBM Plex Mono", monospace; font-weight: 500; }
-.ink2 { color: #666666; }
+.ink2 { color: #9aa4ad; }
