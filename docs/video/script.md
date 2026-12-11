@@ -1,9 +1,9 @@
 # Demo video: script
 
-2:57, 1920×1080, 30 fps. A synthetic voice reads the narration below (Chatterbox by
-Resemble AI, MIT licence, made with `video/tools/make_voice.py`), and the subtitles
-show it word for word. Under it run a music bed, lower while the voice speaks, and a
-few sound effects, each on an action on screen (`video/src/sound.json`).
+2:57, 1920×1080, 30 fps. A synthetic voice reads the narration below (ElevenLabs
+text-to-speech, the voice River, made with `video/tools/make_voice.py`), and the
+subtitles show it word for word. Under it run a music bed, lower while the voice
+speaks, and a few sound effects, each on an action on screen (`video/src/sound.json`).
 
 Every moving picture is a **replay of a recorded run on the QNX 8.0 guest**, drawn
 from that run's logs as a 3D scale model by `video/` (the scenery and the trucks' shape

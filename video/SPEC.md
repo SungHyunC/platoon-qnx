@@ -1,7 +1,7 @@
 # Platoon demo video in HyperFrames: SPEC
 
 The script is the repository's `docs/video/script.md` (narration, scene order and
-times), followed as written: no new claims. A synthetic voice (Chatterbox, see README:
+times), followed as written: no new claims. A synthetic voice (ElevenLabs, see README:
 Voice) reads the narration, each sentence where its picture comes, and captions show it
 word for word, timed to the voice. Sound (`src/sound.json`): the voice at -16 LUFS; a
 music bed from HeyGen's catalog under the whole film, its quiet and full sections placed

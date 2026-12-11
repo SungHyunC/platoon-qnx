@@ -103,33 +103,40 @@ header of `tools/export.sh` says where it looks for them.
 
 ## Voice
 
-The narration is spoken by [Chatterbox](https://github.com/resemble-ai/chatterbox)
-(Resemble AI, MIT licence; package `chatterbox-tts` 0.1.7) with its built-in voice, made
-on our own computer by `tools/make_voice.py`. Nobody recorded it. `src/voice.json` holds
-each caption as the voice should say it (`Q N X`, `C-A-C-C`, `sig kill`), the time in its
-scene where each sentence should start (`at`: where its picture comes), and the
-settings: Chatterbox's `exaggeration`, `cfg_weight`, `temperature` and `seed`, the
-`tempo` a take is slowed to, the pause between sentences, the loudness and the peak.
+The narration is spoken by [ElevenLabs](https://elevenlabs.io)' text-to-speech API, with
+the model `eleven_v4` and the premade voice River ("Relaxed, Neutral, Informative"), made
+by `tools/make_voice.py` on a paid ElevenLabs plan. Nobody recorded it. `src/voice.json`
+holds each caption as the voice should say it (`Q N X`, `C-A-C-C`, `sig kill`), the time in
+its scene where each sentence should start (`at`: where its picture comes), and the
+settings: the engine, model, voice and voice settings, the first `seed`, the `tempo`, the
+pause between sentences, the loudness and the peak.
 
-For each sentence the script makes takes with seeds `seed`, `seed` + 1, … and keeps the
-first in which Whisper (large-v3 turbo) hears the caption's words, before and after
-processing, or the closest after `tries` takes (slowed with ffmpeg's rubberband, compressed, set to −16 LUFS and limited to
-−2.5 dBTP). It finds every word with torchaudio's MMS_FA aligner, places the sentences
-in their scene (each at its `at`, or a pause after the one before), and times the
-captions to the words. A scene whose sentences do not fit at `tempo` is spoken a little
-faster, at most at the voice's own pace. Last it runs Whisper over each whole scene
-file and says where it hears other words.
+Each sentence is sent with the sentences before and after it in its scene, so it is said
+as part of them. For each sentence the script makes takes with seeds `seed`, `seed` + 1, …
+and keeps the first in which Whisper (large-v3 turbo) hears the caption's words, before and
+after processing, or the closest after `tries` takes (compressed, set to −16 LUFS and
+limited to −2.5 dBTP). It finds every word with torchaudio's MMS_FA aligner, places the
+sentences in their scene (each at its `at`, or a pause after the one before), and times the
+captions to the words. The voice keeps its own pace (`tempo` 1); a scene whose sentences
+would not fit is spoken a little faster with ffmpeg's rubberband, at most at `tempo_max`.
+Last it runs Whisper over each whole scene file and says where it hears other words.
 
 ```bash
-<python with chatterbox-tts 0.1.7> tools/make_voice.py [scene ...]   # then tools/build.py
+ELEVENLABS_API_KEY=... <python> tools/make_voice.py [scene ...]   # then tools/build.py
 ```
 
-It needs a Python with `chatterbox-tts` 0.1.7 (PyTorch with CUDA; the package brings
-everything else the script imports) and ffmpeg with the `rubberband` filter on the
-PATH. The models download on first use (Hugging Face, and PyTorch's site for the
-aligner); takes are cached in `.media/voice/`, which is git-ignored. To change a line,
-change it in `docs/video/script.md`, `src/captions.json` and, as spoken, in
-`src/voice.json`, then run `make_voice.py` for that scene and build.
+It needs an ElevenLabs API key with access to text to speech (the film's sentences come
+to about 2,250 characters; retakes and the tight scenes' extra takes add to that), a
+Python with PyTorch (CUDA), torchaudio, transformers, librosa, soundfile, scipy and
+pyloudnorm, and ffmpeg with the `rubberband` filter on the PATH. Whisper and the aligner
+download on first use (Hugging Face, and PyTorch's site for the aligner); takes are
+cached in `.media/voice/`, which is git-ignored, so a second run only places them again.
+The script can also use [Chatterbox](https://github.com/resemble-ai/chatterbox) (Resemble
+AI, MIT licence) on the same computer instead (`"engine": "chatterbox"`, with
+`chatterbox-tts` 0.1.7 and its settings `exaggeration`, `cfg_weight` and `temperature`);
+the film's first narration was made that way. To change a line, change it in
+`docs/video/script.md`, `src/captions.json` and, as spoken, in `src/voice.json`, then run
+`make_voice.py` for that scene and build.
 
 ## Sound
 

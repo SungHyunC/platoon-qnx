@@ -3,16 +3,18 @@
     "The narration as the voice says it, for tools/make_voice.py. Each scene lists its sentences; a sentence's 'say' is the caption groups it covers (src/captions.json), in order, one string each, so the captions can be timed to the words. Scene 13 has no caption groups (its line is on the end card), so its 'text' is the script's line.",
     "The words are the script's (docs/video/script.md), with numbers and abbreviations written out the way they are said: QNX as letters, CACC as C-A-C-C, 8.0 as 'eight point oh', slm as letters, CPUs as C-P-Us, SIGKILL as 'sig kill', README as 'read me', AI as letters.",
     "'at' is the scene second a sentence starts at: where its first caption group started before there was a voice, so the words still come with their picture. A sentence starts later only when the one before it has not ended 'pause' seconds earlier.",
-    "'voice' is the model and its settings: Chatterbox's built-in voice; a take is kept when Whisper hears the caption words in it, else the next seed is tried, up to 'tries' ('shortest': the shortest of the takes Whisper hears right; a sentence's own 'seed' is where its seeds start: in scene 4's first take Whisper heard 'inside at safe distance' once the whole scene played). The voice talks fast, so 'tempo' slows every take with ffmpeg's rubberband filter (pitch kept), or a little less where a scene's sentences would not fit; a sentence's own 'tempo' replaces it (the end card's line keeps the voice's pace to fit its 5 s). Each sentence is then compressed, set to 'lufs' and limited to 'peak' dBTP (tools/make_voice.py)."
+    "'voice' is the engine and its settings: ElevenLabs' text-to-speech API, the model 'model' and the premade voice River ('voice_id'), with its 'settings'; each sentence is sent with the sentences before and after it in its scene, so it is spoken as part of them. A take is kept when Whisper hears the caption words in it, else the next seed is tried, up to 'tries' ('shortest': the shortest of the takes Whisper hears right, where a scene is tight: scenes 2 and 7, and the end card's 5 s; scene 7's 'it does:' is spoken 'it does —', which the voice does not read as the end of a sentence). The voice keeps its own pace ('tempo' 1); where a scene's sentences would not fit, they are sped up a little, at most to 'tempo_max', with ffmpeg's rubberband filter (pitch kept). Each sentence is then compressed, set to 'lufs' and limited to 'peak' dBTP (tools/make_voice.py)."
   ],
   "voice": {
-    "model": "Chatterbox (Resemble AI, MIT licence), package chatterbox-tts 0.1.7, its built-in voice",
-    "exaggeration": 0.4,
-    "cfg_weight": 0.3,
-    "temperature": 0.8,
+    "engine": "elevenlabs",
+    "model": "eleven_v4",
+    "voice": "River - Relaxed, Neutral, Informative (premade)",
+    "voice_id": "SAz9YHcvj6GT2YYXdXww",
+    "settings": { "stability": 0.5, "similarity_boost": 0.75, "style": 0.0, "use_speaker_boost": true, "speed": 1.0 },
     "seed": 7,
-    "tries": 6,
-    "tempo": 0.92,
+    "tries": 4,
+    "tempo": 1.0,
+    "tempo_max": 1.12,
     "pause": 0.35,
     "lufs": -16.0,
     "peak": -2.5
@@ -24,17 +26,17 @@
       { "at": 8.1, "say": ["What keeps them apart when something fails?"] }
     ] },
     { "scene": "s02", "sentences": [
-      { "at": 0.5, "say": ["Everything runs on one Q N X eight point oh guest."] },
-      { "at": 3.1, "say": ["The world process simulates the trucks", "and owns their actuators as a resource manager."] },
-      { "at": 8.4, "say": ["In each truck, only the supervisor may write the actuator,", "using its own radar and a closed-form safe distance."] },
-      { "at": 14.7, "say": ["The learned predictor only advises, at low priority."] }
+      { "at": 0.5, "shortest": true, "say": ["Everything runs on one Q N X eight point oh guest."] },
+      { "at": 3.1, "shortest": true, "say": ["The world process simulates the trucks", "and owns their actuators as a resource manager."] },
+      { "at": 8.4, "shortest": true, "say": ["In each truck, only the supervisor may write the actuator,", "using its own radar and a closed-form safe distance."] },
+      { "at": 14.7, "shortest": true, "say": ["The learned predictor only advises, at low priority."] }
     ] },
     { "scene": "s03", "sentences": [
       { "at": 0.3, "say": ["Without the radio, radar-only control", "at the same zero point eight second gap is not enough."] },
       { "at": 6.5, "say": ["With the supervisor switched off, truck three runs into truck two."] }
     ] },
     { "scene": "s04", "sentences": [
-      { "at": 0.3, "seed": 9, "say": ["The same drive with the supervisor on:", "it brakes whenever the gap falls inside its safe distance."] },
+      { "at": 0.3, "say": ["The same drive with the supervisor on:", "it brakes whenever the gap falls inside its safe distance."] },
       { "at": 7.7, "say": ["In all three runs, no collision."] }
     ] },
     { "scene": "s05", "sentences": [
@@ -47,8 +49,8 @@
       { "at": 9.0, "say": ["S L M starts a new process, which drives within thirty milliseconds of the kill:", "first on radar, then with beacons again."] }
     ] },
     { "scene": "s07", "sentences": [
-      { "at": 0.3, "say": ["A busy loop on all four C-P-Us at priority fifty-eight", "does not reach the supervisor at sixty."] },
-      { "at": 6.7, "say": ["At sixty-one, above it, it does:", "outside the design, and shown on purpose."] }
+      { "at": 0.3, "shortest": true, "say": ["A busy loop on all four C-P-Us at priority fifty-eight", "does not reach the supervisor at sixty."] },
+      { "at": 6.7, "shortest": true, "say": ["At sixty-one, above it, it does —", "outside the design, and shown on purpose."] }
     ] },
     { "scene": "s08", "sentences": [
       { "at": 0.3, "say": ["Our first version had a bug:"] },
@@ -72,7 +74,7 @@
       { "at": 0.3, "say": ["Every Q N X feature used here is in the read me,", "with the file and the function where it is used."] }
     ] },
     { "scene": "s13", "text": "AI helps; deterministic code on QNX keeps the trucks apart.", "sentences": [
-      { "at": 0.4, "tempo": 1.0, "shortest": true, "say": ["A I helps, deterministic code on Q N X keeps the trucks apart."] }
+      { "at": 0.4, "shortest": true, "say": ["A I helps, deterministic code on Q N X keeps the trucks apart."] }
     ] }
   ]
 }
