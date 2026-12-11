@@ -18,14 +18,14 @@ The answer here is a split of responsibilities that QNX makes enforceable:
   distance (RSS-style), never V2V and never the learned model;
 - the **learned predictor** (a small MLP that estimates the predecessor's desired
   acceleration from delayed or lost beacons) runs in its own low-priority
-  `SCHED_SPORADIC` process; the controller waits at most 2 ms for its answer, and it
-  can only ever improve comfort, never weaken a safety check;
+  `SCHED_SPORADIC` process; the controller waits at most 2 ms for its answer, and
+  the supervisor never uses it, so it cannot weaken a safety check;
 - the **world** (vehicle dynamics, sensors, actuators) is a resource manager that
   brakes a truck the moment the process driving it disappears.
 
 **AI helps; deterministic code on QNX keeps the trucks apart.**
 
-**Demo video (2:57):** [youtu.be/LcL_MJkKfto](https://youtu.be/LcL_MJkKfto), replays of
+**Demo video (2:57):** [youtu.be/_3182ARMpJo](https://youtu.be/_3182ARMpJo), replays of
 recorded runs on the QNX 8.0 guest.
 
 ## Results at a glance

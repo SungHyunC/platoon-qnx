@@ -363,11 +363,13 @@ margin m / supervisor brakes / string gain.
   and `p2_d100_l30_ffca`. None of them had a late physics wake-up during the hard
   braking (30-33 s).
 
-**Taken away.** At load 15 (P4) the predictor got no CPU: every request ended after
-2 ms, about 2,000 per truck, and the controllers went on with the constant-rate
-estimate, in CACC throughout. Killed (P5), its requests failed at once, and the
-controllers used the constant-rate estimate for 30 to 40 ms until slm had restarted
-it. Neither changed anything that the supervisors saw.
+**Taken away.** At load 15 (P4) the predictor got no CPU: every controller call in
+the load timed out, about 2,000 per truck (the first after its 2 ms wait, the later
+ones at once, as the `pred` thread still waited for the first answer), and the
+controllers went on with the constant-rate estimate, in CACC throughout. Killed (P5),
+its requests failed at once, and the controllers used the constant-rate estimate for
+30 to 40 ms until slm had restarted it. Neither changed anything that the
+supervisors saw.
 
 **What this shows.** The isolation held: a predictor that is starved, killed or worse
 than the baselines did not break S1-S3, because the supervisor does not use it.
