@@ -13,8 +13,10 @@ src/scenes/<id>.html are scene files with placeholders that this script fills:
 
 It writes compositions/<id>.html, compositions/captions.html (from src/captions.json)
 and index.html (the scene hosts, the captions host and the sound of src/sound.json: the
-music bed in assets/bgm/ and the effects in assets/sfx/, from tools/get_sound.sh). The
-scene table below is the script's (docs/video/script.md): 14 scenes, 177 s.
+narration in assets/voice/, placed by data/voice.json from tools/make_voice.py, the music
+bed in assets/bgm/, lowered while the voice speaks, and the effects in assets/sfx/, from
+tools/get_sound.sh). The scene table below is the script's (docs/video/script.md): 14
+scenes, 177 s.
 """
 
 from __future__ import annotations
@@ -39,7 +41,10 @@ TOTAL = 177
 FPS = 30
 BED_LANES = (3, 7)  # the bed's sections, alternating where two crossfade
 SFX_LANES = (4, 5, 6)  # the effects: one lane, a second only where two overlap
-SFX_PEAK_DBTP = -3.0  # an effect on its own peaks at most here
+VOICE_LANE = 8  # the narration
+# The voice files are mono and play in both channels, which BS.1770 hears this much louder
+MONO_IN_STEREO_DB = 3.01
+SFX_PEAK_DBTP = -4.0  # an effect on its own peaks at most here
 MAX_VOLUME = 3.98  # data-volume's ceiling (+12 dB)
 
 
@@ -190,8 +195,67 @@ def replay_u(sid: str, t: float) -> float:
     return 0.0
 
 
-def bed_clips(bed: dict, src: str) -> list[str]:
-    """The music bed: its sections in the order bed.play gives, each at its own level.
+def voice_clips(mix: dict) -> tuple[list[str], list[tuple[float, float]]]:
+    """The narration of data/voice.json (tools/make_voice.py): one clip per scene, at
+    mix.level, and the film seconds in which each sentence is spoken."""
+    path = HERE / "data" / "voice.json"
+    if not path.exists():
+        print("sound: no voice (data/voice.json), music and effects only")
+        return [], []
+    start = {sid: s for sid, s, _ in SCENES}
+    clips, spoken = [], []
+    for sid, e in json.loads(path.read_text(encoding="utf-8"))["scenes"].items():
+        if not (HERE / e["file"]).exists():
+            raise SystemExit(f"voice: {e['file']} is missing (tools/make_voice.py)")
+        db = mix["level"] - e["lufs"] - MONO_IN_STEREO_DB
+        vol = min(MAX_VOLUME, round(10 ** (db / 20), 3))
+        clips.append(
+            f'<audio id="vo-{sid}" class="clip" src="{e["file"]}"'
+            f' data-start="{start[sid] + e["start"]:.3f}" data-duration="{e["length"]:.3f}"\n'
+            f'             data-volume="{vol}" data-track-index="{VOICE_LANE}"></audio>')
+        spoken += [(start[sid] + a, start[sid] + b) for a, b, *_ in e["sentences"]]
+    print(f"sound: voice in {len(clips)} scenes, {sum(b - a for a, b in spoken):.1f} s")
+    return clips, sorted(spoken)
+
+
+def duck(mix: dict, spoken: list[tuple[float, float]]) -> list[tuple[float, float]]:
+    """The bed's gain over the film as (second, gain) corners: mix.duck dB down from
+    mix.down seconds before the voice to mix.up seconds after it, and down across any pause
+    shorter than mix.gap seconds."""
+    runs: list[list[float]] = []
+    for a, b in spoken:
+        if runs and a - runs[-1][1] < mix["gap"]:
+            runs[-1][1] = max(runs[-1][1], b)
+        else:
+            runs.append([a, b])
+    low, pts = 10 ** (mix["duck"] / 20), [(0.0, 1.0)]
+    for a, b in runs:
+        pts += [(a - mix["down"], 1.0), (a, low), (b, low), (b + mix["up"], 1.0)]
+    if runs:
+        up = ", ".join(f"{b:.1f}-{a:.1f}" for (_, b), (a, _) in pairwise(runs))
+        print(f"sound: bed down under the voice from {runs[0][0]:.1f} s; up again in {up}")
+    return pts
+
+
+def gain_at(pts: list[tuple[float, float]], t: float) -> float:
+    for (t0, g0), (t1, g1) in pairwise(pts):
+        if t0 <= t <= t1:
+            return g0 if t1 == t0 else g0 + (g1 - g0) * (t - t0) / (t1 - t0)
+    return pts[-1][1] if t > pts[-1][0] else pts[0][1]
+
+
+def automation(pts: list[tuple[float, float]], c0: float, c1: float) -> str:
+    """A data-automation volume lane for a clip from film second c0 to c1: pts, clip-relative."""
+    inner = [(t - c0, g) for t, g in pts if c0 < t < c1]
+    lane = [(0.0, gain_at(pts, c0)), *inner, (c1 - c0, gain_at(pts, c1))]
+    spec = {"version": 1, "lanes": [{"target": "volume", "points": [
+        {"t": round(t, 3), "v": round(g, 4)} for t, g in lane]}]}
+    return html.escape(json.dumps(spec, separators=(",", ":")))
+
+
+def bed_clips(bed: dict, src: str, gain: list[tuple[float, float]]) -> list[str]:
+    """The music bed: its sections in the order bed.play gives, each at its own level, under
+    the gain corners of duck() (a volume lane on every clip).
 
     Sections are cut on bar lines. Two clips meet in a crossfade of bed.xfade seconds. It
     ends on the bar line when the track has that much before the incoming section (between
@@ -212,29 +276,33 @@ def bed_clips(bed: dict, src: str) -> list[str]:
         vol = min(MAX_VOLUME, round(10 ** (db / 20), 3))
         fade_in = bed["fade_in"] if n == 0 else xf
         fade_out = bed["fade_out"] if last else xf
+        c0, c1 = t - pre[n], t + length + post
         clips.append(
             f'<audio id="bgm-{n:02d}" class="clip" src="{src}"'
-            f' data-start="{t - pre[n]:.3f}" data-duration="{length + pre[n] + post:.3f}"\n'
+            f' data-start="{c0:.3f}" data-duration="{c1 - c0:.3f}"\n'
             f'             data-media-start="{s["from"] - pre[n]:.3f}" data-volume="{vol}"'
             f' data-fade-in="{fade_in:g}" data-fade-out="{fade_out:g}"'
-            f' data-track-index="{BED_LANES[n % 2]}"></audio>')
+            f' data-track-index="{BED_LANES[n % 2]}"\n'
+            f'             data-automation="{automation(gain, c0, c1)}"></audio>')
         t += length
     print(f"sound: music bed, {len(order)} sections, {bed['start']:g}-{t:.3f} s")
     return clips
 
 
 def build_sound() -> list[str]:
-    """The <audio> clips of src/sound.json: the music bed and the effects, each on its action."""
+    """The <audio> clips of src/sound.json: the narration, the music bed under it and the
+    effects, each on its action."""
     spec = json.loads((HERE / "src" / "sound.json").read_text(encoding="utf-8"))
     bed, files = spec["bed"], spec["files"]
     start = {sid: s for sid, s, _ in SCENES}
-    clips = []
+    clips, spoken = voice_clips(spec["voice"])
     bgm = HERE / "assets" / "bgm"
     beds = sorted(bgm.glob("bed.*")) if bgm.is_dir() else []
     if beds:
-        clips += bed_clips(bed, beds[0].relative_to(HERE).as_posix())
+        clips += bed_clips(bed, beds[0].relative_to(HERE).as_posix(),
+                           duck(spec["voice"], spoken))
     else:
-        print("sound: no music bed (assets/bgm/bed.*), effects only")
+        print("sound: no music bed (assets/bgm/bed.*)")
     cues = []
     for c in spec["cues"]:
         f = files[c["sfx"]]
@@ -245,7 +313,7 @@ def build_sound() -> list[str]:
         length = (f["hit"] + c["len"] + 0.1 if "len" in c else f["len"]) - cut
         if t0 < 0 or t0 + length > TOTAL:
             raise SystemExit(f"sound.json: {c['sfx']} at {t0:.2f} s does not fit in the film")
-        db = min(bed["level"] + c["over"] - f["lufs"], SFX_PEAK_DBTP - f["tp"])
+        db = min(spec["sfx_level"] + c["over"] - f["lufs"], SFX_PEAK_DBTP - f["tp"])
         cues.append((t0, length, cut, c, min(MAX_VOLUME, round(10 ** (db / 20), 3))))
     busy: dict[int, float] = {}
     missing = set()

@@ -3,9 +3,10 @@
 The 2:57 demo film of `docs/video/script.md`, made with
 [HyperFrames](https://hyperframes.heygen.com) 0.10.25: every scene is an HTML page with
 a GSAP timeline, and the `hyperframes` CLI seeks it frame by frame and renders an MP4
-(1920×1080, 30 fps). There is no voice: the narration is on screen as captions, word
-for word. Under it run a music bed and a few sound effects, each on a visible action
-(see Sound).
+(1920×1080, 30 fps). A synthetic voice reads the narration (see Voice), and the
+captions show it word for word, timed to the voice. Under it run a music bed, turned
+down while the voice speaks, and a few sound effects, each on a visible action (see
+Sound).
 
 Every moving picture is a replay of a recorded run on the QNX 8.0 guest, drawn from
 `data/*.json`; the scenes compute nothing but positions on screen.
@@ -19,14 +20,18 @@ Every moving picture is a replay of a recorded run on the QNX 8.0 guest, drawn f
 | `src/lib/road.js` | the road, trucks, mode labels, gap chart and strips drawn from a run |
 | `src/lib/drive3d.js` | the same runs as a 3D scale model (Three.js r160, from jsDelivr): set, trucks, cameras, labels |
 | `src/lib/scene.js` | shared helpers: replay set-up, words in, blur in and out |
-| `src/captions.json` | caption groups per scene: `[start, end, text]`, seconds within the scene |
-| `src/sound.json` | the sound: the music bed's sections and their order, and the effects' cues, each with its reason |
+| `src/captions.json` | caption groups per scene: `[start, end, text]`, seconds within the scene; `tools/make_voice.py` writes the times |
+| `src/voice.json` | the narration as the voice says it, where each sentence starts, and the voice's settings |
+| `src/sound.json` | the sound: the voice's level and the bed's ducking, the music bed's sections and their order, and the effects' cues, each with its reason |
 | `data/*.json` | what the replays and charts draw, exported from the runs (see Data) |
+| `data/voice.json` | where each scene's narration starts, its loudness and peak, and the times of its sentences and words |
+| `assets/voice/s01.wav` … `s13.wav` | the narration, one file per scene (24 kHz mono) |
 | `material/perms.txt` | what the guest printed for scene 9 (`scripts/qnx_ctl.sh perms`) |
 | `material/evidence.txt` | the README's "QNX evidence" table, shortened for scene 12 |
 | `tools/build.py` | fills the scenes' placeholders; writes `compositions/` and `index.html` |
 | `tools/export_data.py`, `tools/export.sh` | write `data/*.json` from raw run logs |
 | `tools/get_sound.sh` | copies the effects `src/sound.json` names to `assets/sfx/` |
+| `tools/make_voice.py` | speaks `src/voice.json`; writes `assets/voice/`, `data/voice.json` and the captions' times |
 | `SPEC.md` | the film's design: story, look, objects, the shots and their timing |
 | `REVIEW.md` | what was checked and fixed before the last render |
 
@@ -89,35 +94,74 @@ inlined by the build for that reason (a composition may not fetch files).
 
 ## Data
 
-`data/*.json` are committed; `tools/export_data.py` wrote them from the raw logs of
-the runs, which are not in the repository (`.gitignore` keeps `experiments/runs*/`
+`data/*.json` are committed; `tools/export_data.py` wrote them (all but `voice.json`,
+see Voice) from the raw logs of the runs, which are not in the repository (`.gitignore` keeps `experiments/runs*/`
 out). Every number on screen comes from these files or from `docs/RESULTS.md`; keep it
 that way rather than typing numbers into a scene. To export again you need the runs
 (`platoon.experiments` on a QNX guest, and the video's own `video_kill_truck2`); the
 header of `tools/export.sh` says where it looks for them.
+
+## Voice
+
+The narration is spoken by [Chatterbox](https://github.com/resemble-ai/chatterbox)
+(Resemble AI, MIT licence; package `chatterbox-tts` 0.1.7) with its built-in voice, made
+on our own computer by `tools/make_voice.py`. Nobody recorded it. `src/voice.json` holds
+each caption as the voice should say it (`Q N X`, `C-A-C-C`, `sig kill`), the time in its
+scene where each sentence should start (`at`: where its picture comes), and the
+settings: Chatterbox's `exaggeration`, `cfg_weight`, `temperature` and `seed`, the
+`tempo` a take is slowed to, the pause between sentences, the loudness and the peak.
+
+For each sentence the script makes takes with seeds `seed`, `seed` + 1, … and keeps the
+first in which Whisper (large-v3 turbo) hears the caption's words, before and after
+processing, or the closest after `tries` takes (slowed with ffmpeg's rubberband, compressed, set to −16 LUFS and limited to
+−2.5 dBTP). It finds every word with torchaudio's MMS_FA aligner, places the sentences
+in their scene (each at its `at`, or a pause after the one before), and times the
+captions to the words. A scene whose sentences do not fit at `tempo` is spoken a little
+faster, at most at the voice's own pace. Last it runs Whisper over each whole scene
+file and says where it hears other words.
+
+```bash
+<python with chatterbox-tts 0.1.7> tools/make_voice.py [scene ...]   # then tools/build.py
+```
+
+It needs a Python with `chatterbox-tts` 0.1.7 (PyTorch with CUDA; the package brings
+everything else the script imports) and ffmpeg with the `rubberband` filter on the
+PATH. The models download on first use (Hugging Face, and PyTorch's site for the
+aligner); takes are cached in `.media/voice/`, which is git-ignored. To change a line,
+change it in `docs/video/script.md`, `src/captions.json` and, as spoken, in
+`src/voice.json`, then run `make_voice.py` for that scene and build.
 
 ## Sound
 
 `src/sound.json` holds the film's sound, and `tools/build.py` turns it into `<audio>`
 clips in `index.html`, so a render includes it:
 
+- **The voice** plays the files in `assets/voice/` from where `data/voice.json` puts
+  them, at `voice.level` (−16 LUFS). The build sets each file from its measured
+  loudness and counts the 3 dB a mono file gains when it plays on both channels.
 - **The music bed** plays under the whole film from `assets/bgm/bed.*`, a 70 s track
   from HeyGen's catalog (`bed.track` names it and the search that found it; fetching it
   needs a HeyGen sign-in, `npx hyperframes auth login`). The track is shorter than the
   film, so the build plays its sections (`bed.sections`, cut on bar lines) in the order
   `bed.play` gives, from `bed.start`, joined by 40 ms crossfades. Each section plays at
   `bed.level` plus its `over` (dB), from its own measured loudness (`lufs`): the full
-  sections 3 dB above the quiet ones, where the track has them 7 to 8 dB apart.
+  sections 3 dB above the quiet ones, where the track has them 7 to 8 dB apart. While
+  the voice speaks the bed is `voice.duck` dB (−10) lower: it goes down `voice.down` s
+  before a sentence and comes back up `voice.up` s after one, and stays down across
+  pauses shorter than `voice.gap` s. The build writes this as a volume lane
+  (`data-automation`) on each bed clip and prints where the bed comes up.
 - **The effects** come from HyperFrames' bundled library; `tools/get_sound.sh` copies
   them to `assets/sfx/`. Each cue names its scene and its time there (`at`, or
   `replay`: a time of the run the scene replays, put through that scene's replay
-  clock), the effect, its loudness over `bed.level` (`over`, dB) and why it is there. The
-  build lands the file's hit (`files`, measured: where the sound starts, or a whoosh's
-  peak) one frame after its picture and keeps each effect's own peak at −3 dBTP or lower.
+  clock), the effect, its loudness in dB over `sfx_level` (`over`; `sfx_level` sits 5 dB
+  under the voice) and why it is there. The build lands the file's hit (`files`,
+  measured: where the sound starts, or a whoosh's peak) one frame after its picture and
+  keeps each effect's own peak at −4 dBTP or lower.
 
-Neither folder is in the repository: the effects are Pixabay-licensed (free to use in
-the film, not to pass on as files), and a catalog track's licence may not allow
-publishing it either. Without them the build leaves the sound out and says so.
+`assets/bgm/` and `assets/sfx/` are not in the repository (`assets/voice/` is): the
+effects are Pixabay-licensed (free to use in the film, not to pass on as files), and a
+catalog track's licence may not allow publishing it either. Without them the build
+leaves the bed and the effects out and says so.
 
 Check the rendered film's sound with `npx --yes hyperframes@0.10.25 audio <film.mp4>
 --json`: where the hits land, the loudness (about −16 to −14 LUFS) and the true peak

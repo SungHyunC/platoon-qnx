@@ -1,10 +1,12 @@
 # Platoon demo video in HyperFrames: SPEC
 
 The script is the repository's `docs/video/script.md` (narration, scene order and
-times), followed as written: no new claims. The narration is shown as captions, word
-for word; there is no voice. Sound (`src/sound.json`): a music bed from HeyGen's catalog
-under the whole film, its quiet and full sections placed on the story, and a few effects
-from HyperFrames' library, each on an action on screen; no effect without a cause in the
+times), followed as written: no new claims. A synthetic voice (Chatterbox, see README:
+Voice) reads the narration, each sentence where its picture comes, and captions show it
+word for word, timed to the voice. Sound (`src/sound.json`): the voice at -16 LUFS; a
+music bed from HeyGen's catalog under the whole film, its quiet and full sections placed
+on the story, 10 dB lower while the voice speaks; and a few effects from HyperFrames'
+library, under the voice, each on an action on screen; no effect without a cause in the
 picture.
 
 GOAL: a judge who watches once understands that on QNX 8.0 a deterministic supervisor
@@ -99,4 +101,5 @@ docked in a corner; anything drawn that the logs do not say.
 QA: one frame per scene at its middle; 0:47 (collision, 39.0 s scenario); 1:22-1:34
 (kill at 1:22.2, dead-man 1:22.4, new process 1:28.0, CACC again 1:33.1; terminal lines
 30.002 / 30.029 / 30.032); the seams at 0:17, 0:37, 1:43, 2:21; every caption readable
-at 360 px wide; first frame not empty; length 177.0 s at 1920 x 1080.
+at 360 px wide; each scene's narration ends inside its scene and its captions show
+while it says them; first frame not empty; length 177.0 s at 1920 x 1080.

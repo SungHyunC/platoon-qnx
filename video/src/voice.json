@@ -1,0 +1,78 @@
+{
+  "note": [
+    "The narration as the voice says it, for tools/make_voice.py. Each scene lists its sentences; a sentence's 'say' is the caption groups it covers (src/captions.json), in order, one string each, so the captions can be timed to the words. Scene 13 has no caption groups (its line is on the end card), so its 'text' is the script's line.",
+    "The words are the script's (docs/video/script.md), with numbers and abbreviations written out the way they are said: QNX as letters, CACC as C-A-C-C, 8.0 as 'eight point oh', slm as letters, CPUs as C-P-Us, SIGKILL as 'sig kill', README as 'read me', AI as letters.",
+    "'at' is the scene second a sentence starts at: where its first caption group started before there was a voice, so the words still come with their picture. A sentence starts later only when the one before it has not ended 'pause' seconds earlier.",
+    "'voice' is the model and its settings: Chatterbox's built-in voice; a take is kept when Whisper hears the caption words in it, else the next seed is tried, up to 'tries' ('shortest': the shortest of the takes Whisper hears right; a sentence's own 'seed' is where its seeds start: in scene 4's first take Whisper heard 'inside at safe distance' once the whole scene played). The voice talks fast, so 'tempo' slows every take with ffmpeg's rubberband filter (pitch kept), or a little less where a scene's sentences would not fit; a sentence's own 'tempo' replaces it (the end card's line keeps the voice's pace to fit its 5 s). Each sentence is then compressed, set to 'lufs' and limited to 'peak' dBTP (tools/make_voice.py)."
+  ],
+  "voice": {
+    "model": "Chatterbox (Resemble AI, MIT licence), package chatterbox-tts 0.1.7, its built-in voice",
+    "exaggeration": 0.4,
+    "cfg_weight": 0.3,
+    "temperature": 0.8,
+    "seed": 7,
+    "tries": 6,
+    "tempo": 0.92,
+    "pause": 0.35,
+    "lufs": -16.0,
+    "peak": -2.5
+  },
+  "scenes": [
+    { "scene": "s01", "sentences": [
+      { "at": 0.3, "say": ["Four simulated trucks drive zero point eight seconds apart."] },
+      { "at": 3.7, "say": ["Radio beacons let each one brake as soon as the truck ahead does."] },
+      { "at": 8.1, "say": ["What keeps them apart when something fails?"] }
+    ] },
+    { "scene": "s02", "sentences": [
+      { "at": 0.5, "say": ["Everything runs on one Q N X eight point oh guest."] },
+      { "at": 3.1, "say": ["The world process simulates the trucks", "and owns their actuators as a resource manager."] },
+      { "at": 8.4, "say": ["In each truck, only the supervisor may write the actuator,", "using its own radar and a closed-form safe distance."] },
+      { "at": 14.7, "say": ["The learned predictor only advises, at low priority."] }
+    ] },
+    { "scene": "s03", "sentences": [
+      { "at": 0.3, "say": ["Without the radio, radar-only control", "at the same zero point eight second gap is not enough."] },
+      { "at": 6.5, "say": ["With the supervisor switched off, truck three runs into truck two."] }
+    ] },
+    { "scene": "s04", "sentences": [
+      { "at": 0.3, "seed": 9, "say": ["The same drive with the supervisor on:", "it brakes whenever the gap falls inside its safe distance."] },
+      { "at": 7.7, "say": ["In all three runs, no collision."] }
+    ] },
+    { "scene": "s05", "sentences": [
+      { "at": 0.3, "say": ["Now C-A-C-C with a three second radio blackout during the hard braking."] },
+      { "at": 3.8, "say": ["Each follower sees its beacons go stale", "and drops to radar-only control within half a second,", "then returns to C-A-C-C about a second after the radio does."] }
+    ] },
+    { "scene": "s06", "sentences": [
+      { "at": 0.3, "say": ["We send sig kill to truck two's process at thirty seconds."] },
+      { "at": 3.4, "say": ["Its connection to the actuator closes,", "and the world brakes the truck within a millisecond."] },
+      { "at": 9.0, "say": ["S L M starts a new process, which drives within thirty milliseconds of the kill:", "first on radar, then with beacons again."] }
+    ] },
+    { "scene": "s07", "sentences": [
+      { "at": 0.3, "say": ["A busy loop on all four C-P-Us at priority fifty-eight", "does not reach the supervisor at sixty."] },
+      { "at": 6.7, "say": ["At sixty-one, above it, it does:", "outside the design, and shown on purpose."] }
+    ] },
+    { "scene": "s08", "sentences": [
+      { "at": 0.3, "say": ["Our first version had a bug:"] },
+      { "at": 2.7, "say": ["under load, a controller's call to the starved predictor", "hung for twenty seconds despite its two millisecond timeout."] },
+      { "at": 9.5, "say": ["The supervisor drove that truck itself."] },
+      { "at": 12.1, "say": ["We fixed it and reran everything."] }
+    ] },
+    { "scene": "s09", "sentences": [
+      { "at": 0.3, "say": ["Truck one's actuator belongs to truck one's user and is write-only."] },
+      { "at": 4.1, "say": ["Another user gets permission denied;", "even root gets busy while truck one holds it."] }
+    ] },
+    { "scene": "s10", "sentences": [
+      { "at": 0.3, "say": ["In fifty-nine runs with the supervisor on: no collision,", "and every stretch inside the safe distance", "was braked within sixty milliseconds."] },
+      { "at": 8.9, "say": ["Twelve runs still spent some time inside it."] }
+    ] },
+    { "scene": "s11", "sentences": [
+      { "at": 0.3, "say": ["Late or lost beacons: the trucks stay apart."] },
+      { "at": 4.0, "say": ["At four hundred milliseconds with loss,", "they fall back to radar only, at twice the gap."] }
+    ] },
+    { "scene": "s12", "sentences": [
+      { "at": 0.3, "say": ["Every Q N X feature used here is in the read me,", "with the file and the function where it is used."] }
+    ] },
+    { "scene": "s13", "text": "AI helps; deterministic code on QNX keeps the trucks apart.", "sentences": [
+      { "at": 0.4, "tempo": 1.0, "shortest": true, "say": ["A I helps, deterministic code on Q N X keeps the trucks apart."] }
+    ] }
+  ]
+}
