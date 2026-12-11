@@ -4,7 +4,8 @@ The 2:57 demo film of `docs/video/script.md`, made with
 [HyperFrames](https://hyperframes.heygen.com) 0.10.25: every scene is an HTML page with
 a GSAP timeline, and the `hyperframes` CLI seeks it frame by frame and renders an MP4
 (1920×1080, 30 fps). There is no voice: the narration is on screen as captions, word
-for word. There is no music yet either (see Music).
+for word. Under it run a few sound effects, each on a visible action, and a music bed
+once one is added (see Sound).
 
 Every moving picture is a replay of a recorded run on the QNX 8.0 guest, drawn from
 `data/*.json`; the scenes compute nothing but positions on screen.
@@ -19,12 +20,13 @@ Every moving picture is a replay of a recorded run on the QNX 8.0 guest, drawn f
 | `src/lib/drive3d.js` | the same runs as a 3D scale model (Three.js r160, from jsDelivr): set, trucks, cameras, labels |
 | `src/lib/scene.js` | shared helpers: replay set-up, words in, blur in and out |
 | `src/captions.json` | caption groups per scene: `[start, end, text]`, seconds within the scene |
+| `src/sound.json` | the sound: the music bed's level and the effects' cues, each with its reason |
 | `data/*.json` | what the replays and charts draw, exported from the runs (see Data) |
 | `material/perms.txt` | what the guest printed for scene 9 (`scripts/qnx_ctl.sh perms`) |
 | `material/evidence.txt` | the README's "QNX evidence" table, shortened for scene 12 |
 | `tools/build.py` | fills the scenes' placeholders; writes `compositions/` and `index.html` |
 | `tools/export_data.py`, `tools/export.sh` | write `data/*.json` from raw run logs |
-| `tools/add_music.py` | puts a music bed under a rendered film without rendering it again |
+| `tools/get_sound.sh` | copies the effects `src/sound.json` names to `assets/sfx/` |
 | `SPEC.md` | the film's design: story, look, objects, the shots and their timing |
 | `REVIEW.md` | what was checked and fixed before the last render |
 
@@ -94,14 +96,26 @@ that way rather than typing numbers into a scene. To export again you need the r
 (`platoon.experiments` on a QNX guest, and the video's own `video_kill_truck2`); the
 header of `tools/export.sh` says where it looks for them.
 
-## Music
+## Sound
 
-The film is silent for now. Two ways to add a bed, both keeping the file itself out of
-the repository (`assets/bgm/` is git-ignored: a catalog track's licence may not allow
-publishing it):
+`src/sound.json` holds the film's sound, and `tools/build.py` turns it into `<audio>`
+clips in `index.html`, so a render includes it:
 
-- Put the track at `assets/bgm/bed.mp3` (or `.wav`, `.m4a`) and build: `index.html`
-  then plays it under the film at volume 0.32, and the next render includes it.
-- Or add it to a film already rendered, without rendering the picture again (needs
-  `ffmpeg` and `ffprobe`): `python tools/add_music.py platoon_demo.mp4 bed.mp3
-  platoon_demo_music.mp4` (loudness −18 LUFS, 1.5 s fade in, 4 s fade out).
+- **The music bed** plays under the whole film from `assets/bgm/bed.*`, a track from
+  HeyGen's catalog. `bed.level` is the loudness it is set to (LUFS), `bed.lufs` the
+  track's own (measure it: `npx --yes hyperframes@0.10.25 audio assets/bgm/bed.mp3
+  --only loudness`), `bed.from` where in the track the film starts, and the fades.
+- **The effects** come from HyperFrames' bundled library; `tools/get_sound.sh` copies
+  them to `assets/sfx/`. Each cue names its scene and its time there (`at`, or
+  `replay`: a time of the run the scene replays, put through that scene's replay
+  clock), the effect, its loudness over the bed (`over`, dB) and why it is there. The
+  build lands the file's hit (`files`, measured: where the sound starts, or a whoosh's
+  peak) one frame after its picture and keeps each effect's own peak at −3 dBTP or lower.
+
+Neither folder is in the repository: the effects are Pixabay-licensed (free to use in
+the film, not to pass on as files), and a catalog track's licence may not allow
+publishing it either. Without them the build leaves the sound out and says so.
+
+Check the rendered film's sound with `npx --yes hyperframes@0.10.25 audio <film.mp4>
+--json`: where the hits land, the loudness (about −16 to −14 LUFS) and the true peak
+(−1 dBTP or lower).

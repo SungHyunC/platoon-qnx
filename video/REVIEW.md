@@ -13,7 +13,6 @@ What was checked before the render, what was fixed, and what was left as it is.
   - `gsap_repeated_fromto_without_baseline`: entrance and exit of one element, each with
     its own start values; the exits do not render before their time.
   - `console_warning`: Three.js r160 announces the end of its script build; it is pinned.
-  - `film_silent`: no music yet (see Open).
 - `tools/build.py`: every caption group lies inside its scene; the joined captions of
   each scene equal the narration of `docs/video/script.md`; scene 13's line is on
   screen instead (the end card), as the script has it.
@@ -26,6 +25,11 @@ What was checked before the render, what was fixed, and what was left as it is.
 - The 3D replays read the same `data/*.json` as the flat ones did, through `road.js`'s own
   helpers (time, interpolation, modes); the tags and gaps are written from them, not typed.
 - Frames looked at: one every 3 s over the whole film, and both sides of every seam.
+- Sound, measured but not listened to: `tools/build.py` places every effect from its cue
+  (a scene time, or a run time put through the scene's replay clock), and in the rendered
+  file each of the 28 hits sits within 8 ms of where it was placed, one frame after its
+  picture (a 5 ms loudness scan of the film's audio). Without the bed the film measures
+  −16.8 LUFS integrated and −2.8 dBTP true peak, with no clipping.
 
 ## Fixed after looking
 
@@ -39,6 +43,15 @@ What was checked before the render, what was fixed, and what was left as it is.
   "the scenery is illustration", and scene 1's source line ends "simulated trucks and
   illustrated scenery, not a screen recording" (the flat film said "simulated trucks, not
   a screen recording" there).
+- Scene 12 (review of #1): the seven rows are shorter than the README's, and the source
+  line now says "shortened". The line under the table listed five of the six other
+  features as if it were all of them; it now says "among them".
+- Sound, found by measuring the first render with effects: each file was placed by its
+  loudest sample. The two impacts are low booms that hold their level for two seconds, so
+  the end card's boom began two seconds early, still in scene 12. The error tone, two
+  beeps, came 0.1 s early, and glitch-1 had faint static before its burst. Each file's
+  hit is now where its sound starts (a whoosh's peak for the two whooshes), and glitch-1
+  starts at its burst.
 
 ## Left as it is
 
@@ -47,12 +60,14 @@ What was checked before the render, what was fixed, and what was left as it is.
 
 ## Open
 
-- Music: the HeyGen catalog bed needs a signed-in HeyGen account. Until then the film is
-  silent. Once signed in, the bed can be added to the rendered file without
-  rendering the picture again (and `tools/build.py` adds the `<audio>` element to
-  `index.html` when `assets/bgm/bed.*` exists, so a later render includes it).
+- Music: the HeyGen catalog bed needs a signed-in HeyGen account. Until then the film has
+  the effects only. With the track in `assets/bgm/` and its loudness in `src/sound.json`,
+  `tools/build.py` puts it under the effects and the next render includes it.
 
 ## Render
 
-`hyperframes render --fps 30 --workers 2`: 177.000 s, 5,310 frames, 1920 x 1080, H.264, no
-audio track (see Open), about 55 MB; 3.5 minutes on a desktop with a hardware GPU.
+`hyperframes render --fps 30 --workers 2`: 177.000 s, 5,310 frames, 1920 x 1080, H.264, AAC
+48 kHz stereo (the effects; the bed once it is in, see Open), about 56 MB; 3.5 minutes on a
+desktop with a hardware GPU. The picture is the previous render's except scene 12's two
+lines: 4,210 frames are identical, and the other differences outside scene 12 are slight,
+in stretches of the 3D scenes (PSNR 49.8 dB or more).

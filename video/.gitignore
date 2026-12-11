@@ -11,6 +11,9 @@ renders/
 
 # Music stays local: a catalog track's licence may not allow putting it in a repository
 assets/bgm/
+# The effects too (Pixabay licence: in the film, not as files): tools/get_sound.sh copies them
+assets/sfx/
+.media/
 
 node_modules/
 __pycache__/

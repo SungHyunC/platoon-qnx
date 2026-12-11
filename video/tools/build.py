@@ -12,9 +12,9 @@ src/scenes/<id>.html are scene files with placeholders that this script fills:
     <!--@ROWS:name-->   the same folder's <name>.txt as rows of two cells
 
 It writes compositions/<id>.html, compositions/captions.html (from src/captions.json)
-and index.html (the scene hosts, the captions host and, if assets/bgm/ holds a track,
-the music). The scene table below is the script's (docs/video/script.md): 14 scenes,
-177 s.
+and index.html (the scene hosts, the captions host and the sound of src/sound.json: the
+music bed in assets/bgm/ and the effects in assets/sfx/, from tools/get_sound.sh). The
+scene table below is the script's (docs/video/script.md): 14 scenes, 177 s.
 """
 
 from __future__ import annotations
@@ -36,7 +36,10 @@ SCENES = [
     ("s10", 141, 13), ("s11", 154, 10), ("s12", 164, 8), ("s13", 172, 5),
 ]
 TOTAL = 177
-MUSIC_VOLUME = 0.32  # a quiet bed under captions: no voice to duck for
+FPS = 30
+SFX_LANES = (4, 5, 6)  # the effects: one lane, a second only where two overlap
+SFX_PEAK_DBTP = -3.0  # an effect on its own peaks at most here
+MAX_VOLUME = 3.98  # data-volume's ceiling (+12 dB)
 
 
 def data_json(name: str) -> str:
@@ -165,6 +168,85 @@ def check_narration() -> None:
             raise SystemExit(f"{sid}: captions but no narration in the script")
 
 
+def replay_u(sid: str, t: float) -> float:
+    """Scene time at which a replay scene shows scenario time t: road.js clock(t0, slow).u(t)."""
+    src = (HERE / "src" / "scenes" / f"{sid}.html").read_text(encoding="utf-8")
+    m = re.search(r"/\*@DATA:(\w+)\*/", src)
+    if not m:
+        raise SystemExit(f"sound.json: {sid} replays no run, so a cue there needs 'at'")
+    d = json.loads((HERE / "data" / f"{m.group(1)}.json").read_text(encoding="utf-8"))
+    segs, at, u = [], d["t0"], 0.0
+    for a, b, speed in d.get("slow") or []:
+        if a > at:
+            segs.append((u, at, a, 1.0))
+            u, at = u + a - at, a
+        segs.append((u, a, b, speed))
+        u, at = u + (b - a) / speed, b
+    segs.append((u, at, float("inf"), 1.0))
+    for u0, g0, g1, speed in segs:
+        if t <= g1:
+            return u0 + max(0.0, t - g0) / speed
+    return 0.0
+
+
+def build_sound() -> list[str]:
+    """The <audio> clips of src/sound.json: the music bed and the effects, each on its action."""
+    spec = json.loads((HERE / "src" / "sound.json").read_text(encoding="utf-8"))
+    bed, files = spec["bed"], spec["files"]
+    start = {sid: s for sid, s, _ in SCENES}
+    clips = []
+    bgm = HERE / "assets" / "bgm"
+    beds = sorted(bgm.glob("bed.*")) if bgm.is_dir() else []
+    if beds:
+        if bed["lufs"] is None:
+            raise SystemExit("sound.json: measure the bed's loudness first (bed.lufs)")
+        vol = min(MAX_VOLUME, round(10 ** ((bed["level"] - bed["lufs"]) / 20), 3))
+        clips.append(
+            f'<audio id="bgm" class="clip" src="{beds[0].relative_to(HERE).as_posix()}"'
+            f' data-start="0" data-duration="{TOTAL}"\n'
+            f'             data-media-start="{bed["from"]:g}" data-volume="{vol}"'
+            f' data-fade-in="{bed["fade_in"]:g}" data-fade-out="{bed["fade_out"]:g}"'
+            f' data-track-index="3"></audio>')
+    else:
+        print("sound: no music bed (assets/bgm/bed.*), effects only")
+    cues = []
+    for c in spec["cues"]:
+        f = files[c["sfx"]]
+        at = c["at"] if "at" in c else replay_u(c["scene"], c["replay"])
+        cut = f.get("from", 0.0)  # a quiet lead-in before the sound, left out
+        # the hit one frame after the picture
+        t0 = start[c["scene"]] + at + 1 / FPS - f["hit"] + cut
+        length = (f["hit"] + c["len"] + 0.1 if "len" in c else f["len"]) - cut
+        if t0 < 0 or t0 + length > TOTAL:
+            raise SystemExit(f"sound.json: {c['sfx']} at {t0:.2f} s does not fit in the film")
+        db = min(bed["level"] + c["over"] - f["lufs"], SFX_PEAK_DBTP - f["tp"])
+        cues.append((t0, length, cut, c, min(MAX_VOLUME, round(10 ** (db / 20), 3))))
+    busy: dict[int, float] = {}
+    missing = set()
+    for n, (t0, length, cut, c, vol) in enumerate(sorted(cues, key=lambda q: q[0])):
+        src = HERE / "assets" / "sfx" / f"{c['sfx']}.mp3"
+        if not src.exists():
+            missing.add(c["sfx"])
+            continue
+        lane = next((k for k in SFX_LANES if busy.get(k, -1.0) <= t0), None)
+        if lane is None:
+            raise SystemExit(
+                f"sound.json: more than {len(SFX_LANES)} effects overlap at {t0:.2f} s")
+        busy[lane] = t0 + length
+        fade = ' data-fade-out="0.08"' if "len" in c else ""
+        if cut:
+            fade = f' data-media-start="{cut:g}" data-fade-in="0.02"' + fade
+        clips.append(
+            f'<audio id="sfx-{n:02d}" class="clip" src="assets/sfx/{c["sfx"]}.mp3"'
+            f' data-start="{t0:.3f}" data-duration="{length:.3f}"\n'
+            f'             data-volume="{vol}"{fade} data-track-index="{lane}"></audio>')
+    if missing:
+        print("sound: effects not fetched, left out:", ", ".join(sorted(missing)),
+              "(run tools/get_sound.sh)")
+    print(f"sound: {sum(1 for c in clips if 'sfx-' in c)} effects")
+    return clips
+
+
 def build_index() -> str:
     hosts = []
     for sid, s, d in SCENES:
@@ -183,13 +265,7 @@ def build_index() -> str:
         f'           data-start="0" data-duration="{TOTAL}" data-track-index="2"'
         ' data-track-kind="captions"\n'
         '           data-width="1920" data-height="1080"></div>')
-    bgm = HERE / "assets" / "bgm"
-    tracks = sorted(bgm.glob("bed.*")) if bgm.is_dir() else []
-    if tracks:
-        rel = tracks[0].relative_to(HERE).as_posix()
-        hosts.append(
-            f'<audio id="bgm" class="clip" src="{rel}" data-start="0" data-duration="{TOTAL}"\n'
-            f'             data-track-index="3" data-volume="{MUSIC_VOLUME}"></audio>')
+    hosts += build_sound()
     body = "\n      ".join(hosts)
     # as in build_captions: the template's lines are the generated file's (noqa below)
     return f"""<!doctype html>

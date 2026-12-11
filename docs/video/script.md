@@ -1,7 +1,9 @@
 # Demo video: script
 
-2:57, 1920×1080, 30 fps. No sound: the narration below is shown as subtitles, word
-for word, and can be read aloud over the same pictures.
+2:57, 1920×1080, 30 fps. No voice: the narration below is shown as subtitles, word
+for word, and can be read aloud over the same pictures. Under it run a few sound
+effects, each on an action on screen, and a music bed once one is added
+(`video/src/sound.json`).
 
 Every moving picture is a **replay of a recorded run on the QNX 8.0 guest**, drawn
 from that run's logs as a 3D scale model by `video/` (the scenery and the trucks' shape
