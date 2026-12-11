@@ -43,7 +43,7 @@ Picture: the processes of `docs/media/architecture.png` as a few large blocks.
 
 ## 3 · 0:37 · Radar only, supervisor off (12 s)
 
-Picture: replay of `p1_acc08_nosup_s1`, 28-40 s.
+Picture: replay of `p1_acc08_nosup_s1`, 29-41 s.
 
 > Without the radio, radar-only control at the same 0.8 second gap is not enough.
 > With the supervisor switched off, truck 3 runs into truck 2.
@@ -58,7 +58,8 @@ closest to the safe distance).
 
 ## 5 · 1:01 · Radio blackout (18 s)
 
-Picture: replay of `p3_black_s1`, 27.5-45.5 s.
+Picture: replay of `p3_black_s1`, 26-37.35 s; 29.45-30.05 s slowed down 6 times and
+30.05-33.7 s twice.
 
 > Now CACC with a three second radio blackout during the hard braking. Each follower
 > sees its beacons go stale and drops to radar-only control within half a second,
@@ -67,8 +68,8 @@ Picture: replay of `p3_black_s1`, 27.5-45.5 s.
 ## 6 · 1:19 · Killing a truck's process (24 s)
 
 Picture: replay of `video_kill_truck2`, a run made for the video with the settings of
-`p5_kill_truck2` (seed 2) and `platoonctl watch` printing on the guest, 27-49 s;
-29.98-30.08 s slowed down 25 times.
+`p5_kill_truck2` (seed 2) and `platoonctl watch` printing on the guest, 27-40.24 s;
+29.999-30.034 s slowed down 200 times and 30.034-31.3 s 4 times.
 
 > We send SIGKILL to truck 2's process at 30 seconds. Its connection to the actuator
 > closes, and the world brakes the truck within a millisecond. slm starts a new
