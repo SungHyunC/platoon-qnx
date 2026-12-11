@@ -38,58 +38,43 @@ TIME: 177 s x 30 = 5,310 frames; 14 scenes at the script's times
 
 ## LOOK
 
-- Ground `#ffffff`; ink `#191919`; ink-2 `#666666`; rules `#c2c2c2`; grid `#e7e7e7`;
-  panel `#f4f4f4` (the repository's figure colours, so the film matches the docs).
-- Road: asphalt `#3d4248`, 150 px high; lane dashes white 70 %, 4 m long every 12 m,
-  moving with the lead; edge lines white 35 %, 3 px.
-- What drives a follower (fills the truck, the strip, the dot): CACC `#257de0`, ACC
-  `#f47230`, FALLBACK `#00b894`, EMERGENCY `#f2a600`, dead-man `#ee7fac`; lead `#c9ced4`.
-  Learned (predictor) `#f47230` outline only in the diagram. Red `#d7263d` only for the
-  collision, the supervisor's brake override and "not met".
-- Type: Roboto 700 titles 52 px (-0.5 % tracking); Roboto 400/500 body 24-30 px;
-  IBM Plex Mono 500 for numbers, clock (40 px) and terminal (22 px). Captions Roboto 500
-  40 px, ink on white, one line where possible, centred in y 930-1040.
-- Flat: no shadows, glows, gradients or grain.
+A scale model on a table: sand ground, matte trucks, low trees, soft sun; white cards.
 
-## OBJECTS
+- Ground `#e9e4da` (sky, fog, flat pages), model ground `#d3cdb9`, asphalt `#4a4d52`,
+  trees `#8c9a78`; ink `#191919`, ink-2 `#4d4a44`; cards white, radius 14 px; terminals `#16181b`.
+- What drives a follower colours the whole truck, as in the repository's figures: CACC
+  `#257de0`, ACC `#f47230`, FALLBACK `#00b894`, EMERGENCY `#f2a600`, dead-man `#ee7fac`; lead
+  `#c9ced4`. Red `#d7263d` only for a collision, the brake override, the load and "not met".
+- Type: Outfit 700 for titles (68-72 px; the name 190 px); Roboto 400/500/700 body; IBM Plex
+  Mono for numbers and terminals. Captions Roboto 500 40 px on a white card.
+- BANNED: textures and models from elsewhere, bloom, tilted charts or terminals.
 
-- Truck, seen from above: the run's `truck.length_m` (16.5 m), the cab its front 2.4 m,
-  filled with its mode colour; number and speed in white on the trailer; brake lights
-  (two red marks at the rear) while it decelerates faster than 1 m/s²; a 4 px red outline
-  while its supervisor's brake override is on, or at contact.
-- What drives each truck is also written under the road beneath it (CACC, ACC, FALLBACK,
-  DEAD-MAN, LEAD); the lead's label reads "BRAKES x m/s²" while it brakes.
-- Safe distance: a hatched band (white stripes at 45°) on the road ahead of each
-  follower, `d_safe` long, ending in a dashed line; red `#ff4d5e` 60 % while the truck
-  ahead is inside it.
-- Radio link: an arc over each gap, from the truck ahead to the truck behind; one dot
-  per logged beacon; a lost beacon fades halfway; the arc turns dashed and grey while
-  the follower's newest beacon is older than 0.5 s.
-- Gap bracket under each gap with its length in metres.
-- QNX guest (diagram): a box with the processes, priorities and the actuator path.
-- Priority ladder (scene 7): the guest's priorities 62 to 8 as a vertical scale; the
-  load is a bar that moves up it.
-- Terminal: `#f4f4f4` panel, 12 px radius, IBM Plex Mono 19-24 px, `$`/`#` prompts kept.
-- One dot per run (scene 10). Scenes 9 to 12 share one panel, x 96-1824, y 200-868.
+## OBJECTS (3D scenes, `src/lib/drive3d.js`)
+
+- Trucks to scale along the road (16.5 m, cab 2.4 m); the ground moves with the lead's logged
+  distance. Trees are seeded by their place on the road, so any frame can be drawn alone.
+- Over each truck a tag (number, speed, mode); beside the road each gap in metres.
+- Safe distance: white stripes on the road ahead of a follower; red while the truck ahead is
+  inside it. Radio: an arc from the truck ahead with one dot per logged beacon; faint while the
+  newest beacon is older than 0.5 s. Brake lights over 1 m/s²; a red shell for the override or contact.
+- Text, charts and terminals are flat over the picture and never tilt. The source of every
+  replay stands at the foot of the frame.
 
 ## MOTION
 
-- Replays move by the data; nothing else moves on top of them except callouts.
-- Enter: `expo.out` 0.5 s; move: `power2.inOut`; exit: `power3.in` 0.25 s.
-- Titles: per word, blur 6 px to 0 and opacity 0 to 1 in 0.13 s, 0.067 s apart; then
-  still until they leave.
-- Diagram parts and chart rows appear when the caption names them.
-- Seams: replay to replay, a blur swap on the same road (0.2 s); question to diagram,
-  the camera pushes into truck 1 and its body floods the frame (0.7 s); diagram to
-  replay, the guest box shrinks back to the road (0.5 s); charts, a hard cut on white
-  with the next title arriving; terminal to results to grid to evidence, the panel
-  carries across; evidence to end card, the panel leaves and the road returns.
+- Every 3D scene has its own camera (`plqCam`, quintic ease between keys): 0 in front of the
+  lead; 1 along the platoon, then a dive into truck 1's side; 3 from behind down to the gap that
+  closes; 4 from above to the truck that brakes; 5 beside, while the light goes out with the
+  radio; 6 round truck 2 while time is slowed; 13 behind, as the platoon drives off.
+- Seams: 1 to 2, truck 1's blue fills the frame and shrinks to its box; 2 to 3, the page drops
+  away and the road opens (iris); 3 to 6, hard cuts between cameras; 6 to 7, the iris closes;
+  9 to 10, the terminal turns white and becomes the results' page; 12 to 13, the iris opens.
 
 ## SHOTS
 
 | # | time | picture | hero move | reads |
 |---|---|---|---|---|
-| 0 | 0:00 | title over the platoon (p1_cacc08_s1, 14-19 s) | trucks drive | Platoon / subtitle / simulation, not for real vehicles |
+| 0 | 0:00 | title over the platoon (p1_cacc08_s1, 14-19 s) | trucks drive | Platoon / subtitle / simulation, not for real vehicles; the scenery is illustration |
 | 1 | 0:05 | replay p1_cacc08_s1 27-39 s | lead brakes at 4 m/s², beacons flow | callouts "beacon", "safe distance" |
 | 2 | 0:17 | QNX guest diagram | grows part by part with the captions | world, trucks, supervisor, predictor |
 | 3 | 0:37 | replay p1_acc08_nosup_s1 29-41 s | truck 3 runs into truck 2 at 39.0 s | COLLISION |

@@ -515,5 +515,6 @@ var PLQ = (function () {
   }
 
   return { road: road, term: term, clock: clock, clockText: clockText, slowText: slowText,
-           words: words, MODE: MODE, INK: INK, INK2: INK2, RED: RED, el: el, txt: txt };
+           words: words, MODE: MODE, INK: INK, INK2: INK2, RED: RED, el: el, txt: txt,
+           lerp: lerp, finder: finder, step: step, inside: inside, firstAfter: firstAfter, modeName: modeName };
 })();

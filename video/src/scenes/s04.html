@@ -1,20 +1,24 @@
 <template>
   <style>
     /*@CSS*/
-    #root { position: absolute; inset: 0; background: #ffffff; overflow: hidden; }
-    #s04-all { position: absolute; left: 96px; top: 196px; font-family: Roboto, sans-serif; font-weight: 500;
-               font-size: 28px; color: #191919; }
-    #s04-all .mono { font-size: 26px; }
+    #root { position: absolute; inset: 0; background: #e9e4da; overflow: hidden; }
+    #s04-hud { left: 96px; top: 604px; width: 680px; height: 286px; }
+    #s04-hud2 { left: 1200px; top: 604px; width: 624px; height: 286px; }
+    #s04-all { left: 60px; top: 206px; padding: 16px 36px; z-index: 3; font-family: Roboto, sans-serif; font-weight: 500;
+               font-size: 30px; line-height: 40px; color: #191919; }
+    #s04-all .mono { font-size: 28px; }
   </style>
   <div id="root" data-composition-id="s04" data-width="1920" data-height="1080">
     <div id="s04-stage" class="stage"></div>
-    <div class="head">
-      <h1 id="s04-title" class="title">Radar only at a 0.8 s gap, supervisor on</h1>
-      <p id="s04-prov" class="prov">Replay of run <b>p1_acc08_s2</b>, recorded on the QNX 8.0 guest and drawn
-        from its logs · of the three runs, the one that came closest to the safe distance</p>
+    <div id="s04-head" class="d3-head">
+      <h1 id="s04-title" class="title">Supervisor on</h1>
+      <p class="prov">Radar only at a 0.8 s gap</p>
     </div>
+    <p id="s04-prov" class="prov d3-src">Replay of run <b>p1_acc08_s2</b>, the one of three that came closest to the safe distance; recorded on the QNX 8.0 guest and drawn from its logs</p>
     <div id="s04-clock" class="clock"><span id="s04-clock-t" class="t"></span><span id="s04-clock-s" class="s"></span></div>
-    <div id="s04-all"></div>
+    <div id="s04-hud" class="d3-card"></div>
+    <div id="s04-hud2" class="d3-card"></div>
+    <div id="s04-all" class="d3-card"></div>
   </div>
   <script>
     (function () {
@@ -27,23 +31,27 @@
         (D.brake[i] || []).forEach(function (iv) {
           if (iv[0] >= D.t0 && (!first || iv[0] < first.t)) first = { t: iv[0], tr: i };
         });
-      var extra = first ? [{ tr: first.tr, t: first.t, row: 1, dur: 3.6,
-                             text: "red outline: its supervisor brakes" }] : [];
-      var S = plqReplay({ id: "s04", D: D, dur: 12, road: { extra: extra } });
-      var tl = S.tl, L = S.R.layers;
+      var u1 = first.t - D.t0, ft = first.tr;
+      var S = plqDrive({ id: "s04", D: D, dur: 12,
+        // high above the platoon; down beside the truck whose supervisor brakes; out again
+        cam: plqCam([
+          [0, function (s) { var c = s.rear[3] / 2; return { p: [c - 16, 92, 78], t: [c, -9, 8] }; }],
+          [Math.max(2, u1 - 0.6), function (s) { return { p: [s.rear[ft] - 22, 13, 30], t: [s.rear[ft] + 7, -0.4, 2] }; }],
+          [u1 + 2.6, function (s) { return { p: [s.rear[ft] - 20, 12, 32], t: [s.rear[ft] + 6, -0.4, 2] }; }],
+          [8, function (s) { var c = s.rear[3] / 2; return { p: [c - 34, 34, 72], t: [c - 2, -1.5, 4] }; }],
+          [12, function (s) { var c = s.rear[3] / 2; return { p: [c - 30, 30, 70], t: [c - 2, -1.5, 4] }; }]]),
+        labels: [{ tr: ft, u0: u1, u1: u1 + 3.4, text: "red outline: its supervisor brakes" }],
+        hud: { chart: { x0: 180, x1: 690, y0: 686, y1: 838 }, strips: { x0: 1370, x1: 1780, y0: 692, gap: 46, h: 26 } } });
+      var tl = S.tl;
       // the three runs of this setting, from experiments/summary/p1_qnx.json
       var runs = SUM.runs.filter(function (r) { return r.config === "p1_acc08"; })
                          .sort(function (a, b) { return a.seed - b.seed; });
       var coll = runs.reduce(function (n, r) { return n + r.collisions; }, 0);
-      var all = document.getElementById("s04-all");
-      all.innerHTML = "All three runs of <span class=\"mono\">" + runs[0].config + "</span>: " +
+      document.getElementById("s04-all").innerHTML = "All three runs of <span class=\"mono\">" + runs[0].config + "</span>: " +
         (coll ? coll + " collisions" : "no collision") + "; smallest gaps " +
         runs.map(function (r) { return r.min_gap_m.toFixed(1); }).join(", ").replace(/, ([^,]*)$/, " and $1") + " m";
       plqWordsIn(tl, document.getElementById("s04-title"), 0.1);
-      plqBlurIn(tl, ["#s04-prov", "#s04-clock"], 0.25, 0.25);
-      plqBlurIn(tl, [L.obj, L.chart, L.strips], 0, 0.22);
-      plqBlurIn(tl, ["#s04-all"], 7.7, 0.3);
-      plqBlurOut(tl, ["#s04-title", "#s04-prov", "#s04-clock", "#s04-all", L.obj, L.chart, L.strips], 11.84, 0.16);
+      plqFadeIn(tl, ["#s04-all"], 7.7, 0.3);
       S.draw(0);
       window.__timelines["s04"] = tl;
     })();

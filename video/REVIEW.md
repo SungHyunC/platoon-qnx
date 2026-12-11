@@ -1,20 +1,18 @@
-# Review of the HyperFrames platoon film (2026-12-09)
+# Review of the HyperFrames platoon film (2026-12-11, the 3D version)
 
 What was checked before the render, what was fixed, and what was left as it is.
 
 ## Checks
 
-- `hyperframes check` (0.10.25): lint, runtime, layout, motion and contrast without
-  errors. Warnings left, with the reason:
-  - `composition_file_too_large` (14 scenes): each scene carries its run's data inline
-    (up to about 300 KiB), so that the render needs no network and no files.
+- `hyperframes check` (0.10.25): no errors. Warnings left, with the reason:
+  - `composition_file_too_large` (14 scenes): each scene carries its run's data inline.
+    The render loads only GSAP and Three.js, from jsDelivr.
   - `timeline_track_too_dense` (captions): one timed element per caption group, 45 in all.
-  - `text_below_floor`: axis ticks, chart labels, the speed on each truck, provenance
-    lines and the diagram's small print are 16-24 px, under the tool's 28 px floor
-    for phone screens. The captions (40 px), titles (52 px) and every number the
-    narration names are above it.
-  - `line_unread` (scene 1 at 0:16.4): the mode labels grow and leave with the zoom
-    into truck 1; that is the transition, not text to read.
+  - `text_below_floor`: axis ticks, chart labels, terminals and source lines are 16-24 px,
+    under the tool's 28 px floor for phone screens. Captions are 40 px.
+  - `gsap_repeated_fromto_without_baseline`: entrance and exit of one element, each with
+    its own start values; the exits do not render before their time.
+  - `console_warning`: Three.js r160 announces the end of its script build; it is pinned.
   - `film_silent`: no music yet (see Open).
 - `tools/build.py`: every caption group lies inside its scene; the joined captions of
   each scene equal the narration of `docs/video/script.md`; scene 13's line is on
@@ -25,36 +23,27 @@ What was checked before the render, what was fixed, and what was left as it is.
   cells as in RESULTS section 3 (400 ms: CACC 100/38/18/4 %, smallest gap
   14.2/17.1/17.7/17.9 m); the 16 P2 cells had no time in FALLBACK, EMERGENCY or
   dead-man, so the bar's orange is radar-only ACC (`tools/export_data.py` prints this).
-- Snapshots looked at: every scene at least once, the seams at 0:05, 0:17, 0:37, 1:01,
-  1:19, 1:43, 1:55, 2:10, 2:21, 2:34, 2:44, 2:52, the collision (0:47.2) and the kill
-  window (1:22.5, 1:28, 1:35).
+- The 3D replays read the same `data/*.json` as the flat ones did, through `road.js`'s own
+  helpers (time, interpolation, modes); the tags and gaps are written from them, not typed.
+- Frames looked at: one every 3 s over the whole film, and both sides of every seam.
 
 ## Fixed after looking
 
-- Scene 3: the chart's "2 m" label overlapped the truck labels that follow the cursor;
-  it now sits at the chart's left end (all replays).
-- Scene 6: with two callouts over truck 2, the upper one's leader line crossed the
-  lower text (seen in the first render, at 1:22-1:28). A callout stacked on another
-  over the same truck now has no leader line of its own; leader lines are drawn under
-  all callout text, which has a white halo. Rendered again after this fix.
-- Scene 8: white "CACC" on blue was 4.13:1 at 18 px; now 20 px bold (large text).
-  The "fixed" label moved off the first version's line.
-- Scenes 2, 4, 7, 11, 12: texts shown for less time than they need to be read were
-  shortened (predictor and slm boxes, the three-runs line, provenance lines) or shown
-  earlier (scene 7's "outside the design", scene 11's note on the 1.6 s gap).
-- Scene 7 and others without a clock: the provenance line may use the full width, so
-  a command is no longer broken across two lines.
-- Scene 2: truck 1's box keeps its name from the moment the camera comes out of it,
-  instead of standing empty for 8 s.
-- Scenes 9 to 12: the terminal's grey panel stays where it is and becomes the results'
-  panel; only the text inside changes.
+- Cameras: the trucks were hidden behind the title cards; every camera was framed again.
+- Scenes 3 and 13: tags and chart stood outside the iris while it opened; they now wait.
+- Scene 5: a truck's note ran off the left edge; notes stay inside the frame. Truck 3 still
+  stood at the left edge, where tags and notes are hidden, so its "radar only" note was up
+  for 1.4 s while the other two stayed 6 s. The camera now stands centred on the platoon and
+  farther back: all four trucks and their notes stay in the picture for the whole scene.
+- Scenes 0 and 1: nothing on screen said what is illustration. The title card now says
+  "the scenery is illustration", and scene 1's source line ends "simulated trucks and
+  illustrated scenery, not a screen recording" (the flat film said "simulated trucks, not
+  a screen recording" there).
 
 ## Left as it is
 
-- 1:55 and 2:10 start from a white frame for about 0.3 s (charts: a cut on white, as
-  SPEC says).
-- The scene 2 diagram has more small text than one viewing can read; the captions
-  carry the story and a viewer can pause.
+- Lost beacons are not drawn: the arc's dots stop and the arc fades when they are stale.
+- Some hard cuts between 3D scenes (0:49, 1:01, 1:19): each changes the camera and the run.
 
 ## Open
 
@@ -65,6 +54,5 @@ What was checked before the render, what was fixed, and what was left as it is.
 
 ## Render
 
-`platoon_demo_hf.mp4`: 177.000 s, 5,310 frames, 1920 x 1080, 30 fps, H.264 yuv420p
-BT.709, 19.8 MB, no audio track (see Open). Frames of the file at 0:47.2, 1:22.5,
-2:32.5 and 2:56.7 were compared with the snapshots.
+`hyperframes render --fps 30 --workers 2`: 177.000 s, 5,310 frames, 1920 x 1080, H.264, no
+audio track (see Open), about 55 MB; 3.5 minutes on a desktop with a hardware GPU.

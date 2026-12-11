@@ -1,21 +1,21 @@
 <template>
   <style>
     /*@CSS*/
-    #root { position: absolute; inset: 0; background: #ffffff; overflow: hidden; }
-    #s13-line { position: absolute; left: 96px; top: 640px; margin: 0; font-family: Roboto, sans-serif;
-                font-weight: 700; font-size: 50px; line-height: 1.15; color: #191919; white-space: nowrap; }
-    #s13-repo { position: absolute; left: 98px; top: 732px; margin: 0; font-family: "IBM Plex Mono", monospace;
+    #root { position: absolute; inset: 0; background: #e9e4da; overflow: hidden; }
+    #s13-card { left: 60px; top: 640px; width: 1230px; height: 372px; z-index: 3; }
+    #s13-line { position: absolute; left: 108px; top: 676px; width: 1160px; margin: 0; font-family: Outfit, sans-serif; z-index: 4;
+                font-weight: 700; font-size: 76px; line-height: 1.04; letter-spacing: -0.02em; color: #191919; }
+    #s13-repo { position: absolute; left: 110px; top: 874px; margin: 0; font-family: "IBM Plex Mono", monospace; z-index: 4;
                 font-weight: 500; font-size: 36px; line-height: 1.2; color: #191919; }
-    #s13-note { position: absolute; left: 98px; top: 792px; margin: 0; font-family: Roboto, sans-serif;
-                font-weight: 400; font-size: 30px; line-height: 1.2; color: #666666; }
+    #s13-note { position: absolute; left: 110px; top: 932px; margin: 0; font-family: Roboto, sans-serif; z-index: 4;
+                font-weight: 400; font-size: 28px; line-height: 1.2; color: #4d4a44; }
+    #s13-prov { position: absolute; left: 60px; top: 36px; margin: 0; padding: 12px 22px; background: #ffffff; border-radius: 10px; z-index: 3; }
   </style>
   <div id="root" data-composition-id="s13" data-width="1920" data-height="1080">
     <div id="s13-stage" class="stage"></div>
-    <div class="head">
-      <p id="s13-prov" class="prov" style="margin: 0">A replay of run <b id="s13-run"></b> on the QNX 8.0 guest,
-        drawn from its logs</p>
-    </div>
     <div id="s13-clock" class="clock"><span id="s13-clock-t" class="t"></span><span id="s13-clock-s" class="s"></span></div>
+    <p id="s13-prov" class="prov">A replay of run <b id="s13-run"></b> on the QNX 8.0 guest, drawn from its logs</p>
+    <div id="s13-card" class="d3-card"></div>
     <h1 id="s13-line">AI helps; deterministic code on QNX keeps the trucks apart.</h1>
     <p id="s13-repo">github.com/SungHyunC/platoon-qnx · MIT licence</p>
     <p id="s13-note">(simulation, not for real vehicles)</p>
@@ -25,14 +25,16 @@
       /*@LIB*/
       var D = /*@DATA:end*/;
       document.getElementById("s13-run").textContent = D.run;
-      var S = plqReplay({ id: "s13", D: D, dur: 5, road: { chart: null, strips: null } });
+      // behind the platoon as it drives off
+      var S = plqDrive({ id: "s13", D: D, dur: 5, fov: 36, gaps: false, cam: plqCam([
+        [0, function (s) { return { p: [s.rear[3] - 24, 10, 10], t: [s.rear[3] + 34, -1, -13] }; }],
+        [5, function (s) { return { p: [s.rear[3] - 44, 26, 16], t: [s.rear[3] + 34, -5, -15] }; }]]) });
       var tl = S.tl;
-      // the road comes back as the panel of scene 12 leaves; the card is the title's, mirrored
-      plqBlurIn(tl, [S.R.layers.road, S.R.layers.obj], 0, 0.3);
-      plqFadeIn(tl, ["#s13-prov", "#s13-clock"], 0.3, 0.4);
+      plqIrisIn(tl, "#s13-stage canvas", 0);
+      plqFadeIn(tl, [S.over], 0.45, 0.25);  // once the iris is open
+      plqFadeIn(tl, ["#s13-card", "#s13-prov", "#s13-clock"], 0.2, 0.3);
       plqWordsIn(tl, document.getElementById("s13-line"), 0.4);
-      plqBlurIn(tl, ["#s13-repo"], 1.4, 0.3);
-      plqFadeIn(tl, ["#s13-note"], 1.8, 0.4);
+      plqFadeIn(tl, ["#s13-repo", "#s13-note"], 1.4, 0.4);
       S.draw(0);
       window.__timelines["s13"] = tl;
     })();

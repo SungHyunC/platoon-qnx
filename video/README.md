@@ -16,6 +16,7 @@ Every moving picture is a replay of a recorded run on the QNX 8.0 guest, drawn f
 | `src/scenes/s00.html` … `s13.html` | the 14 scenes: markup, CSS and the GSAP timeline of each |
 | `src/lib/common.css` | type, colours, captions, the layout every scene shares |
 | `src/lib/road.js` | the road, trucks, mode labels, gap chart and strips drawn from a run |
+| `src/lib/drive3d.js` | the same runs as a 3D scale model (Three.js r160, from jsDelivr): set, trucks, cameras, labels |
 | `src/lib/scene.js` | shared helpers: replay set-up, words in, blur in and out |
 | `src/captions.json` | caption groups per scene: `[start, end, text]`, seconds within the scene |
 | `data/*.json` | what the replays and charts draw, exported from the runs (see Data) |
