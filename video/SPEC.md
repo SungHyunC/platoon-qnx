@@ -3,11 +3,10 @@
 The script is the repository's `docs/video/script.md` (narration, scene order and
 times), followed as written: no new claims. A synthetic voice (ElevenLabs, see README:
 Voice) reads the narration, each sentence where its picture comes, and captions show it
-word for word, timed to the voice. Sound (`src/sound.json`): the voice at -16 LUFS; a
-music bed from HeyGen's catalog under the whole film, its quiet and full sections placed
-on the story, 10 dB lower while the voice speaks; and a few effects from HyperFrames'
-library, under the voice, each on an action on screen; no effect without a cause in the
-picture.
+word for word, timed to the voice. Sound (`src/sound.json`): the voice at -16 LUFS and
+a few effects from HyperFrames' library (Pixabay), under the voice, each on an action on
+screen; no effect without a cause in the picture. No music: the HeyGen catalog bed of
+the renders before 2026-12-12 names no licence (see README: Sound).
 
 GOAL: a judge who watches once understands that on QNX 8.0 a deterministic supervisor
 and a dead-man actuator keep four simulated trucks apart when the radio, a process,

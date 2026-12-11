@@ -4,9 +4,8 @@ The 2:57 demo film of `docs/video/script.md`, made with
 [HyperFrames](https://hyperframes.heygen.com) 0.10.25: every scene is an HTML page with
 a GSAP timeline, and the `hyperframes` CLI seeks it frame by frame and renders an MP4
 (1920×1080, 30 fps). A synthetic voice reads the narration (see Voice), and the
-captions show it word for word, timed to the voice. Under it run a music bed, turned
-down while the voice speaks, and a few sound effects, each on a visible action (see
-Sound).
+captions show it word for word, timed to the voice. Under it run a few sound effects,
+each on a visible action; there is no music (see Sound).
 
 Every moving picture is a replay of a recorded run on the QNX 8.0 guest, drawn from
 `data/*.json`; the scenes compute nothing but positions on screen.
@@ -22,7 +21,7 @@ Every moving picture is a replay of a recorded run on the QNX 8.0 guest, drawn f
 | `src/lib/scene.js` | shared helpers: replay set-up, words in, blur in and out |
 | `src/captions.json` | caption groups per scene: `[start, end, text]`, seconds within the scene; `tools/make_voice.py` writes the times |
 | `src/voice.json` | the narration as the voice says it, where each sentence starts, and the voice's settings |
-| `src/sound.json` | the sound: the voice's level and the bed's ducking, the music bed's sections and their order, and the effects' cues, each with its reason |
+| `src/sound.json` | the sound: the voice's level and the effects' cues, each with its reason |
 | `data/*.json` | what the replays and charts draw, exported from the runs (see Data) |
 | `data/voice.json` | where each scene's narration starts, its loudness and peak, and the times of its sentences and words |
 | `assets/voice/s01.wav` … `s13.wav` | the narration, one file per scene (24 kHz mono) |
@@ -146,29 +145,27 @@ clips in `index.html`, so a render includes it:
 - **The voice** plays the files in `assets/voice/` from where `data/voice.json` puts
   them, at `voice.level` (−16 LUFS). The build sets each file from its measured
   loudness and counts the 3 dB a mono file gains when it plays on both channels.
-- **The music bed** plays under the whole film from `assets/bgm/bed.*`, a 70 s track
-  from HeyGen's catalog (`bed.track` names it and the search that found it; fetching it
-  needs a HeyGen sign-in, `npx hyperframes auth login`). The track is shorter than the
-  film, so the build plays its sections (`bed.sections`, cut on bar lines) in the order
-  `bed.play` gives, from `bed.start`, joined by 40 ms crossfades. Each section plays at
-  `bed.level` plus its `over` (dB), from its own measured loudness (`lufs`): the full
-  sections 3 dB above the quiet ones, where the track has them 7 to 8 dB apart. While
-  the voice speaks the bed is `voice.duck` dB (−10) lower: it goes down `voice.down` s
-  before a sentence and comes back up `voice.up` s after one, and stays down across
-  pauses shorter than `voice.gap` s. The build writes this as a volume lane
-  (`data-automation`) on each bed clip and prints where the bed comes up.
-- **The effects** come from HyperFrames' bundled library; `tools/get_sound.sh` copies
-  them to `assets/sfx/`. Each cue names its scene and its time there (`at`, or
-  `replay`: a time of the run the scene replays, put through that scene's replay
-  clock), the effect, its loudness in dB over `sfx_level` (`over`; `sfx_level` sits 5 dB
-  under the voice) and why it is there. The build lands the file's hit (`files`,
-  measured: where the sound starts, or a whoosh's peak) one frame after its picture and
-  keeps each effect's own peak at −4 dBTP or lower.
+- **No music.** Until 2026-12-12 a 70 s track from HeyGen's music catalog played under
+  the film (commit 01fdb4b has it). HyperFrames' documentation and the track's metadata
+  name no licence for it, and the hackathon's rules allow copyrighted music in the video
+  only with permission, so the track is out and nothing replaces it. `tools/build.py`
+  can still play a bed that may be published: a `bed` entry in `src/sound.json` (its
+  sections, their order, levels and crossfades, as in 01fdb4b) and the file at
+  `assets/bgm/bed.*`. The bed would be `voice.duck` dB (−10) lower while the voice
+  speaks, from `voice.down` s before a sentence to `voice.up` s after one, and across
+  pauses shorter than `voice.gap` s.
+- **The effects** come from HyperFrames' bundled library, from Pixabay under the
+  [Pixabay Content License](https://pixabay.com/service/license-summary/) (the library's
+  `CREDITS.md`): free to use in a film, commercially too, without credit, but not to pass
+  on as files. `tools/get_sound.sh` copies them to `assets/sfx/`. Each cue names its
+  scene and its time there (`at`, or `replay`: a time of the run the scene replays, put
+  through that scene's replay clock), the effect, its loudness in dB over `sfx_level`
+  (`over`; `sfx_level` sits 5 dB under the voice) and why it is there. The build lands
+  the file's hit (`files`, measured: where the sound starts, or a whoosh's peak) one
+  frame after its picture and keeps each effect's own peak at −4 dBTP or lower.
 
-`assets/bgm/` and `assets/sfx/` are not in the repository (`assets/voice/` is): the
-effects are Pixabay-licensed (free to use in the film, not to pass on as files), and a
-catalog track's licence may not allow publishing it either. Without them the build
-leaves the bed and the effects out and says so.
+`assets/sfx/` is not in the repository (`assets/voice/` is), as the licence asks.
+Without it the build leaves the effects out and says so.
 
 Check the rendered film's sound with `npx --yes hyperframes@0.10.25 audio <film.mp4>
 --json`: where the hits land, the loudness (about −16 to −14 LUFS) and the true peak

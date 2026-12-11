@@ -1,6 +1,27 @@
-# Review of the HyperFrames platoon film (2026-12-11, the 3D version with the ElevenLabs voice)
+# Review of the HyperFrames platoon film (2026-12-11, the 3D version with the ElevenLabs voice; no music since 2026-12-12)
 
 What was checked before the render, what was fixed, and what was left as it is.
+
+## No music (2026-12-12)
+
+The track from HeyGen's music catalog that played under the film is out, and nothing
+replaces it: HyperFrames' documentation and the track's metadata name no licence for it,
+and the hackathon's rules allow copyrighted music in the video only with permission
+(README: Sound). Only `src/sound.json` and `tools/build.py` changed, and the built
+`index.html` differs from the one before only by the 11 bed clips. The effects stay: they
+are Pixabay's, under the Pixabay Content License, which allows them in a film
+(HyperFrames' `CREDITS.md`).
+
+Checked on this render against the one with the bed (https://youtu.be/_3182ARMpJo):
+
+- Picture: 4,803 of the 5,310 frames are bit-identical. The others, in the 3D scenes,
+  differ by GPU noise only: PSNR 50.0 dB or more, 62.4 dB on average.
+- Sound: in the 8 stretches (20.3 s in all) where neither the voice nor an effect plays,
+  the film is digital silence; the render with the bed had it there at −22.7 to
+  −35.1 dBFS. The longest runs 6.3 s, from 1:36 to 1:43, while the replay of the process
+  kill goes on after its narration.
+- Whisper (large-v3 turbo) hears the narration of all 13 scenes in the film's own sound.
+- −16.0 LUFS integrated, 3.0 LU loudness range, −2.1 dBTP true peak.
 
 ## Checks
 
@@ -37,8 +58,8 @@ What was checked before the render, what was fixed, and what was left as it is.
   - `tools/make_voice.py` kept each of the 30 sentences from a take in which Whisper
     (large-v3 turbo) hears the caption's words, before and after processing (spelling
     and homophones aside, such as brake and break). Whisper also hears the narration's
-    words in each of the 13 scene files, and in the rendered film's own sound, where the
-    bed and the effects play too.
+    words in each of the 13 scene files, and in the rendered film's own sound, with the
+    effects (and, until 2026-12-12, the bed) under it.
   - Every scene's narration ends at least 0.2 s before its scene does. Nine scenes play
     at the voice's own pace. Four did not fit at it and are sped up by a time-stretch:
     scenes 2 and 8 to 1.04, scene 7 to 1.10 and the end line to 1.03. In scenes 2 and 7
@@ -56,24 +77,15 @@ What was checked before the render, what was fixed, and what was left as it is.
     sat within 8 ms of where it was placed, one frame after its picture (a 5 ms loudness
     scan of the film's audio). The effects' places in `index.html` have not changed
     since; the scan cannot tell them from the voice now.
-  - The bed's full sections are set 3 LU over its quiet ones, from each section's measured
-    loudness. No join stands out of the waveform more than the bar lines inside the
-    sections do: the largest sample step near a join is 0.7-3.5 times the local 99.9th
-    percentile, against a median of 1.4 and a largest of 7.5 at plain bar lines (measured
-    before the voice; the sections and joins have not changed).
-  - The bed under the voice is 11.7 to 16.8 LU below it, scene by scene. On its own it
-    plays at −21.1 LUFS under the title and −20.8 LUFS at 1:35-1:43. It stays down in
-    the 2.5 s before the end line (−32.6 LUFS): it comes up only in pauses of 2.8 s or
-    more.
   - Effects against the voice, over each effect's first second (the clicks and single
     keys are too short to measure): where they meet, the effects stand 4.1 to 10.2 LU
     under the voice, and the collision's boom (0:47) 3.8 LU under the sentence's last
     words. The dive's whoosh peaks in the pause after scene 1, and the whoosh into
     scene 7 just before its first sentence. These come from a simulation of the mix from
-    the same files, gains and volume lanes as `index.html`, which matches the render:
-    −16.1 LUFS integrated in both.
-  - The film measures −16.1 LUFS integrated, 3.3 LU loudness range, −1.9 dBTP true peak,
-    with no clipping.
+    the same files, gains and volume lanes as `index.html`, which matched the render with
+    the bed (−16.1 LUFS integrated in both); the bed was not part of these comparisons.
+  - The film measures −16.0 LUFS integrated, 3.0 LU loudness range, −2.1 dBTP true peak,
+    with no clipping (with the bed: −16.1 LUFS, 3.3 LU, −1.9 dBTP).
 
 ## Fixed after looking
 
@@ -121,11 +133,9 @@ What was checked before the render, what was fixed, and what was left as it is.
 
 - Lost beacons are not drawn: the arc's dots stop and the arc fades when they are stale.
 - Some hard cuts between 3D scenes (0:49, 1:01, 1:19): each changes the camera and the run.
-- The bed repeats: no track in HeyGen's catalog is as long as the film (nine searches found
-  13 to 126 s), so the first 64 s of a 70 s track play two and a half times, cut on bar
-  lines. Its full sections come in at the dive (0:17), at scene 4's cut (0:49), 1.3 s
-  before the process kill (1:21), at 1:53 and after the results land (2:25); the quiet
-  ones carry the title, the blackout (from 1:05), the terminal and the end.
+- Silence: with no music, the film is silent wherever neither the voice nor an effect
+  plays, 20 s in all: the title card, the pauses between scenes, and 6.3 s at 1:36-1:43,
+  where the replay of the process kill runs on after its narration.
 - The voice is synthetic (ElevenLabs' `eleven_v4` model and its premade voice River),
   compressed and limited; four scenes are sped up by a time-stretch, 3 to 10 %, which a
   listener may hear. It spells out QNX, CACC, CPUs, slm and AI, and says SIGKILL as "sig
@@ -135,10 +145,10 @@ What was checked before the render, what was fixed, and what was left as it is.
 
 - A listen: the voice and the mix were measured, and transcribed by Whisper, but not heard
   by a person: whether the voice sounds natural, how it says the spelled-out names, and
-  the bed and the effects under it.
+  the effects and silences around it.
 
 ## Render
 
 `hyperframes render --fps 30 --workers 2`: 177.000 s, 5,310 frames, 1920 x 1080, H.264, AAC
-48 kHz stereo, about 60 MB; 3.5 minutes on a desktop with a hardware GPU. The scenes are
-those of the previous render; the captions' times changed, to follow the voice.
+48 kHz stereo, 56 MB; 3.7 minutes on a desktop with a hardware GPU. Scenes, captions,
+voice and effects are those of the render before (2026-12-11); only the bed is gone.

@@ -1,32 +1,14 @@
 {
   "note": [
-    "The film's sound, placed by tools/build.py: the narration (tools/make_voice.py), a music bed under the whole film, lowered while the voice speaks, and a few effects, each on a visible action.",
-    "'voice': the narration plays at 'level' (LUFS). The bed goes 'duck' dB down from 'down' seconds before a sentence to 'up' seconds after one, and stays down across pauses shorter than 'gap' seconds, so it comes up only at the title, in the longer pauses and after the last line.",
+    "The film's sound, placed by tools/build.py: the narration (tools/make_voice.py) and a few effects, each on a visible action. No music: the track from HeyGen's catalog that played under the film until 2026-12-12 has no licence that clearly allows publishing it, so it is out (see README: Sound).",
+    "'voice': the narration plays at 'level' (LUFS). 'duck', 'down', 'up' and 'gap' only matter with a music bed (a 'bed' entry, as in commit 01fdb4b): it would go 'duck' dB down from 'down' seconds before a sentence to 'up' seconds after one, and stay down across pauses shorter than 'gap' seconds.",
     "A cue lands its file's hit one frame after its picture. 'at' is in scene seconds; 'replay' is a time of the run the scene replays, mapped through that scene's replay clock (road.js clock).",
     "'over' is the cue's loudness in dB over 'sfx_level', which sits under the voice; build.py keeps every effect's own peak at -4 dBTP or lower.",
     "'files': 'hit' is where the sound lands, on its loudness in 5 ms steps: the first moment within 6 dB of its loudest, except for the two whooshes, which rise into their peak. Not the loudest sample: the impacts are low booms that hold their level for two seconds. 'from' leaves out a quiet lead-in (glitch-1's static before its burst). 'lufs' and 'tp' are the file's loudness and true peak from `npx hyperframes audio <file> --only loudness`.",
-    "The effects are HyperFrames' bundled library (Pixabay licence: free to use in the film, not to pass on as files): tools/get_sound.sh copies them to assets/sfx/.",
-    "The bed is a track from HeyGen's catalog at assets/bgm/bed.*. Neither folder is in the repository.",
-    "'bed': the track is shorter than the film, so its sections play in the order 'play' gives, from film time 'start', joined on bar lines by 'xfade' second crossfades. Each section plays at 'level' + its 'over' (dB) where no one speaks; 'lufs' is its own short-term loudness (median, ffmpeg ebur128), and 'from'/'to' are on its bar lines (120 bpm, first downbeat at 0.009 s)."
+    "The effects are HyperFrames' bundled library, from Pixabay under the Pixabay Content License (the library's CREDITS.md: free to use in a film, commercially too, without credit; not to pass on as files): tools/get_sound.sh copies them to assets/sfx/."
   ],
   "voice": { "level": -16, "duck": -10, "down": 0.3, "up": 0.8, "gap": 2.8 },
   "sfx_level": -21,
-  "bed": {
-    "track": "HeyGen catalog, 'subtle ambient electronic background music for tech product demo' (70 s, 120 bpm), track_id dd221558a7934088835cb4af7c05bd4a, found by `media-use resolve --type bgm --provider heygen --intent 'calm electronic background for a tech demo'`",
-    "level": -17,
-    "start": 0.991,
-    "sections": [
-      { "name": "A, quiet", "from": 0.009, "to": 16.009, "lufs": -23.3, "over": -4 },
-      { "name": "B, full", "from": 16.009, "to": 32.009, "lufs": -15.4, "over": -1 },
-      { "name": "C+D, quiet", "from": 32.009, "to": 48.009, "lufs": -22.5, "over": -4 },
-      { "name": "B, full", "from": 48.009, "to": 64.009, "lufs": -15.1, "over": -1 }
-    ],
-    "play": [0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2],
-    "why": "the full sections come in at the dive into truck 1 (17 s), at the supervisor-on scene's cut (49 s), in the process-kill scene (81 s), at 113 s and after the results land (145 s); the quiet ones carry the title, the radio blackout (from 65 s), the terminal (from 129 s) and the end",
-    "xfade": 0.04,
-    "fade_in": 0.5,
-    "fade_out": 3.0
-  },
   "files": {
     "whoosh-cinematic": { "hit": 2.503, "len": 5.54, "lufs": -14.0, "tp": 0.2 },
     "whoosh": { "hit": 0.162, "len": 0.57, "lufs": -15.2, "tp": -2.0 },

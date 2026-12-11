@@ -13,10 +13,10 @@ src/scenes/<id>.html are scene files with placeholders that this script fills:
 
 It writes compositions/<id>.html, compositions/captions.html (from src/captions.json)
 and index.html (the scene hosts, the captions host and the sound of src/sound.json: the
-narration in assets/voice/, placed by data/voice.json from tools/make_voice.py, the music
-bed in assets/bgm/, lowered while the voice speaks, and the effects in assets/sfx/, from
-tools/get_sound.sh). The scene table below is the script's (docs/video/script.md): 14
-scenes, 177 s.
+narration in assets/voice/, placed by data/voice.json from tools/make_voice.py, a music
+bed in assets/bgm/ if src/sound.json has one (the film has none), lowered while the voice
+speaks, and the effects in assets/sfx/, from tools/get_sound.sh). The scene table below
+is the script's (docs/video/script.md): 14 scenes, 177 s.
 """
 
 from __future__ import annotations
@@ -290,15 +290,17 @@ def bed_clips(bed: dict, src: str, gain: list[tuple[float, float]]) -> list[str]
 
 
 def build_sound() -> list[str]:
-    """The <audio> clips of src/sound.json: the narration, the music bed under it and the
-    effects, each on its action."""
+    """The <audio> clips of src/sound.json: the narration, a music bed under it if the file
+    has one, and the effects, each on its action."""
     spec = json.loads((HERE / "src" / "sound.json").read_text(encoding="utf-8"))
-    bed, files = spec["bed"], spec["files"]
+    bed, files = spec.get("bed"), spec["files"]
     start = {sid: s for sid, s, _ in SCENES}
     clips, spoken = voice_clips(spec["voice"])
     bgm = HERE / "assets" / "bgm"
     beds = sorted(bgm.glob("bed.*")) if bgm.is_dir() else []
-    if beds:
+    if not bed:
+        print("sound: no music bed (none in src/sound.json)")
+    elif beds:
         clips += bed_clips(bed, beds[0].relative_to(HERE).as_posix(),
                            duck(spec["voice"], spoken))
     else:
