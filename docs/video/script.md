@@ -19,7 +19,7 @@ Picture: the title over the platoon of `p1_cacc08_s1`, seen from in front of the
 ```card
 Platoon
 A deterministic safety supervisor for truck platooning on QNX 8.0
-(simulation, not for real vehicles)
+(simulation, not for real vehicles; the scenery is illustration)
 ```
 
 ## 1 · 0:05 · The question (12 s)

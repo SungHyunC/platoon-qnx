@@ -74,7 +74,7 @@ A scale model on a table: sand ground, matte trucks, low trees, soft sun; white 
 
 | # | time | picture | hero move | reads |
 |---|---|---|---|---|
-| 0 | 0:00 | title over the platoon (p1_cacc08_s1, 14-19 s) | trucks drive | Platoon / subtitle / simulation, not for real vehicles |
+| 0 | 0:00 | title over the platoon (p1_cacc08_s1, 14-19 s) | trucks drive | Platoon / subtitle / simulation, not for real vehicles; the scenery is illustration |
 | 1 | 0:05 | replay p1_cacc08_s1 27-39 s | lead brakes at 4 m/s², beacons flow | callouts "beacon", "safe distance" |
 | 2 | 0:17 | QNX guest diagram | grows part by part with the captions | world, trucks, supervisor, predictor |
 | 3 | 0:37 | replay p1_acc08_nosup_s1 29-41 s | truck 3 runs into truck 2 at 39.0 s | COLLISION |

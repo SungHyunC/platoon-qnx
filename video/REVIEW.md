@@ -31,7 +31,14 @@ What was checked before the render, what was fixed, and what was left as it is.
 
 - Cameras: the trucks were hidden behind the title cards; every camera was framed again.
 - Scenes 3 and 13: tags and chart stood outside the iris while it opened; they now wait.
-- Scene 5: a truck's note ran off the left edge; notes stay inside the frame.
+- Scene 5: a truck's note ran off the left edge; notes stay inside the frame. Truck 3 still
+  stood at the left edge, where tags and notes are hidden, so its "radar only" note was up
+  for 1.4 s while the other two stayed 6 s. The camera now stands centred on the platoon and
+  farther back: all four trucks and their notes stay in the picture for the whole scene.
+- Scenes 0 and 1: nothing on screen said what is illustration. The title card now says
+  "the scenery is illustration", and scene 1's source line ends "simulated trucks and
+  illustrated scenery, not a screen recording" (the flat film said "simulated trucks, not
+  a screen recording" there).
 
 ## Left as it is
 

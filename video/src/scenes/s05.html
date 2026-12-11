@@ -36,10 +36,12 @@
       labels.forEach(function (a) { labels.forEach(function (b) { if (a.tr === b.tr && b.u0 > a.u0 && b.u0 < a.u1) a.u1 = b.u0; }); });
       var radio = document.getElementById("s05-radio");
       function ramp(x) { return Math.max(0, Math.min(1, x)); }
-      // beside the platoon with a long view, so that all three radio links are in the picture
-      function side(h, z) { return function (s) { var c = s.rear[3] / 2; return { p: [c + 18, h, z], t: [c + 4, -7, 0] }; }; }
+      // beside the platoon with a long view, so that all three radio links are in the picture;
+      // centred on the platoon and far enough back that all four trucks, with their tags and
+      // notes, stay inside the frame (truck 3 at the left edge would hide its "radar only" note)
+      function side(h, z) { return function (s) { var c = s.rear[3] / 2; return { p: [c + 16, h, z], t: [c + 2, -7, 0] }; }; }
       var S = plqDrive({ id: "s05", D: D, dur: 18, fov: 30, labels: labels,
-        cam: plqCam([[0, side(48, 158)], [7, side(26, 148)], [18, side(18, 134)]]),
+        cam: plqCam([[0, side(48, 158)], [7, side(26, 156)], [18, side(18, 146)]]),
         dim: function (t) { return ramp((t - B0) / 0.12) * (1 - ramp((t - B1) / 0.3)); },
         onFrame: function (t) { radio.textContent = t >= B0 && t < B1 ? "Radio blackout" : ""; },
         hud: { chart: { x0: 180, x1: 690, y0: 686, y1: 838 }, strips: { x0: 1370, x1: 1780, y0: 692, gap: 46, h: 26 }, bands: [{ t0: B0, t1: B1 }] } });
