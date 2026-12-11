@@ -198,6 +198,7 @@ def build_index() -> str:
     <meta name="viewport" content="width=1920, height=1080" />
     <title>Platoon: a deterministic safety supervisor on QNX 8.0</title>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
     <style>
       * {{ margin: 0; padding: 0; box-sizing: border-box; }}
       html, body {{ margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #ffffff; }}
@@ -224,7 +225,7 @@ def main() -> int:
     for (_, s, d), (_, s2, _) in pairwise(SCENES):
         assert s + d == s2, "scenes must be back to back"
     lib = "\n".join((HERE / "src" / "lib" / f).read_text(encoding="utf-8")
-                    for f in ("road.js", "scene.js"))
+                    for f in ("road.js", "scene.js", "drive3d.js"))
     css = (HERE / "src" / "lib" / "common.css").read_text(encoding="utf-8")
     out = HERE / "compositions"
     out.mkdir(exist_ok=True)

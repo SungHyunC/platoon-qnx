@@ -15,3 +15,24 @@
 .panel { position: absolute; background: #f4f4f4; border-radius: 12px; }
 .mono { font-family: "IBM Plex Mono", monospace; font-weight: 500; }
 .ink2 { color: #666666; }
+/* the 3D replays: flat labels over the picture */
+.d3-over > div { position: absolute; left: 0; top: 0; white-space: nowrap; }
+.d3-tag { display: flex; align-items: center; background: #ffffff; border-radius: 8px; overflow: hidden;
+          font-family: Roboto, sans-serif; font-size: 26px; line-height: 44px; color: #191919; }
+.d3-tag b { width: 46px; text-align: center; font-weight: 700; }
+.d3-tag i { font-style: normal; padding-left: 12px; font-family: "IBM Plex Mono", monospace; font-weight: 500; }
+.d3-tag u { text-decoration: none; padding: 0 14px 0 12px; font-weight: 700; }
+.d3-gap { background: #191919; color: #ffffff; border-radius: 6px; padding: 0 12px;
+          font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 26px; line-height: 40px; }
+.d3-note { background: #191919; color: #ffffff; border-radius: 8px; padding: 0 22px;
+           font-family: Roboto, sans-serif; font-weight: 700; font-size: 34px; line-height: 60px; }
+.d3-note.red { background: #d7263d; font-size: 64px; line-height: 92px; letter-spacing: 0.01em; }
+.d3-title { position: absolute; left: 96px; top: 64px; margin: 0; font-family: Outfit, sans-serif; font-weight: 700;
+            font-size: 76px; line-height: 1; letter-spacing: -0.02em; color: #191919; }
+.d3-prov { position: absolute; left: 100px; top: 152px; margin: 0; font-family: Roboto, sans-serif; font-size: 24px;
+           line-height: 1.35; color: #4d4a44; }
+.d3-prov b { font-family: "IBM Plex Mono", monospace; font-weight: 500; color: #191919; }
+.d3-card { position: absolute; background: #ffffff; border-radius: 14px; }
+.d3-head { left: 60px; top: 36px; width: 780px; height: 204px; }
+.clock { background: #ffffff; padding: 18px 24px; border-radius: 14px; top: 36px; }
+.clock .s:empty { display: none; }
