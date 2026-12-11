@@ -1,17 +1,27 @@
 /* common.css: the look of SPEC.md, shared by every scene (inlined by tools/build.py) */
 .stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
-.head { position: absolute; left: 96px; top: 48px; width: 1380px; }
-.head.wide { width: 1728px; }  /* scenes without a clock */
-.title { margin: 0; font-family: Roboto, sans-serif; font-weight: 700; font-size: 52px;
-         line-height: 1.12; letter-spacing: -0.005em; color: #191919; }
-.prov { margin: 12px 0 0; font-family: Roboto, sans-serif; font-weight: 400; font-size: 22px;
-        line-height: 1.35; color: #666666; }
-.prov b { font-family: "IBM Plex Mono", monospace; font-weight: 500; color: #191919; white-space: nowrap; }
-.clock { position: absolute; right: 96px; top: 54px; text-align: right; }
-.clock .t { display: block; font-family: "IBM Plex Mono", monospace; font-weight: 500;
-            font-size: 40px; line-height: 1; color: #191919; white-space: pre; }
-.clock .s { display: block; height: 28px; margin-top: 12px; font-family: Roboto, sans-serif;
-            font-weight: 500; font-size: 22px; line-height: 28px; color: #666666; }
-.panel { position: absolute; background: #f4f4f4; border-radius: 12px; }
+/* the head: a black tag with the scene's number in signal yellow, then title and source */
+.tag { position: absolute; left: 96px; top: 50px; width: 84px; height: 84px; background: #15171a;
+       color: #ffcc00; font-family: "Archivo Black", sans-serif; font-size: 40px; line-height: 84px;
+       text-align: center; letter-spacing: -0.02em; }
+.head { position: absolute; left: 204px; top: 48px; width: 1240px; }
+.head.wide { width: 1620px; }  /* scenes without a clock */
+.title { margin: 0; font-family: Roboto, sans-serif; font-weight: 700; font-size: 44px;
+         line-height: 1.1; letter-spacing: -0.01em; color: #15171a; white-space: nowrap; }
+.prov { margin: 10px 0 0; font-family: Roboto, sans-serif; font-weight: 400; font-size: 21px;
+        line-height: 1.35; color: #55595f; }
+.prov b { font-family: "IBM Plex Mono", monospace; font-weight: 500; color: #15171a; white-space: nowrap; }
+/* the scenario clock: yellow figures on a black plate, like a timing board */
+.clock { position: absolute; right: 96px; top: 50px; min-width: 300px; padding: 14px 22px 12px;
+         background: #15171a; text-align: right; }
+.clock .t { display: block; font-family: "IBM Plex Mono", monospace; font-weight: 600;
+            font-size: 38px; line-height: 1; color: #ffcc00; white-space: pre; }
+.clock .s { display: block; height: 26px; margin-top: 8px; font-family: Roboto, sans-serif;
+            font-weight: 500; font-size: 20px; line-height: 26px; color: #c4bfb4; }
+.clock .s:empty { display: none; }
+.panel { position: absolute; background: #fbfaf7; border-top: 4px solid #15171a; }
 .mono { font-family: "IBM Plex Mono", monospace; font-weight: 500; }
-.ink2 { color: #666666; }
+.ink2 { color: #55595f; }
+/* hazard tape that crosses the frame at the start of a scene where something fails */
+.hazard { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 50;
+          background: repeating-linear-gradient(-45deg, #ffcc00 0 64px, #15171a 64px 128px); }

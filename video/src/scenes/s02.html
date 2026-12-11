@@ -1,22 +1,22 @@
 <template>
   <style>
     /*@CSS*/
-    #root { position: absolute; inset: 0; background: #ffffff; overflow: hidden; font-family: Roboto, sans-serif; }
-    #s02-stage .bx { position: absolute; background: #ffffff; border: 1.5px solid #c2c2c2; border-radius: 10px; }
+    #root { position: absolute; inset: 0; background: #e6e3dc; overflow: hidden; font-family: Roboto, sans-serif; }
+    #s02-stage .bx { position: absolute; background: #e6e3dc; border: 1.5px solid #c4bfb4; border-radius: 10px; }
     #s02-stage .nm { position: absolute; left: 16px; top: 10px; white-space: nowrap; }
-    #s02-stage .nm b { font-weight: 700; font-size: 27px; color: #191919; margin-right: 12px; }
-    #s02-stage .nm span { font-weight: 400; font-size: 20px; color: #666666; }
+    #s02-stage .nm b { font-weight: 700; font-size: 27px; color: #15171a; margin-right: 12px; }
+    #s02-stage .nm span { font-weight: 400; font-size: 20px; color: #55595f; }
     #s02-stage .tx { position: absolute; left: 16px; right: 14px; font-size: 19px; line-height: 1.32; color: #3a3a3a; }
-    #s02-stage .pill { position: absolute; left: 12px; right: 12px; background: #fafafa; border: 1.5px solid #c2c2c2;
+    #s02-stage .pill { position: absolute; left: 12px; right: 12px; background: #fbfaf7; border: 1.5px solid #c4bfb4;
                  border-radius: 8px; padding: 6px 12px; }
-    #s02-stage .pill .a { display: block; font-weight: 500; font-size: 20px; color: #191919; white-space: nowrap; }
-    #s02-stage .pill .b { display: block; font-weight: 400; font-size: 17px; color: #666666; white-space: nowrap; margin-top: 2px; }
+    #s02-stage .pill .a { display: block; font-weight: 500; font-size: 20px; color: #15171a; white-space: nowrap; }
+    #s02-stage .pill .b { display: block; font-weight: 400; font-size: 17px; color: #55595f; white-space: nowrap; margin-top: 2px; }
     #s02-stage .safe { border: 3px solid #257de0; }
     #s02-stage .learned { border: 3px solid #f47230; }
     #s02-guest { position: absolute; left: 96px; top: 166px; width: 1728px; height: 742px;
-                 border: 2px solid #e7e7e7; border-radius: 12px; background: #ffffff; }
-    #s02-glabel { position: absolute; left: 124px; top: 180px; font-weight: 500; font-size: 22px; color: #666666; }
-    #s02-key { position: absolute; left: 1196px; top: 178px; font-size: 20px; color: #191919; }
+                 border: 2px solid #e2ded5; border-radius: 12px; background: #e6e3dc; }
+    #s02-glabel { position: absolute; left: 124px; top: 180px; font-weight: 500; font-size: 22px; color: #55595f; }
+    #s02-key { position: absolute; left: 1196px; top: 178px; font-size: 20px; color: #15171a; }
     #s02-key div { display: flex; align-items: center; height: 28px; }
     #s02-key i { display: block; width: 36px; height: 4px; margin-right: 12px; }
     #s02-flood { position: absolute; left: 448px; top: 424px; width: 436px; height: 250px; background: #257de0;
@@ -92,26 +92,26 @@
       <svg id="s02-arrows" viewBox="0 0 1920 1080">
         <defs>
           <marker id="s02-ah-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-            <path d="M0 0 L10 5 L0 10 z" fill="#666666"/></marker>
+            <path d="M0 0 L10 5 L0 10 z" fill="#55595f"/></marker>
           <marker id="s02-ah-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
             <path d="M0 0 L10 5 L0 10 z" fill="#257de0"/></marker>
           <marker id="s02-ah-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
             <path d="M0 0 L10 5 L0 10 z" fill="#f47230"/></marker>
         </defs>
-        <g id="s02-sensor" stroke="#666666" stroke-width="2" fill="none" marker-end="url(#s02-ah-g)">
+        <g id="s02-sensor" stroke="#55595f" stroke-width="2" fill="none" marker-end="url(#s02-ah-g)">
           <path d="M384 360 V420"/><path d="M748 360 V420"/><path d="M1204 360 V420"/><path d="M1660 360 V420"/>
         </g>
-        <text id="s02-sensor-l" x="660" y="396" font-family="Roboto" font-size="19" fill="#666666" text-anchor="end">sensor</text>
+        <text id="s02-sensor-l" x="660" y="396" font-family="Roboto" font-size="19" fill="#55595f" text-anchor="end">sensor</text>
         <g id="s02-accel" stroke="#257de0" stroke-width="3" fill="none" marker-end="url(#s02-ah-b)">
           <path d="M836 424 V364"/><path d="M1292 424 V364"/><path d="M1748 424 V364"/>
         </g>
         <text id="s02-accel-l" x="848" y="396" font-family="Roboto" font-weight="500" font-size="19" fill="#1f64b4">accel</text>
-        <g id="s02-bus" stroke="#666666" stroke-width="2" fill="none">
+        <g id="s02-bus" stroke="#55595f" stroke-width="2" fill="none">
           <path d="M274 674 V700"/><path d="M666 674 V700"/><path d="M1122 674 V700"/><path d="M1578 674 V700"/>
           <path d="M274 700 H1048"/><path d="M1060 700 H1578"/>
           <path d="M300 700 V744" marker-end="url(#s02-ah-g)"/>
         </g>
-        <text id="s02-bus-l" x="314" y="728" font-family="Roboto" font-size="19" fill="#666666">UDP beacons through io-sock</text>
+        <text id="s02-bus-l" x="314" y="728" font-family="Roboto" font-size="19" fill="#55595f">UDP beacons through io-sock</text>
         <path id="s02-ask" d="M1054 674 V744" stroke="#f47230" stroke-width="3" fill="none" marker-end="url(#s02-ah-o)"/>
       </svg>
       <div id="s02-flood"></div>
@@ -127,7 +127,7 @@
       tl.fromTo("#s02-flood", { scaleX: 4.6, scaleY: 4.6, x: 294, y: -9, backgroundColor: "#257de0" },
                 { scaleX: 1, scaleY: 1, x: 0, y: 0, duration: 0.6, ease: "power2.inOut" }, 0);
       tl.fromTo("#s02-flood", { backgroundColor: "#257de0" },
-                { backgroundColor: "#ffffff", duration: 0.25, ease: "power2.out", immediateRender: false }, 0.45);
+                { backgroundColor: "#fbfaf7", duration: 0.25, ease: "power2.out", immediateRender: false }, 0.45);
       tl.fromTo("#s02-flood", { opacity: 1 }, { opacity: 0, duration: 0.15, immediateRender: false }, 0.68);
       // "Everything runs on one QNX 8.0 guest."
       plqFadeIn(tl, ["#s02-guest", "#s02-glabel"], 0.35, 0.4);
@@ -149,9 +149,9 @@
       // into the next replay: the parts leave and the guest box becomes the road
       plqBlurOut(tl, ["#s02-world", "#s02-lead", "#s02-t1", "#s02-t2", "#s02-t3", "#s02-v2v", "#s02-pred",
                       "#s02-slm", "#s02-arrows", "#s02-glabel", "#s02-key", "#s02-title"], 19.35, 0.2);
-      tl.fromTo("#s02-guest", { scaleX: 1, scaleY: 1, y: 0, backgroundColor: "#ffffff", borderColor: "#e7e7e7",
+      tl.fromTo("#s02-guest", { scaleX: 1, scaleY: 1, y: 0, backgroundColor: "#fbfaf7", borderColor: "#e2ded5",
                                 borderRadius: 12 },
-                { scaleX: 1.12, scaleY: 0.2022, y: -110, backgroundColor: "#3d4248", borderColor: "#3d4248",
+                { scaleX: 1.12, scaleY: 0.2695, y: -97, backgroundColor: "#2b2f35", borderColor: "#2b2f35",
                   borderRadius: 0, duration: 0.5, ease: "power2.inOut", immediateRender: false }, 19.5);
       window.__timelines["s02"] = tl;
     })();

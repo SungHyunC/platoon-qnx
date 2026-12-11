@@ -15,9 +15,9 @@ var PLQ = (function () {
     CACC: "#257de0", ACC: "#f47230", FALLBACK: "#00b894", EMERGENCY: "#f2a600",
     "dead-man": "#ee7fac", "no log": "#b9bec5", LEAD: "#c9ced4"
   };
-  var INK = "#191919", INK2 = "#666666", RULE = "#c2c2c2", GRID = "#e7e7e7", RED = "#d7263d";
-  var GREYS = ["#191919", "#6b6b6b", "#a9a9a9"], LABEL_GREYS = ["#191919", "#555555", "#707070"];
-  var ASPHALT = "#3d4248";
+  var INK = "#15171a", INK2 = "#55595f", RULE = "#c4bfb4", GRID = "#e2ded5", RED = "#b81d33", CARD = "#fbfaf7";
+  var GREYS = ["#15171a", "#6b6f75", "#a8a49b"], LABEL_GREYS = ["#15171a", "#55595f", "#6f6b62"];
+  var ASPHALT = "#2b2f35";
 
   function el(tag, attrs, parent) {
     var e = document.createElementNS(NS, tag);
@@ -123,9 +123,9 @@ var PLQ = (function () {
 
   function road(host, D, opt) {
     var o = {
-      xL: 96, xR: 1824, roadY: 352, roadH: 150, truckH: 58,
-      chart: { x0: 168, x1: 1060, y0: 636, y1: 846 },
-      strips: { x0: 1300, x1: 1824, y0: 650, gap: 56, h: 26 },
+      xL: 96, xR: 1824, roadY: 340, roadH: 200, truckH: 76,
+      chart: { x0: 196, x1: 1036, y0: 700, y1: 872 },
+      strips: { x0: 1324, x1: 1784, y0: 730, gap: 54, h: 26 },
       bands: [], extent: null, callouts: {}, rows: {}, dur: {}, extra: [],
       gapLabels: true
     };
@@ -160,7 +160,7 @@ var PLQ = (function () {
     /* road: asphalt, edge lines, lane dashes fixed to the ground (they move with the lead) */
     el("rect", { x: -200, y: o.roadY, width: 2320, height: o.roadH, fill: ASPHALT }, gRoad);
     [o.roadY + 7, o.roadY + o.roadH - 10].forEach(function (y) {
-      el("rect", { x: -200, y: y, width: 2320, height: 3, fill: "#ffffff", "fill-opacity": 0.35 }, gRoad);
+      el("rect", { x: -200, y: y, width: 2320, height: 4, fill: "#ffcc00", "fill-opacity": 0.9 }, gRoad);
     });
     var period = 12, dashLen = 4, nd = Math.ceil((xhi - xlo) / period) + 3, dashes = [];
     [o.roadY + 22, o.roadY + o.roadH - 26].forEach(function (y) {
@@ -202,10 +202,10 @@ var PLQ = (function () {
       tr.cab = el("rect", { y: cy - TH / 2 + 4, height: TH - 8, rx: 9 }, gTruck);
       tr.brakeA = el("rect", { y: cy - TH / 2 + 3, width: 7, height: 13, rx: 2, fill: "#ff3030" }, gTruck);
       tr.brakeB = el("rect", { y: cy + TH / 2 - 16, width: 7, height: 13, rx: 2, fill: "#ff3030" }, gTruck);
-      tr.num = txt({ "font-family": "Roboto", "font-weight": 700, "font-size": 32,
+      tr.num = txt({ "font-family": "Roboto", "font-weight": 700, "font-size": 34,
                      "dominant-baseline": "central", y: cy + 1, class: "plq-num" },
                    i2 ? String(i2) : "L", gTruck);
-      tr.spd = txt({ "font-family": "IBM Plex Mono", "font-weight": 700, "font-size": 21,
+      tr.spd = txt({ "font-family": "IBM Plex Mono", "font-weight": 700, "font-size": 22,
                      "text-anchor": "end", "dominant-baseline": "central", y: cy + 1,
                      class: "plq-spd" }, "", gTruck);
       tr.lab = txt({ "font-family": "Roboto", "font-weight": 700, "font-size": 22,
@@ -238,7 +238,7 @@ var PLQ = (function () {
       // a white halo, so another callout's leader line passes behind the text
       c.node = txt({ "font-family": "Roboto", "font-weight": c.red ? 700 : 500,
                      "font-size": c.red ? 36 : 28, "text-anchor": "middle", fill: c.red ? RED : INK,
-                     stroke: "#ffffff", "stroke-width": 8, "stroke-linejoin": "round",
+                     stroke: "#e6e3dc", "stroke-width": 8, "stroke-linejoin": "round",
                      "paint-order": "stroke" }, c.text, gCall);
       c.lead = el("line", { stroke: c.red ? RED : INK2, "stroke-width": 1.5 }, gLead);
     });
@@ -249,6 +249,9 @@ var PLQ = (function () {
     var defs = el("defs", {}, Lchart.svg);
     if (C) {
       var gC = el("g", {}, Lchart.svg), gmax = 0;
+      el("rect", { x: C.x0 - 100, y: C.y0 - 76, width: C.x1 - C.x0 + 136, height: C.y1 - C.y0 + 112,
+                   fill: CARD }, gC);
+      el("rect", { x: C.x0 - 100, y: C.y0 - 76, width: C.x1 - C.x0 + 136, height: 4, fill: INK }, gC);
       for (var i3 = 1; i3 < N; i3++) for (var q3 = 0; q3 < D.gap[i3].length; q3++)
         if (T[q3] >= tc0 && T[q3] <= tc1) gmax = Math.max(gmax, D.gap[i3][q3]);
       var stepY = gmax > 32 ? 10 : 5;
@@ -256,8 +259,8 @@ var PLQ = (function () {
       CY = function (g) { return C.y1 - g / gmax * (C.y1 - C.y0); };
       o.bands.forEach(function (b) {
         el("rect", { x: CX(b.t0), width: CX(b.t1) - CX(b.t0), y: C.y0 - 8, height: C.y1 - C.y0 + 8,
-                     fill: "#f1f1f1" }, gC);
-        if (b.label) txt({ x: CX(b.t0) + 6, y: C.y0 + 12, "font-family": "Roboto", "font-size": 17,
+                     fill: "#ece9e2" }, gC);
+        if (b.label) txt({ x: CX(b.t0) + 6, y: C.y0 - 14, "font-family": "Roboto", "font-size": 17,
                            fill: INK2 }, b.label, gC);
       });
       for (var gy = 0; gy <= gmax + 1e-9; gy += stepY) {
@@ -269,7 +272,7 @@ var PLQ = (function () {
       for (var tx = Math.ceil(tc0 / 5) * 5; tx <= tc1 + 1e-9; tx += 5)
         txt({ x: CX(tx), y: C.y1 + 26, "text-anchor": "middle", "font-family": "IBM Plex Mono",
               "font-size": 18, fill: INK2 }, tx + " s", gC);
-      txt({ x: C.x0 - 48, y: C.y0 - 26, "font-family": "Roboto", "font-weight": 500,
+      txt({ x: C.x0 - 76, y: C.y0 - 34, "font-family": "Roboto", "font-weight": 500,
             "font-size": 24, fill: INK2 }, "gap to the truck ahead, m", gC);
       el("line", { x1: C.x0, x2: C.x1, y1: CY(2), y2: CY(2), stroke: RED, "stroke-width": 1.5,
                    "stroke-dasharray": "6 5" }, gC);
@@ -301,13 +304,17 @@ var PLQ = (function () {
     function SX(tt) { return S.x0 + (tt - tc0) / (tc1 - tc0) * (S.x1 - S.x0); }
     if (S) {
       var gS = el("g", {}, Lstrip.svg);
-      txt({ x: S.x0 - 96, y: C ? C.y0 - 26 : S.y0 - 30, "font-family": "Roboto",
+      el("rect", { x: S.x0 - 130, y: (C ? C.y0 : S.y0 + 14) - 76, width: S.x1 - S.x0 + 170,
+                   height: (C ? C.y1 - C.y0 : 160) + 112, fill: CARD }, gS);
+      el("rect", { x: S.x0 - 130, y: (C ? C.y0 : S.y0 + 14) - 76, width: S.x1 - S.x0 + 170, height: 4,
+                   fill: INK }, gS);
+      txt({ x: S.x0 - 106, y: C ? C.y0 - 34 : S.y0 - 30, "font-family": "Roboto",
             "font-weight": 500, "font-size": 24, fill: INK2 }, "what drives each follower", gS);
       var sid = "plq-sclip-" + D.name, cp2 = el("clipPath", { id: sid }, defs);
       stripClip = el("rect", { x: S.x0, y: S.y0 - 20, height: S.gap * (N - 1) + 20 }, cp2);
       o.bands.forEach(function (b) {
         el("rect", { x: SX(b.t0), width: SX(b.t1) - SX(b.t0), y: S.y0 - 16,
-                     height: S.gap * (N - 2) + S.h + 22, fill: "#f1f1f1" }, gS);
+                     height: S.gap * (N - 2) + S.h + 22, fill: "#ece9e2" }, gS);
       });
       var sf = el("g", { opacity: 0.18 }, gS), ss = el("g", { "clip-path": "url(#" + sid + ")" }, gS);
       for (var i6 = 1; i6 < N; i6++) {

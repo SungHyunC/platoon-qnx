@@ -1,16 +1,16 @@
 <template>
   <style>
     /*@CSS*/
-    #root { position: absolute; inset: 0; background: #ffffff; overflow: hidden; }
-    #s06-term { position: absolute; left: 790px; top: 584px; width: 1034px; height: 312px; padding: 18px 24px;
-                background: #f4f4f4; border-radius: 12px; overflow: hidden;
-                font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 19px; line-height: 25px;
-                color: #191919; }
+    #root { position: absolute; inset: 0; background: #e6e3dc; overflow: hidden; }
+    #s06-term { position: absolute; left: 836px; top: 624px; width: 988px; height: 284px; padding: 14px 24px;
+                background: #15171a; overflow: hidden;
+                font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 18px; line-height: 23px;
+                color: #eceae4; }
     #s06-term .term-cmd, #s06-term .term-line { white-space: pre; }
-    #s06-term .term-head { font-family: Roboto, sans-serif; font-weight: 500; font-size: 20px; color: #666666;
+    #s06-term .term-head { font-family: Roboto, sans-serif; font-weight: 500; font-size: 20px; color: #ffcc00;
                            margin-bottom: 8px; white-space: normal; }
-    #s06-term .term-cmd { color: #191919; }
-    #s06-term .term-line { color: #191919; }
+    #s06-term .term-cmd { color: #ffffff; }
+    #s06-term .term-line { color: #d8d3c8; }
   </style>
   <div id="root" data-composition-id="s06" data-width="1920" data-height="1080">
     <div id="s06-stage" class="stage"></div>
@@ -21,6 +21,7 @@
     </div>
     <div id="s06-clock" class="clock"><span id="s06-clock-t" class="t"></span><span id="s06-clock-s" class="s"></span></div>
     <div id="s06-term"><div class="term-head">printed on the guest during this run (a root shell in /data/platoon)</div></div>
+    <div id="s06-hazard" class="hazard"></div>
   </div>
   <script>
     (function () {
@@ -45,7 +46,7 @@
       var showTerm;
       var S = plqReplay({ id: "s06", D: D, dur: 24,
         road: { callouts: callouts, rows: rows, dur: dur, extra: extra, strips: null,
-                chart: { x0: 168, x1: 700, y0: 636, y1: 846 } },
+                chart: { x0: 196, x1: 700, y0: 700, y1: 872 } },
         onFrame: function (g, u) { if (showTerm) showTerm(u); } });
       showTerm = PLQ.term(document.getElementById("s06-term"), D, S.R.clock);
       var tl = S.tl, L = S.R.layers;
@@ -56,6 +57,7 @@
       // the film leaves the road here: a clean exit before the CPU-load charts
       plqBlurOut(tl, ["#s06-title", "#s06-prov", "#s06-clock", "#s06-term", L.obj, L.chart, L.road], 23.8, 0.2);
       S.draw(0);
+      plqHazard(tl, "#s06-hazard");
       window.__timelines["s06"] = tl;
     })();
   </script>

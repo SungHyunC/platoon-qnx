@@ -1,14 +1,15 @@
 <template>
   <style>
     /*@CSS*/
-    #root { position: absolute; inset: 0; background: #ffffff; overflow: hidden; }
-    #s00-name { position: absolute; left: 92px; top: 588px; margin: 0; font-family: Roboto, sans-serif;
-                font-weight: 700; font-size: 136px; line-height: 1; letter-spacing: -0.01em; color: #191919; }
+    #root { position: absolute; inset: 0; background: #e6e3dc; overflow: hidden; }
+    #s00-rule { position: absolute; left: 96px; top: 606px; width: 220px; height: 14px; background: #ffcc00; }
+    #s00-name { position: absolute; left: 88px; top: 632px; margin: 0; font-family: "Archivo Black", sans-serif;
+                font-weight: 400; font-size: 150px; line-height: 1; letter-spacing: -0.02em; text-transform: uppercase; color: #15171a; }
     #s00-name span { display: inline-block; }
-    #s00-sub { position: absolute; left: 98px; top: 756px; margin: 0; font-family: Roboto, sans-serif;
-               font-weight: 400; font-size: 42px; line-height: 1.2; color: #191919; }
-    #s00-note { position: absolute; left: 98px; top: 820px; margin: 0; font-family: Roboto, sans-serif;
-                font-weight: 400; font-size: 30px; line-height: 1.2; color: #666666; }
+    #s00-sub { position: absolute; left: 98px; top: 800px; margin: 0; font-family: Roboto, sans-serif;
+               font-weight: 400; font-size: 42px; line-height: 1.2; color: #15171a; }
+    #s00-note { position: absolute; left: 98px; top: 858px; margin: 0; font-family: Roboto, sans-serif;
+                font-weight: 400; font-size: 30px; line-height: 1.2; color: #55595f; }
   </style>
   <div id="root" data-composition-id="s00" data-width="1920" data-height="1080">
     <div id="s00-stage" class="stage"></div>
@@ -17,6 +18,7 @@
         the QNX 8.0 guest, drawn from its logs. This one: <b>p1_cacc08_s1</b></p>
     </div>
     <div id="s00-clock" class="clock"><span id="s00-clock-t" class="t"></span><span id="s00-clock-s" class="s"></span></div>
+    <div id="s00-rule"></div>
     <h1 id="s00-name">Platoon</h1>
     <p id="s00-sub">A deterministic safety supervisor for truck platooning on QNX 8.0</p>
     <p id="s00-note">(simulation, not for real vehicles)</p>
@@ -34,13 +36,13 @@
         var s = document.createElement("span"); s.textContent = ch; name.appendChild(s); letters.push(s);
       });
       tl.fromTo(letters, { opacity: 0.3, filter: "blur(4px)", color: "#c9ced4" },
-                { opacity: 1, filter: "blur(0px)", color: "#191919", duration: 0.2, stagger: 0.1,
+                { opacity: 1, filter: "blur(0px)", color: "#15171a", duration: 0.2, stagger: 0.1,
                   ease: "power2.out" }, 0.2);
       plqWordsIn(tl, document.getElementById("s00-sub"), 1.0);
       plqFadeIn(tl, [document.getElementById("s00-note")], 1.9, 0.4);
       plqFadeIn(tl, [document.getElementById("s00-prov")], 0.4, 0.5);
       // leave clean: the title block and the line above blur out; the road stays for scene 1
-      plqBlurOut(tl, ["#s00-name", "#s00-sub", "#s00-note", "#s00-prov"], 4.78, 0.2);
+      plqBlurOut(tl, ["#s00-rule", "#s00-name", "#s00-sub", "#s00-note", "#s00-prov"], 4.78, 0.2);
       plqBlurOut(tl, [S.R.layers.obj], 4.82, 0.16);
       S.draw(0);
       window.__timelines["s00"] = tl;

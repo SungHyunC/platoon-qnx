@@ -1,7 +1,7 @@
 <template>
   <style>
     /*@CSS*/
-    #root { position: absolute; inset: 0; background: #ffffff; overflow: hidden; }
+    #root { position: absolute; inset: 0; background: #e6e3dc; overflow: hidden; }
     /* the same grey panel as the terminal of scene 9 and the panels of scenes 11 and 12 */
     #s10-panel { left: 96px; top: 200px; width: 1728px; height: 668px; }
     #s10-svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
@@ -21,7 +21,7 @@
       /*@LIB*/
       var S = /*@DATA:summary*/;
       var el = PLQ.el, txt = PLQ.txt, INK = PLQ.INK, INK2 = PLQ.INK2, RED = PLQ.RED;
-      var PANEL = "#f4f4f4", GREY = "#8f8f8f";
+      var PANEL = "#fbfaf7", GREY = "#8f8f8f";
       var svg = document.getElementById("s10-svg");
       var tl = gsap.timeline({ paused: true });
       // every number below is computed from the summary rows
@@ -121,7 +121,7 @@
         var st = txt({ x: CX1, y: top + 72, "text-anchor": "end", "font-family": "Roboto", "font-weight": 700,
                        "font-size": 26, fill: rw[2] ? INK : RED }, rw[2] ? "met" : "not met", g);
         var rule = k < ROWS.length - 1 ?
-          el("line", { x1: CX0, x2: CX1, y1: top + 98, y2: top + 98, stroke: "#dcdcdc", "stroke-width": 1.5 }, g) : null;
+          el("line", { x1: CX0, x2: CX1, y1: top + 98, y2: top + 98, stroke: "#d8d3c8", "stroke-width": 1.5 }, g) : null;
         return { lab: lab, val: val, st: st, rule: rule };
       });
 

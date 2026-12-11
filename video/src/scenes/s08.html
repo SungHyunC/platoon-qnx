@@ -1,16 +1,18 @@
 <template>
   <style>
     /*@CSS*/
-    #root { position: absolute; inset: 0; background: #ffffff; overflow: hidden; }
+    #root { position: absolute; inset: 0; background: #e6e3dc; overflow: hidden; }
     #s08-svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
   </style>
   <div id="root" data-composition-id="s08" data-width="1920" data-height="1080">
+    <div id="s08-card" class="panel" style="left: 72px; top: 168px; width: 1776px; height: 724px"></div>
     <div class="head wide">
       <h1 id="s08-title" class="title">A bug the supervisor caught</h1>
       <p id="s08-prov" class="prov">Run <b>p4_hog15_s1</b> on the QNX 8.0 guest, twice: the first version
         (commit <b>968bc0d</b>) and the fixed one (<b>063ada0</b>) · a load at priority 15 from 25 to 45 s</p>
     </div>
     <svg id="s08-svg" viewBox="0 0 1920 1080"></svg>
+    <div id="s08-hazard" class="hazard"></div>
   </div>
   <script>
     (function () {
@@ -24,18 +26,18 @@
       function CX(t) { return C.x0 + (t - T0) / (T1 - T0) * (C.x1 - C.x0); }
       function CY(a) { return C.y1 - (Math.log10(Math.max(a, 1e-3)) - LO) / (HI - LO) * (C.y1 - C.y0); }
       var ax = el("g", { id: "s08-axes" }, svg);
-      el("rect", { x: CX(25), y: C.y0 - 10, width: CX(45) - CX(25), height: C.y1 - C.y0 + 10, fill: "#f1f1f1" }, ax);
-      txt({ x: CX(25) + 8, y: C.y0 + 14, "font-family": "Roboto", "font-size": 20, fill: "#666666" }, "load at 15", ax);
+      el("rect", { x: CX(25), y: C.y0 - 10, width: CX(45) - CX(25), height: C.y1 - C.y0 + 10, fill: "#ece9e2" }, ax);
+      txt({ x: CX(25) + 8, y: C.y0 + 14, "font-family": "Roboto", "font-size": 20, fill: "#55595f" }, "load at 15", ax);
       [[0.001, "1 ms"], [0.01, "10 ms"], [0.1, "100 ms"], [1, "1 s"], [10, "10 s"]].forEach(function (k) {
-        el("line", { x1: C.x0, x2: C.x1, y1: CY(k[0]), y2: CY(k[0]), stroke: k[0] === 0.001 ? "#c2c2c2" : "#e7e7e7",
+        el("line", { x1: C.x0, x2: C.x1, y1: CY(k[0]), y2: CY(k[0]), stroke: k[0] === 0.001 ? "#c4bfb4" : "#e2ded5",
                      "stroke-width": k[0] === 0.001 ? 1.5 : 1 }, ax);
         txt({ x: C.x0 - 12, y: CY(k[0]), "text-anchor": "end", "dominant-baseline": "central",
-              "font-family": "IBM Plex Mono", "font-size": 20, fill: "#666666" }, k[1], ax);
+              "font-family": "IBM Plex Mono", "font-size": 20, fill: "#55595f" }, k[1], ax);
       });
       for (var t = T0; t <= T1; t += 5)
         txt({ x: CX(t), y: C.y1 + 30, "text-anchor": "middle", "font-family": "IBM Plex Mono", "font-size": 20,
-              fill: "#666666" }, t + " s", ax);
-      txt({ x: C.x0 - 100, y: C.y0 - 36, "font-family": "Roboto", "font-weight": 500, "font-size": 24, fill: "#666666" },
+              fill: "#55595f" }, t + " s", ax);
+      txt({ x: C.x0 - 100, y: C.y0 - 36, "font-family": "Roboto", "font-weight": 500, "font-size": 24, fill: "#55595f" },
           "age of truck 1's latest proposal when its supervisor looked (log scale)", ax);
       function series(d, color, id) {
         var tt = d.trucks["1"][0], ag = d.trucks["1"][1], pts = [];
@@ -48,9 +50,9 @@
         ag.forEach(function (a, q) { if (a !== null && a > mx) { mx = a; at = tt[q]; } });
         return { reveal: r, max: mx, at: at };
       }
-      var first = series(TO.first, "#191919", "s08-first"), fixed = series(TO.fixed, "#257de0", "s08-fixed");
+      var first = series(TO.first, "#15171a", "s08-first"), fixed = series(TO.fixed, "#257de0", "s08-fixed");
       var lf = txt({ x: CX(first.at), y: CY(first.max) - 22, "text-anchor": "end", "font-family": "Roboto",
-                     "font-weight": 700, "font-size": 26, fill: "#191919", id: "s08-lfirst" },
+                     "font-weight": 700, "font-size": 26, fill: "#15171a", id: "s08-lfirst" },
                    "first version: no new proposal for " + first.max.toFixed(1) + " s", svg);
       var lx = txt({ x: CX(35), y: CY(fixed.max) - 16, "text-anchor": "middle", "font-family": "Roboto",
                      "font-weight": 700, "font-size": 26, fill: "#1f64b4", id: "s08-lfixed" },
@@ -60,27 +62,27 @@
       function RX(t) { return R.x0 + (t - T0) / (T1 - T0) * (R.x1 - R.x0); }
       function strip(rows, y, label, id) {
         var g = el("g", { id: id }, svg), chg = rows["1"], fb = null;
-        txt({ x: R.x0, y: y - 14, "font-family": "Roboto", "font-weight": 700, "font-size": 26, fill: "#191919" }, label, g);
+        txt({ x: R.x0, y: y - 14, "font-family": "Roboto", "font-weight": 700, "font-size": 26, fill: "#15171a" }, label, g);
         for (var c = 0; c < chg.length; c++) {
           var a = Math.max(chg[c][0], T0), b = c + 1 < chg.length ? chg[c + 1][0] : T1;
           el("rect", { x: RX(a), y: y, width: Math.max(1.2, RX(b) - RX(a)), height: 34, fill: MODE[chg[c][1]] || MODE["no log"] }, g);
           if (chg[c][1] === "FALLBACK") fb = [a, b];
           if (RX(b) - RX(a) > 120)
             txt({ x: RX(a) + 10, y: y + 18, "dominant-baseline": "central", "font-family": "Roboto", "font-weight": 700,
-                  "font-size": 20, fill: chg[c][1] === "CACC" ? "#ffffff" : "#191919" }, chg[c][1], g);
+                  "font-size": 20, fill: chg[c][1] === "CACC" ? "#ffffff" : "#15171a" }, chg[c][1], g);
         }
         return { g: g, fb: fb };
       }
-      txt({ x: R.x0, y: C.y0 - 36, "font-family": "Roboto", "font-weight": 500, "font-size": 24, fill: "#666666",
+      txt({ x: R.x0, y: C.y0 - 36, "font-family": "Roboto", "font-weight": 500, "font-size": 24, fill: "#55595f",
             id: "s08-rh" }, "what drove truck 1", svg);
       var sf = strip(TO.first_modes.rows, 330, "first version", "s08-sfirst");
-      if (sf.fb) txt({ x: R.x0, y: 400, "font-family": "Roboto", "font-size": 24, fill: "#191919" },
+      if (sf.fb) txt({ x: R.x0, y: 400, "font-family": "Roboto", "font-size": 24, fill: "#15171a" },
                      "the supervisor, " + sf.fb[0].toFixed(1) + " to " + sf.fb[1].toFixed(1) + " s", sf.g);
       var sx = strip(TO.fixed_modes.rows, 500, "fixed", "s08-sfixed");
       var rt = el("g", { id: "s08-rt" }, svg);
       for (var t2 = T0; t2 <= T1; t2 += 10)
         txt({ x: RX(t2), y: 568, "text-anchor": "middle", "font-family": "IBM Plex Mono", "font-size": 18,
-              fill: "#666666" }, t2 + " s", rt);
+              fill: "#55595f" }, t2 + " s", rt);
 
       plqWordsIn(tl, document.getElementById("s08-title"), 0.1);
       plqBlurIn(tl, ["#s08-prov"], 0.25, 0.25);
@@ -94,6 +96,7 @@
       tl.fromTo(fixed.reveal, { attr: { width: 0 } }, { attr: { width: C.x1 - C.x0 + 8 }, duration: 1.5, ease: "power2.inOut" }, 12.1);
       plqBlurIn(tl, ["#s08-lfixed"], 13.4, 0.3);
       plqEnter(tl, ["#s08-sfixed", "#s08-rt"], 12.4, 0.1);
+      plqHazard(tl, "#s08-hazard");
       window.__timelines["s08"] = tl;
     })();
   </script>

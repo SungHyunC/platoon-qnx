@@ -38,18 +38,34 @@ TIME: 177 s x 30 = 5,310 frames; 14 scenes at the script's times
 
 ## LOOK
 
-- Ground `#ffffff`; ink `#191919`; ink-2 `#666666`; rules `#c2c2c2`; grid `#e7e7e7`;
-  panel `#f4f4f4` (the repository's figure colours, so the film matches the docs).
-- Road: asphalt `#3d4248`, 150 px high; lane dashes white 70 %, 4 m long every 12 m,
-  moving with the lead; edge lines white 35 %, 3 px.
-- What drives a follower (fills the truck, the strip, the dot): CACC `#257de0`, ACC
-  `#f47230`, FALLBACK `#00b894`, EMERGENCY `#f2a600`, dead-man `#ee7fac`; lead `#c9ced4`.
-  Learned (predictor) `#f47230` outline only in the diagram. Red `#d7263d` only for the
-  collision, the supervisor's brake override and "not met".
-- Type: Roboto 700 titles 52 px (-0.5 % tracking); Roboto 400/500 body 24-30 px;
-  IBM Plex Mono 500 for numbers, clock (40 px) and terminal (22 px). Captions Roboto 500
-  40 px, ink on white, one line where possible, centred in y 930-1040.
-- Flat: no shadows, glows, gradients or grain.
+Road works and timing boards (layout branch): concrete, a bigger road, signal yellow on
+black for what labels and counts.
+
+- Ground (concrete) `#e6e3dc`; cards `#fbfaf7` with a 4 px ink rule on top; ink `#15171a`;
+  ink-2 `#55595f`; rules `#c4bfb4`; grid `#e2ded5`; shading `#ece9e2`.
+- Signal yellow `#ffcc00`: the road's edge lines, the scene-number tag's figures, the
+  clock's figures, the rule over the title, the address on the end card. Always on black
+  `#15171a` or on the road, never as text on concrete.
+- Road: asphalt `#2b2f35`, 200 px high at y 340-540, trucks 76 px; lane dashes white 70 %.
+- What drives a follower: unchanged (the repository's figures). Red `#b81d33`, darker than
+  the figures' `#d7263d` so it reads on concrete; only for the collision, the brake
+  override and "not met".
+- Type: Archivo Black for the name on the title card (150 px, upper case) and the scene
+  number (40 px); Roboto 700 44 px titles, one line; Roboto 400/500 body; IBM Plex Mono for
+  numbers, clock and terminals. Captions Roboto 500 40 px, ink on concrete.
+- Flat: no shadows, glows or gradients; the hazard tape is the only pattern.
+- BANNED: white grounds, rounded panels, yellow text on concrete.
+
+## LAYOUT
+
+- Head: a black 84 px tag with the scene's number at x 96, y 50; title and source from x 204;
+  the clock on a black plate at the right.
+- Callout band y 150-300 (two rows at most), road y 340-540, mode labels and gaps
+  y 556-600, cards y 624-908, captions y 924-1044.
+- Replay scenes: the gap chart on a card at the left (x 96-1072), the strips or the
+  scene's own panel (legend, terminal) on a card at the right.
+- Chart scenes (7, 8) on one card x 72-1848, y 168-892; scenes 9 to 12 share one panel
+  x 96-1824, y 200-868.
 
 ## OBJECTS
 
@@ -76,12 +92,14 @@ TIME: 177 s x 30 = 5,310 frames; 14 scenes at the script's times
 
 - Replays move by the data; nothing else moves on top of them except callouts.
 - Enter: `expo.out` 0.5 s; move: `power2.inOut`; exit: `power3.in` 0.25 s.
-- Titles: per word, blur 6 px to 0 and opacity 0 to 1 in 0.13 s, 0.067 s apart; then
-  still until they leave.
+- Titles: per word from the rules grey to ink in 0.14 s, 0.07 s apart, no blur and no
+  move; then still until they leave. The scene's number tag leaves with its title.
+- Where something fails (scenes 6, 7, 8) the scene starts under hazard tape (yellow and
+  black at 45°, 64 px) that leaves to the right in 0.4 s (`power2.in`).
 - Diagram parts and chart rows appear when the caption names them.
 - Seams: replay to replay, a blur swap on the same road (0.2 s); question to diagram,
   the camera pushes into truck 1 and its body floods the frame (0.7 s); diagram to
-  replay, the guest box shrinks back to the road (0.5 s); charts, a hard cut on white
+  replay, the guest box shrinks back to the road (0.5 s); charts, a hard cut on concrete
   with the next title arriving; terminal to results to grid to evidence, the panel
   carries across; evidence to end card, the panel leaves and the road returns.
 

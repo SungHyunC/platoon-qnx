@@ -74,6 +74,10 @@ def build_scene(sid: str, lib: str, css: str) -> str:
     src = re.sub(r"/\*@DATA:(\w+)\*/", lambda m: data_json(m.group(1)), src)
     src = re.sub(r"<!--@TERM:(\w+)-->", lambda m: term_lines(m.group(1)), src)
     src = re.sub(r"<!--@ROWS:(\w+)-->", lambda m: table_rows(m.group(1)), src)
+    # the scene's number on a tag before its head (scenes with a title)
+    if 'class="title"' in src:
+        tag = f'<div id="{sid}-tag" class="tag">{int(sid[1:]):02d}</div>'
+        src = src.replace('<div class="head', tag + '\n    <div class="head', 1)
     left = re.findall(r"/\*@\w+[^*]*\*/|<!--@\w+", src)
     if left:
         raise SystemExit(f"{sid}: unfilled placeholders {left}")
@@ -110,7 +114,7 @@ def build_captions() -> str:
     #root {{ position: absolute; inset: 0; pointer-events: none; }}
     .cap {{ position: absolute; left: 0; top: 924px; width: 1920px; height: 120px;
             display: flex; align-items: center; justify-content: center; }}
-    .cap-t {{ display: block; max-width: 1560px; text-align: center; color: #191919;
+    .cap-t {{ display: block; max-width: 1560px; text-align: center; color: #15171a;
               font-family: Roboto, sans-serif; font-weight: 500; font-size: 40px;
               line-height: 1.25; }}
   </style>
@@ -200,8 +204,8 @@ def build_index() -> str:
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
     <style>
       * {{ margin: 0; padding: 0; box-sizing: border-box; }}
-      html, body {{ margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #ffffff; }}
-      #root {{ position: relative; width: 100%; height: 100%; background: #ffffff; }}
+      html, body {{ margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #e6e3dc; }}
+      #root {{ position: relative; width: 100%; height: 100%; background: #e6e3dc; }}
     </style>
   </head>
   <body>

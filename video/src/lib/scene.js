@@ -23,8 +23,8 @@ function plqReplay(o) {
 /* a title arrives per word: blur 6 px to 0 and opacity 0 to 1 in 0.13 s, 0.067 s apart */
 function plqWordsIn(tl, node, at) {
   var w = PLQ.words(node);
-  tl.fromTo(w, { opacity: 0, filter: "blur(6px)" },
-            { opacity: 1, filter: "blur(0px)", duration: 0.13, stagger: 0.067, ease: "power2.out" }, at);
+  tl.fromTo(w, { color: "#c4bfb4" },
+            { color: "#15171a", duration: 0.14, stagger: 0.07, ease: "power1.out" }, at);
   return w;
 }
 /* blur swap on one stage: in, blur 8 px to 0; out, to 8 px and transparent */
@@ -33,6 +33,8 @@ function plqBlurIn(tl, nodes, at, d) {
             { opacity: 1, filter: "blur(0px)", duration: d || 0.2, ease: "power2.out" }, at);
 }
 function plqBlurOut(tl, nodes, at, d) {
+  nodes = nodes.concat(nodes.filter(function (n) { return /^#s\d\d-title$/.test(n); })
+                            .map(function (n) { return n.replace("-title", "-tag"); }));
   tl.fromTo(nodes, { opacity: 1, filter: "blur(0px)" },
             { opacity: 0, filter: "blur(8px)", duration: d || 0.15, ease: "power3.in",
               immediateRender: false }, at);
@@ -45,4 +47,9 @@ function plqEnter(tl, nodes, at, stagger) {
 function plqFadeIn(tl, nodes, at, d, stagger) {
   tl.fromTo(nodes, { opacity: 0 }, { opacity: 1, duration: d || 0.3, ease: "power2.out",
                                      stagger: stagger || 0 }, at);
+}
+
+/* the hazard tape leaves to the right in 0.4 s and uncovers the scene (power2.in) */
+function plqHazard(tl, sel) {
+  tl.fromTo(sel, { x: 0 }, { x: 1960, duration: 0.4, ease: "power2.in" }, 0);
 }
