@@ -2,15 +2,17 @@
   <style>
     /*@CSS*/
     #root { position: absolute; inset: 0; background: #e9e4da; overflow: hidden; }
-    #s03-hud { left: 1226px; top: 596px; width: 598px; height: 290px; }
+    #s03-hud { left: 1200px; top: 604px; width: 624px; height: 286px; }
   </style>
   <div id="root" data-composition-id="s03" data-width="1920" data-height="1080">
-    <div id="s03-stage" class="stage"><div id="s03-hud" class="d3-card" style="z-index: 1"></div></div>
-    <div id="s03-head" class="d3-card d3-head"></div>
-    <h1 id="s03-title" class="d3-title">Supervisor off</h1>
-    <p id="s03-prov" class="d3-prov">Radar only at a 0.8 s gap. Replay of run <b>p1_acc08_nosup_s1</b>,<br>recorded on the QNX 8.0 guest and
-      drawn from its logs</p>
+    <div id="s03-stage" class="stage"></div>
+    <div id="s03-head" class="d3-head">
+      <h1 id="s03-title" class="title">Supervisor off</h1>
+      <p class="prov">Radar only at a 0.8 s gap</p>
+    </div>
+    <p id="s03-prov" class="prov d3-src">Replay of run <b>p1_acc08_nosup_s1</b>, recorded on the QNX 8.0 guest and drawn from its logs</p>
     <div id="s03-clock" class="clock"><span id="s03-clock-t" class="t"></span><span id="s03-clock-s" class="s"></span></div>
+    <div id="s03-hud" class="d3-card"></div>
   </div>
   <script>
     (function () {
@@ -20,18 +22,18 @@
       var S = plqDrive({ id: "s03", D: D, dur: 12,
         // from behind the last truck, down to the gap that closes
         cam: plqCam([
-          [0, function (s) { return { p: [s.rear[3] - 34, 24, 30], t: [s.front[2] + 4, -4, 4] }; }],
+          [0, function (s) { return { p: [s.rear[3] - 34, 24, 30], t: [s.front[2] + 2, -2, 4] }; }],
           [5.5, function (s) { return { p: [s.rear[3] - 14, 15, 36], t: [s.rear[2] + 2, -3, 2] }; }],
-          [9.4, function (s) { return { p: [s.front[3] - 12, 8.5, 27], t: [s.front[3] - 1, 2.6, 1] }; }],
-          [12, function (s) { return { p: [s.front[3] - 8, 7, 23], t: [s.front[3] - 1.5, 3, 1] }; }]
+          [9.4, function (s) { return { p: [s.front[3] - 10, 9, 33], t: [s.front[3] + 1, -1.6, 1] }; }],
+          [12, function (s) { return { p: [s.front[3] - 6, 7.5, 29], t: [s.front[3] + 1, -1.2, 1] }; }]
         ]),
-        labels: [{ tr: 3, u0: hit, u1: 12, text: "COLLISION", red: true, x: function (s) { return s.front[3]; } }],
-        hud: { chart: { x0: 1308, x1: 1722, y0: 670, y1: 834 }, strips: null } });
-      var tl = S.tl, L = S.layers;
-      L.chart.style.zIndex = 2;
-      plqWordsIn(tl, document.getElementById("s03-title"), 0.1);
-      plqFadeIn(tl, ["#s03-head", "#s03-prov", "#s03-clock"], 0.3, 0.3);
-      plqFadeIn(tl, ["#s03-hud", L.chart], 0.4, 0.3);
+        labels: [{ tr: 3, u0: hit, u1: 12, text: "COLLISION", red: true, x: function (s) { return s.front[3] + 5; } }],
+        hud: { chart: { x0: 1290, x1: 1730, y0: 686, y1: 838 }, strips: null } });
+      var tl = S.tl;
+      plqIrisIn(tl, "#s03-stage canvas", 0);
+      plqWordsIn(tl, document.getElementById("s03-title"), 0.2);
+      plqFadeIn(tl, ["#s03-head", "#s03-clock"], 0.1, 0.25);
+      plqFadeIn(tl, ["#s03-hud"], 0.4, 0.3);
       S.draw(0);
       window.__timelines["s03"] = tl;
     })();

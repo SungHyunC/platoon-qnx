@@ -1,27 +1,31 @@
 <template>
   <style>
     /*@CSS*/
-    #root { position: absolute; inset: 0; background: #ffffff; overflow: hidden; }
-    #s01-key { position: absolute; left: 1176px; top: 596px; width: 640px; font-family: Roboto, sans-serif; }
-    #s01-key .h { font-weight: 500; font-size: 24px; color: #666666; margin-bottom: 12px; }
-    #s01-key .r { display: flex; align-items: center; height: 36px; font-size: 24px; color: #191919; }
+    #root { position: absolute; inset: 0; background: #e9e4da; overflow: hidden; }
+    #s01-key { left: 1150px; top: 576px; width: 674px; height: 330px; padding: 20px 30px; box-sizing: border-box;
+               font-family: Roboto, sans-serif; }
+    #s01-key .h { font-weight: 500; font-size: 24px; color: #4d4a44; margin-bottom: 6px; }
+    #s01-key .r { display: flex; align-items: center; height: 36px; font-size: 24px; color: #191919; white-space: nowrap; }
     #s01-key .r svg, #s01-key .r i { flex: none; width: 56px; height: 26px; margin-right: 14px; }
     #s01-key .r i { display: block; width: 44px; height: 22px; border-radius: 4px; margin: 0 26px 0 6px; }
     #s01-key .r b { font-weight: 700; margin-right: 6px; }
+    #s01-hud { left: 96px; top: 604px; width: 680px; height: 286px; }
+    #s01-flood { position: absolute; inset: 0; background: #257de0; opacity: 0; z-index: 9; }
   </style>
   <div id="root" data-composition-id="s01" data-width="1920" data-height="1080">
     <div id="s01-stage" class="stage"></div>
-    <div class="head">
-      <h1 id="s01-title" class="title">CACC at a 0.8 s time gap: the lead brakes at 4 m/s²</h1>
-      <p id="s01-prov" class="prov">Replay of run <b>p1_cacc08_s1</b>, recorded on the QNX 8.0 guest and drawn
-        from its logs · simulated trucks, not a screen recording</p>
+    <div id="s01-head" class="d3-head">
+      <h1 id="s01-title" class="title">Four trucks, one beacon link</h1>
+      <p class="prov">CACC at a 0.8 s time gap; the lead brakes at 4 m/s²</p>
     </div>
+    <p id="s01-prov" class="prov d3-src">Replay of run <b>p1_cacc08_s1</b>, recorded on the QNX 8.0 guest and drawn from its logs</p>
     <div id="s01-clock" class="clock"><span id="s01-clock-t" class="t"></span><span id="s01-clock-s" class="s"></span></div>
-    <div id="s01-key">
+    <div id="s01-hud" class="d3-card"></div>
+    <div id="s01-key" class="d3-card">
       <div class="h">how to read the replay</div>
-      <div class="r"><svg viewBox="0 0 56 26"><path d="M4 22 Q28 -6 52 22" fill="none" stroke="#666666" stroke-width="2"/><circle cx="28" cy="8" r="5" fill="#191919"/></svg>
+      <div class="r"><svg viewBox="0 0 56 26"><path d="M4 22 Q28 -6 52 22" fill="none" stroke="#4d4a44" stroke-width="2"/><circle cx="28" cy="8" r="5" fill="#191919"/></svg>
         <span>a radio beacon from the truck ahead, 20 a second</span></div>
-      <div class="r"><svg viewBox="0 0 56 26"><defs><pattern id="s01-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="8" fill="#ffffff" fill-opacity="0.42"/></pattern></defs><rect x="0" y="0" width="56" height="26" fill="#3d4248"/><rect x="2" y="5" width="42" height="16" fill="url(#s01-hatch)"/><line x1="45" y1="1" x2="45" y2="25" stroke="#ffffff" stroke-width="2.5" stroke-dasharray="4 3"/></svg>
+      <div class="r"><svg viewBox="0 0 56 26"><defs><pattern id="s01-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="8" fill="#ffffff" fill-opacity="0.42"/></pattern></defs><rect x="0" y="0" width="56" height="26" fill="#4a4d52"/><rect x="2" y="5" width="42" height="16" fill="url(#s01-hatch)"/><line x1="45" y1="1" x2="45" y2="25" stroke="#ffffff" stroke-width="2.5" stroke-dasharray="4 3"/></svg>
         <span>its safe distance: inside it, the supervisor brakes</span></div>
       <div class="r"><svg viewBox="0 0 56 26"><rect x="3" y="3" width="50" height="20" rx="5" fill="#257de0" stroke="#d7263d" stroke-width="3.5"/></svg>
         <span>red outline: the supervisor is braking</span></div>
@@ -30,31 +34,27 @@
       <div class="r"><i style="background:#00b894"></i><span><b>FALLBACK</b> the supervisor drives</span></div>
       <div class="r"><i style="background:#ee7fac"></i><span><b>DEAD-MAN</b> the world brakes the truck</span></div>
     </div>
+    <div id="s01-flood"></div>
   </div>
   <script>
     (function () {
       /*@LIB*/
       var D = /*@DATA:question*/;
-      var DUR = 12, ZOOM = 11.3;
-      var S = plqReplay({ id: "s01", D: D, dur: DUR, road: { strips: null },
-        onFrame: function (g, u, R) {
-          // the last 0.7 s: look into truck 1 until its body fills the frame (power3.in)
-          var p = Math.max(0, Math.min(1, (u - ZOOM) / (DUR - ZOOM)));
-          if (p <= 0) { R.view(1); return; }
-          var cx = g.rear[1] + 0.409 * (g.front[1] - g.rear[1]), s = 1 + 39 * p * p * p;
-          R.view(s, cx, g.cy, cx + (960 - cx) * p, g.cy + (540 - g.cy) * p);
-        } });
+      var ZOOM = 11.2;
+      // along the whole platoon, then a dive into truck 1's side
+      function wide(h, z) { return function (s) { var c = s.rear[3] / 2; return { p: [c - 12, h, z], t: [c, -7, 0] }; }; }
+      var S = plqDrive({ id: "s01", D: D, dur: 12, cam: plqCam([
+        [0, wide(30, 150)], [ZOOM - 0.4, wide(38, 138)],
+        [12, function (s) { return { p: [s.front[1] - 9.6, 2.5, 5], t: [s.front[1] - 9.6, 2.5, 0] }; }]]),
+        hud: { chart: { x0: 180, x1: 690, y0: 686, y1: 838 }, strips: null } });
       var tl = S.tl;
+      S.layers.chart.id = "s01-chart";
       plqWordsIn(tl, document.getElementById("s01-title"), 0.12);
-      plqBlurIn(tl, ["#s01-prov"], 0.3, 0.25);
-      plqBlurIn(tl, [S.R.layers.obj], 0, 0.2);
-      plqEnter(tl, [S.R.layers.chart], 0.25);
-      var rows = document.querySelectorAll("#s01-key .h, #s01-key .r");
-      plqEnter(tl, rows, 0.7, 0.07);
-      // into truck 1: everything but the road and the trucks leaves first
-      plqBlurOut(tl, ["#s01-title", "#s01-prov", "#s01-key", S.R.layers.chart, "#s01-clock"], ZOOM, 0.25);
-      tl.fromTo("#s01-stage .plq-spd, #s01-stage .plq-num", { opacity: 1 },
-                { opacity: 0, duration: 0.2, ease: "power2.in", immediateRender: false }, ZOOM);
+      plqFadeIn(tl, ["#s01-head", "#s01-clock"], 0, 0.2);
+      plqFadeIn(tl, ["#s01-hud", S.layers.chart], 0.3, 0.3);
+      plqEnter(tl, ["#s01-key"], 0.6);
+      plqBlurOut(tl, ["#s01-head", "#s01-key", "#s01-hud", S.layers.chart, "#s01-clock", S.over], ZOOM, 0.25);
+      tl.fromTo("#s01-flood", { opacity: 0 }, { opacity: 1, duration: 0.15, ease: "none", immediateRender: false }, 11.8);
       S.draw(0);
       window.__timelines["s01"] = tl;
     })();

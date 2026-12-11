@@ -1,25 +1,24 @@
 <template>
   <style>
     /*@CSS*/
-    #root { position: absolute; inset: 0; background: #ffffff; overflow: hidden; }
-    #s06-term { position: absolute; left: 790px; top: 584px; width: 1034px; height: 312px; padding: 18px 24px;
-                background: #f4f4f4; border-radius: 12px; overflow: hidden;
-                font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 19px; line-height: 25px;
-                color: #191919; }
+    #root { position: absolute; inset: 0; background: #e9e4da; overflow: hidden; }
+    #s06-hud { left: 96px; top: 604px; width: 600px; height: 286px; }
+    #s06-term { position: absolute; left: 836px; top: 604px; width: 988px; height: 286px; padding: 14px 26px; z-index: 2; box-sizing: border-box;
+                background: #16181b; border-radius: 14px; overflow: hidden;
+                font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 18px; line-height: 23px; color: #e9e4da; }
     #s06-term .term-cmd, #s06-term .term-line { white-space: pre; }
-    #s06-term .term-head { font-family: Roboto, sans-serif; font-weight: 500; font-size: 20px; color: #666666;
-                           margin-bottom: 8px; white-space: normal; }
-    #s06-term .term-cmd { color: #191919; }
-    #s06-term .term-line { color: #191919; }
+    #s06-term .term-head { font-family: Roboto, sans-serif; font-weight: 500; font-size: 20px; color: #b7b1a4;
+                           margin-bottom: 6px; white-space: normal; }
   </style>
   <div id="root" data-composition-id="s06" data-width="1920" data-height="1080">
     <div id="s06-stage" class="stage"></div>
-    <div class="head">
-      <h1 id="s06-title" class="title">SIGKILL to truck 2's process at 30 s</h1>
-      <p id="s06-prov" class="prov">Replay of run <b>video_kill_truck2</b> (the settings of p5_kill_truck2, seed 2),
-        recorded on the QNX 8.0 guest and drawn from its logs</p>
+    <div id="s06-head" class="d3-head">
+      <h1 id="s06-title" class="title">Kill truck 2</h1>
+      <p class="prov">SIGKILL to its process at 30 s</p>
     </div>
+    <p id="s06-prov" class="prov d3-src">Replay of run <b>video_kill_truck2</b> (the settings of p5_kill_truck2, seed 2), recorded on the QNX 8.0 guest and drawn from its logs</p>
     <div id="s06-clock" class="clock"><span id="s06-clock-t" class="t"></span><span id="s06-clock-s" class="s"></span></div>
+    <div id="s06-hud" class="d3-card"></div>
     <div id="s06-term"><div class="term-head">printed on the guest during this run (a root shell in /data/platoon)</div></div>
   </div>
   <script>
@@ -27,34 +26,37 @@
       /*@LIB*/
       var D = /*@DATA:kill*/;
       // the kill's own time, as the guest printed it ("signal 9 to pid ... at scenario time 30.0002 s")
-      var sig = null;
+      var sig = null, clk = PLQ.clock(D.t0, D.slow), labels = [];
       D.term.lines.forEach(function (l) {
         var m = /signal 9 .* at scenario time ([0-9.]+) s/.exec(l[1]);
         if (m) sig = parseFloat(m[1]);
       });
       function after(t) { return "+" + ((t - sig) * 1000).toFixed(1) + " ms"; }
-      var callouts = { mode_ACC: null }, rows = {}, dur = {};
       D.events.forEach(function (e) {
-        var k = e[2] + "@" + e[0];
-        if (e[2] === "deadman_gone") { callouts[k] = "connection closed: the world brakes it, " + after(e[0]); dur[k] = 9; }
-        if (e[2] === "ctrl_resume") { callouts[k] = "a new process drives it, on radar, " + after(e[0]); dur[k] = 9; }
-        if (e[2] === "mode_CACC") { callouts[k] = "beacons again: CACC"; dur[k] = 4.5; }
-        rows[k] = 0;
+        var text = e[2] === "deadman_gone" ? "connection closed: the world brakes it, " + after(e[0])
+                 : e[2] === "ctrl_resume" ? "a new process drives it, on radar, " + after(e[0])
+                 : e[2] === "mode_CACC" ? "beacons again: CACC" : null;
+        if (text) labels.push({ tr: e[1], u0: clk.u(e[0]), u1: clk.u(e[0]) + (e[2] === "mode_CACC" ? 4.5 : 9), text: text, row: 0 });
       });
-      var extra = [{ tr: 2, t: sig, row: 1, dur: 5.6, text: "SIGKILL at " + sig.toFixed(4) + " s" }];
-      var showTerm;
-      var S = plqReplay({ id: "s06", D: D, dur: 24,
-        road: { callouts: callouts, rows: rows, dur: dur, extra: extra, strips: null,
-                chart: { x0: 168, x1: 700, y0: 636, y1: 846 } },
-        onFrame: function (g, u) { if (showTerm) showTerm(u); } });
-      showTerm = PLQ.term(document.getElementById("s06-term"), D, S.R.clock);
-      var tl = S.tl, L = S.R.layers;
+      labels.sort(function (a, b) { return a.u0 - b.u0; });
+      labels.forEach(function (l, n) { if (labels[n + 1]) l.u1 = Math.min(l.u1, labels[n + 1].u0); });
+      var k0 = clk.u(sig);
+      labels.push({ tr: 2, u0: k0, u1: k0 + 5.6, text: "SIGKILL at " + sig.toFixed(4) + " s", row: 1 });
+      var showTerm = PLQ.term(document.getElementById("s06-term"), D, clk);
+      var S = plqDrive({ id: "s06", D: D, dur: 24, labels: labels,
+        // in on truck 2 for the kill, a slow arc round it while time is slowed, then out
+        cam: plqCam([
+          [0, function (s) { return { p: [s.rear[2] - 40, 30, 52], t: [s.front[2] - 8, -2.5, 2] }; }],
+          [k0 - 0.3, function (s) { return { p: [s.front[2] + 8, 9, 30], t: [s.front[2] - 11, -0.3, 1] }; }],
+          [k0 + 8, function (s) { return { p: [s.front[2] - 24, 8, 27], t: [s.front[2] - 11, -0.3, 1] }; }],
+          [17, function (s) { return { p: [s.rear[2] - 26, 20, 46], t: [s.front[2] - 4, -1.5, 2] }; }],
+          [24, function (s) { var c = s.rear[3] / 2; return { p: [c - 46, 34, 70], t: [c - 8, -5, 3] }; }]]),
+        onFrame: function (t, u) { showTerm(u); },
+        hud: { chart: { x0: 180, x1: 620, y0: 686, y1: 838 }, strips: null } });
+      var tl = S.tl;
       plqWordsIn(tl, document.getElementById("s06-title"), 0.1);
-      plqBlurIn(tl, ["#s06-prov", "#s06-clock"], 0.25, 0.25);
-      plqBlurIn(tl, [L.obj, L.chart], 0, 0.22);
-      plqEnter(tl, ["#s06-term"], 0.3);
-      // the film leaves the road here: a clean exit before the CPU-load charts
-      plqBlurOut(tl, ["#s06-title", "#s06-prov", "#s06-clock", "#s06-term", L.obj, L.chart, L.road], 23.8, 0.2);
+      plqIrisOut(tl, "#s06-stage canvas", 23.62);
+      plqBlurOut(tl, ["#s06-head", "#s06-clock", "#s06-term", "#s06-hud", "#s06-prov", S.layers.chart, S.over], 23.6, 0.25);
       S.draw(0);
       window.__timelines["s06"] = tl;
     })();

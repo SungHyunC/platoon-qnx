@@ -1,10 +1,11 @@
 <template>
   <style>
     /*@CSS*/
-    #root { position: absolute; inset: 0; background: #ffffff; overflow: hidden; }
+    #root { position: absolute; inset: 0; background: #e9e4da; overflow: hidden; }
     #s08-svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
   </style>
   <div id="root" data-composition-id="s08" data-width="1920" data-height="1080">
+    <div id="s08-card" class="panel" style="left: 60px; top: 174px; width: 1800px; height: 726px"></div>
     <div class="head wide">
       <h1 id="s08-title" class="title">A bug the supervisor caught</h1>
       <p id="s08-prov" class="prov">Run <b>p4_hog15_s1</b> on the QNX 8.0 guest, twice: the first version
@@ -25,17 +26,17 @@
       function CY(a) { return C.y1 - (Math.log10(Math.max(a, 1e-3)) - LO) / (HI - LO) * (C.y1 - C.y0); }
       var ax = el("g", { id: "s08-axes" }, svg);
       el("rect", { x: CX(25), y: C.y0 - 10, width: CX(45) - CX(25), height: C.y1 - C.y0 + 10, fill: "#f1f1f1" }, ax);
-      txt({ x: CX(25) + 8, y: C.y0 + 14, "font-family": "Roboto", "font-size": 20, fill: "#666666" }, "load at 15", ax);
+      txt({ x: CX(25) + 8, y: C.y0 + 14, "font-family": "Roboto", "font-size": 20, fill: "#4d4a44" }, "load at 15", ax);
       [[0.001, "1 ms"], [0.01, "10 ms"], [0.1, "100 ms"], [1, "1 s"], [10, "10 s"]].forEach(function (k) {
         el("line", { x1: C.x0, x2: C.x1, y1: CY(k[0]), y2: CY(k[0]), stroke: k[0] === 0.001 ? "#c2c2c2" : "#e7e7e7",
                      "stroke-width": k[0] === 0.001 ? 1.5 : 1 }, ax);
         txt({ x: C.x0 - 12, y: CY(k[0]), "text-anchor": "end", "dominant-baseline": "central",
-              "font-family": "IBM Plex Mono", "font-size": 20, fill: "#666666" }, k[1], ax);
+              "font-family": "IBM Plex Mono", "font-size": 20, fill: "#4d4a44" }, k[1], ax);
       });
       for (var t = T0; t <= T1; t += 5)
         txt({ x: CX(t), y: C.y1 + 30, "text-anchor": "middle", "font-family": "IBM Plex Mono", "font-size": 20,
-              fill: "#666666" }, t + " s", ax);
-      txt({ x: C.x0 - 100, y: C.y0 - 36, "font-family": "Roboto", "font-weight": 500, "font-size": 24, fill: "#666666" },
+              fill: "#4d4a44" }, t + " s", ax);
+      txt({ x: C.x0 - 100, y: C.y0 - 36, "font-family": "Roboto", "font-weight": 500, "font-size": 24, fill: "#4d4a44" },
           "age of truck 1's latest proposal when its supervisor looked (log scale)", ax);
       function series(d, color, id) {
         var tt = d.trucks["1"][0], ag = d.trucks["1"][1], pts = [];
@@ -71,7 +72,7 @@
         }
         return { g: g, fb: fb };
       }
-      txt({ x: R.x0, y: C.y0 - 36, "font-family": "Roboto", "font-weight": 500, "font-size": 24, fill: "#666666",
+      txt({ x: R.x0, y: C.y0 - 36, "font-family": "Roboto", "font-weight": 500, "font-size": 24, fill: "#4d4a44",
             id: "s08-rh" }, "what drove truck 1", svg);
       var sf = strip(TO.first_modes.rows, 330, "first version", "s08-sfirst");
       if (sf.fb) txt({ x: R.x0, y: 400, "font-family": "Roboto", "font-size": 24, fill: "#191919" },
@@ -80,7 +81,7 @@
       var rt = el("g", { id: "s08-rt" }, svg);
       for (var t2 = T0; t2 <= T1; t2 += 10)
         txt({ x: RX(t2), y: 568, "text-anchor": "middle", "font-family": "IBM Plex Mono", "font-size": 18,
-              fill: "#666666" }, t2 + " s", rt);
+              fill: "#4d4a44" }, t2 + " s", rt);
 
       plqWordsIn(tl, document.getElementById("s08-title"), 0.1);
       plqBlurIn(tl, ["#s08-prov"], 0.25, 0.25);

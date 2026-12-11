@@ -1,49 +1,50 @@
 <template>
   <style>
     /*@CSS*/
-    #root { position: absolute; inset: 0; background: #ffffff; overflow: hidden; }
-    #s05-radio { display: block; height: 30px; margin-top: 8px; font-family: Roboto, sans-serif; font-weight: 700;
-                 font-size: 26px; line-height: 30px; letter-spacing: 0.04em; color: #191919; }
+    #root { position: absolute; inset: 0; background: #e9e4da; overflow: hidden; }
+    #s05-hud { left: 96px; top: 604px; width: 680px; height: 286px; }
+    #s05-hud2 { left: 1200px; top: 604px; width: 624px; height: 286px; }
+    #s05-radio { position: absolute; right: 60px; top: 176px; padding: 0 26px; background: #191919; color: #ffffff; border-radius: 14px;
+                 font-family: Outfit, sans-serif; font-weight: 700; font-size: 44px; line-height: 78px; z-index: 3; }
+    #s05-radio:empty { display: none; }
   </style>
   <div id="root" data-composition-id="s05" data-width="1920" data-height="1080">
     <div id="s05-stage" class="stage"></div>
-    <div class="head">
-      <h1 id="s05-title" class="title">Radio blackout from 29.5 to 32.5 s, while the lead brakes</h1>
-      <p id="s05-prov" class="prov">Replay of run <b>p3_black_s1</b>, recorded on the QNX 8.0 guest and drawn
-        from its logs · CACC at a 0.8 s time gap</p>
+    <div id="s05-head" class="d3-head">
+      <h1 id="s05-title" class="title">Radio blackout</h1>
+      <p class="prov">From 29.5 to 32.5 s, while the lead brakes</p>
     </div>
-    <div id="s05-clock" class="clock"><span id="s05-clock-t" class="t"></span><span id="s05-clock-s" class="s"></span>
-      <span id="s05-radio"></span></div>
+    <p id="s05-prov" class="prov d3-src">Replay of run <b>p3_black_s1</b>, recorded on the QNX 8.0 guest and drawn from its logs</p>
+    <div id="s05-clock" class="clock"><span id="s05-clock-t" class="t"></span><span id="s05-clock-s" class="s"></span></div>
+    <div id="s05-radio"></div>
+    <div id="s05-hud" class="d3-card"></div>
+    <div id="s05-hud2" class="d3-card"></div>
   </div>
   <script>
     (function () {
       /*@LIB*/
       var D = /*@DATA:black*/;
       // the run's platoon.conf: v2v.blackout_start_s=29.5, v2v.blackout_dur_s=3.0
-      var B0 = 29.5, B1 = 32.5;
-      var callouts = {}, rows = {}, dur = {};
+      var B0 = 29.5, B1 = 32.5, clk = PLQ.clock(D.t0, D.slow), labels = [];
       D.events.forEach(function (e) {
-        var k = e[2] + "@" + e[0];
-        if (e[2] === "mode_ACC") {
-          callouts[k] = "radar only (ACC) after " + (e[0] - B0).toFixed(2) + " s";
-          dur[k] = 6.5;
-        }
-        if (e[2] === "mode_CACC") {
-          callouts[k] = "CACC again " + (e[0] - B1).toFixed(2) + " s after the radio";
-          dur[k] = 3.9;
-        }
-        rows[k] = e[1] === 2 ? 0 : 1;
+        var text = e[2] === "mode_ACC" ? "radar only (ACC) after " + (e[0] - B0).toFixed(2) + " s"
+                 : e[2] === "mode_CACC" ? "CACC again " + (e[0] - B1).toFixed(2) + " s after the radio" : null;
+        if (!text) return;
+        var u0 = clk.u(e[0]);
+        labels.push({ tr: e[1], u0: u0, u1: Math.min(18, u0 + (e[2] === "mode_ACC" ? 6 : 3.9)), text: text, row: e[1] === 2 ? 1 : 0 });
       });
+      labels.forEach(function (a) { labels.forEach(function (b) { if (a.tr === b.tr && b.u0 > a.u0 && b.u0 < a.u1) a.u1 = b.u0; }); });
       var radio = document.getElementById("s05-radio");
-      var S = plqReplay({ id: "s05", D: D, dur: 18,
-        road: { callouts: callouts, rows: rows, dur: dur,
-                bands: [{ t0: B0, t1: B1, label: "radio blackout" }] },
-        onFrame: function (g) { radio.textContent = g.t >= B0 && g.t < B1 ? "RADIO BLACKOUT" : ""; } });
-      var tl = S.tl, L = S.R.layers;
+      function ramp(x) { return Math.max(0, Math.min(1, x)); }
+      // beside the platoon with a long view, so that all three radio links are in the picture
+      function side(h, z) { return function (s) { var c = s.rear[3] / 2; return { p: [c + 18, h, z], t: [c + 4, -7, 0] }; }; }
+      var S = plqDrive({ id: "s05", D: D, dur: 18, fov: 30, labels: labels,
+        cam: plqCam([[0, side(48, 158)], [7, side(26, 148)], [18, side(18, 134)]]),
+        dim: function (t) { return ramp((t - B0) / 0.12) * (1 - ramp((t - B1) / 0.3)); },
+        onFrame: function (t) { radio.textContent = t >= B0 && t < B1 ? "Radio blackout" : ""; },
+        hud: { chart: { x0: 180, x1: 690, y0: 686, y1: 838 }, strips: { x0: 1370, x1: 1780, y0: 692, gap: 46, h: 26 }, bands: [{ t0: B0, t1: B1 }] } });
+      var tl = S.tl;
       plqWordsIn(tl, document.getElementById("s05-title"), 0.1);
-      plqBlurIn(tl, ["#s05-prov", "#s05-clock"], 0.25, 0.25);
-      plqBlurIn(tl, [L.obj, L.chart, L.strips], 0, 0.22);
-      plqBlurOut(tl, ["#s05-title", "#s05-prov", "#s05-clock", L.obj, L.chart, L.strips], 17.84, 0.16);
       S.draw(0);
       window.__timelines["s05"] = tl;
     })();

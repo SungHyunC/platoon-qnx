@@ -1,21 +1,27 @@
 /* common.css: the look of SPEC.md, shared by every scene (inlined by tools/build.py) */
 .stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
-.head { position: absolute; left: 96px; top: 48px; width: 1380px; }
-.head.wide { width: 1728px; }  /* scenes without a clock */
-.title { margin: 0; font-family: Roboto, sans-serif; font-weight: 700; font-size: 52px;
-         line-height: 1.12; letter-spacing: -0.005em; color: #191919; }
+/* flat pages: title and source on the sand ground */
+.head { position: absolute; left: 96px; top: 50px; width: 1728px; }
+.title { margin: 0; font-family: Outfit, sans-serif; font-weight: 700; font-size: 68px;
+         line-height: 1; letter-spacing: -0.02em; color: #191919; }
 .prov { margin: 12px 0 0; font-family: Roboto, sans-serif; font-weight: 400; font-size: 22px;
-        line-height: 1.35; color: #666666; }
+        line-height: 1.3; color: #4d4a44; }
 .prov b { font-family: "IBM Plex Mono", monospace; font-weight: 500; color: #191919; white-space: nowrap; }
-.clock { position: absolute; right: 96px; top: 54px; text-align: right; }
+.panel { position: absolute; background: #ffffff; border-radius: 14px; }
+.mono { font-family: "IBM Plex Mono", monospace; font-weight: 500; }
+.ink2 { color: #4d4a44; }
+/* the 3D replays: cards and labels, flat over the picture */
+.d3-head { position: absolute; left: 60px; top: 36px; padding: 26px 36px 24px; background: #ffffff; border-radius: 14px; z-index: 3; }
+.d3-head .title { font-size: 72px; white-space: nowrap; }
+.d3-head .prov { font-size: 26px; color: #191919; }
+.clock { position: absolute; right: 60px; top: 36px; padding: 18px 24px; background: #ffffff; border-radius: 14px;
+         text-align: right; z-index: 3; }
 .clock .t { display: block; font-family: "IBM Plex Mono", monospace; font-weight: 500;
             font-size: 40px; line-height: 1; color: #191919; white-space: pre; }
-.clock .s { display: block; height: 28px; margin-top: 12px; font-family: Roboto, sans-serif;
-            font-weight: 500; font-size: 22px; line-height: 28px; color: #666666; }
-.panel { position: absolute; background: #f4f4f4; border-radius: 12px; }
-.mono { font-family: "IBM Plex Mono", monospace; font-weight: 500; }
-.ink2 { color: #666666; }
-/* the 3D replays: flat labels over the picture */
+.clock .s { display: block; margin-top: 10px; font-family: Roboto, sans-serif; font-weight: 500;
+            font-size: 24px; line-height: 28px; color: #4d4a44; }
+.clock .s:empty { display: none; }
+.d3-card { position: absolute; background: #ffffff; border-radius: 14px; z-index: 1; }
 .d3-over > div { position: absolute; left: 0; top: 0; white-space: nowrap; }
 .d3-tag { display: flex; align-items: center; background: #ffffff; border-radius: 8px; overflow: hidden;
           font-family: Roboto, sans-serif; font-size: 26px; line-height: 44px; color: #191919; }
@@ -24,15 +30,8 @@
 .d3-tag u { text-decoration: none; padding: 0 14px 0 12px; font-weight: 700; }
 .d3-gap { background: #191919; color: #ffffff; border-radius: 6px; padding: 0 12px;
           font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 26px; line-height: 40px; }
-.d3-note { background: #191919; color: #ffffff; border-radius: 8px; padding: 0 22px;
-           font-family: Roboto, sans-serif; font-weight: 700; font-size: 34px; line-height: 60px; }
-.d3-note.red { background: #d7263d; font-size: 64px; line-height: 92px; letter-spacing: 0.01em; }
-.d3-title { position: absolute; left: 96px; top: 64px; margin: 0; font-family: Outfit, sans-serif; font-weight: 700;
-            font-size: 76px; line-height: 1; letter-spacing: -0.02em; color: #191919; }
-.d3-prov { position: absolute; left: 100px; top: 152px; margin: 0; font-family: Roboto, sans-serif; font-size: 24px;
-           line-height: 1.35; color: #4d4a44; }
-.d3-prov b { font-family: "IBM Plex Mono", monospace; font-weight: 500; color: #191919; }
-.d3-card { position: absolute; background: #ffffff; border-radius: 14px; }
-.d3-head { left: 60px; top: 36px; width: 780px; height: 204px; }
-.clock { background: #ffffff; padding: 18px 24px; border-radius: 14px; top: 36px; }
-.clock .s:empty { display: none; }
+.d3-note { background: #191919; color: #ffffff; border-radius: 8px; padding: 0 20px;
+           font-family: Roboto, sans-serif; font-weight: 500; font-size: 28px; line-height: 54px; }
+.d3-note.red { background: #d7263d; font-weight: 700; font-size: 64px; line-height: 92px; }
+.d3-src { position: absolute; left: 60px; bottom: 14px; margin: 0; padding: 3px 14px; background: #ffffff; border-radius: 8px;
+          font-size: 20px; white-space: nowrap; z-index: 3; }

@@ -108,9 +108,10 @@ def build_captions() -> str:
     return f"""<template>
   <style>
     #root {{ position: absolute; inset: 0; pointer-events: none; }}
-    .cap {{ position: absolute; left: 0; top: 924px; width: 1920px; height: 120px;
+    .cap {{ position: absolute; left: 0; top: 906px; width: 1920px; height: 120px;
             display: flex; align-items: center; justify-content: center; }}
     .cap-t {{ display: block; max-width: 1560px; text-align: center; color: #191919;
+              background: #ffffff; border-radius: 14px; padding: 12px 30px;
               font-family: Roboto, sans-serif; font-weight: 500; font-size: 40px;
               line-height: 1.25; }}
   </style>
@@ -201,8 +202,8 @@ def build_index() -> str:
     <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
     <style>
       * {{ margin: 0; padding: 0; box-sizing: border-box; }}
-      html, body {{ margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #ffffff; }}
-      #root {{ position: relative; width: 100%; height: 100%; background: #ffffff; }}
+      html, body {{ margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #e9e4da; }}
+      #root {{ position: relative; width: 100%; height: 100%; background: #e9e4da; }}
     </style>
   </head>
   <body>

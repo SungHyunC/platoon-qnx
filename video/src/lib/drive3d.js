@@ -24,12 +24,13 @@ function plqDrive(o) {
   var SKY = 0xe9e4da, sc = new T3.Scene();
   sc.background = new T3.Color(SKY); sc.fog = new T3.Fog(SKY, 110, 360);
   var camera = new T3.PerspectiveCamera(o.fov || 32, W / H, 0.5, 900);
-  sc.add(new T3.HemisphereLight(0xffffff, 0xb9b2a2, 1.75));
+  var sky = new T3.HemisphereLight(0xffffff, 0xb9b2a2, 1.75); sc.add(sky);
   var sun = new T3.DirectionalLight(0xfff0d8, 2.3);
   sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0006;
   sun.shadow.normalBias = 0.05;
   var sh = sun.shadow.camera; sh.left = -120; sh.right = 120; sh.top = 60; sh.bottom = -60; sh.far = 260;
   sc.add(sun); sc.add(sun.target);
+  var C0 = new T3.Color(SKY), C1 = new T3.Color(0x9a9a9e), CS = new T3.Color();
 
   function mat(c, rough) { return new T3.MeshStandardMaterial({ color: c, roughness: rough || 0.85 }); }
   function flat(c, op) {
@@ -149,11 +150,12 @@ function plqDrive(o) {
   if (o.hud) {
     flatR = PLQ.road(host, D, o.hud);
     flatR.layers.road.style.display = "none"; flatR.layers.obj.style.display = "none";
+    flatR.layers.chart.style.zIndex = 2; flatR.layers.strips.style.zIndex = 2;
   }
   var P = new T3.Vector3();
-  function put(d, x, y, z, dy, taken) {
+  function put(d, x, y, z, dy, taken, hold) {
     P.set(x, y, z).project(camera);
-    var on = P.z < 1 && Math.abs(P.x) < 0.9 && P.y > -0.98 && P.y < 0.72;
+    var on = P.z < 1 && Math.abs(P.x) < 0.84 && P.y > -0.98 && P.y < 0.72;
     d.style.display = on ? "" : "none";
     if (on && taken) {  // tags do not cover each other: the later one moves up
       var sx = (P.x + 1) * W / 2, sy = (1 - P.y) * H / 2 + (dy || 0);
@@ -161,7 +163,7 @@ function plqDrive(o) {
         if (Math.abs(taken[n][0] - sx) < 330 && Math.abs(taken[n][1] - sy) < 52) { dy = (dy || 0) - 52 + (taken[n][1] - sy); sy = taken[n][1] - 52; }
       taken.push([sx, sy]);
     }
-    if (on) d.style.transform = "translate(" + ((P.x + 1) * W / 2).toFixed(1) + "px," +
+    if (on) d.style.transform = "translate(" + (hold ? Math.max(270, Math.min(1650, (P.x + 1) * W / 2)) : (P.x + 1) * W / 2).toFixed(1) + "px," +
       ((1 - P.y) * H / 2 + (dy || 0)).toFixed(1) + "px) translate(-50%,-100%)";
     return on;
   }
@@ -204,6 +206,10 @@ function plqDrive(o) {
     var c = o.cam(u, st);
     camera.position.set(c.p[0], c.p[1], c.p[2]); camera.lookAt(c.t[0], c.t[1], c.t[2]);
     camera.updateMatrixWorld();
+    // o.dim(t), 0 to 1: the light goes out of the set (the radio blackout)
+    var dim = o.dim ? o.dim(t) : 0;
+    CS.copy(C0).lerp(C1, dim); sc.background.copy(CS); sc.fog.color.copy(CS);
+    sun.intensity = 2.3 * (1 - 0.7 * dim); sky.intensity = 1.75 * (1 - 0.35 * dim);
     sun.position.set(c.t[0] - 38, 62, 46); sun.target.position.set(c.t[0], 0, 0); sun.target.updateMatrixWorld();
     R.render(sc, camera);
     var taken = [];
@@ -218,14 +224,15 @@ function plqDrive(o) {
     F.forEach(function (f, n) {
       gapL[n].textContent = Math.max(0, f.gap).toFixed(1) + " m";
       var on = put(gapL[n], (st.rear[f.i - 1] + st.front[f.i]) / 2, 0, 3.6, 44);
-      if (on && f.gap < 3) gapL[n].style.display = "none";
+      if (o.gaps === false || (on && f.gap < 3)) gapL[n].style.display = "none";
     });
     notes.forEach(function (n) {
-      var on = u >= n.l.u0 && u < n.l.u1 && put(n.d, n.l.x ? n.l.x(st) : (st.front[n.l.tr] + st.rear[n.l.tr]) / 2, 4.1, 0, -90);
+      var on = u >= n.l.u0 && u < n.l.u1 && put(n.d, n.l.x ? n.l.x(st) : (st.front[n.l.tr] + st.rear[n.l.tr]) / 2, 4.1, 0, -78 - 62 * (n.l.row || 0), null, true);
       n.d.style.display = on ? "" : "none";
       n.d.style.opacity = Math.max(0, Math.min(1, (u - n.l.u0) / 0.15));
     });
     if (flatR) flatR.render(u);
+    if (o.onFrame) o.onFrame(t, u);
     if (ct) ct.textContent = PLQ.clockText(t, clk.speed(u));
     if (cs) cs.textContent = PLQ.slowText(clk.speed(u));
   }
@@ -246,4 +253,13 @@ function plqCam(keys) {
     }
     return get(keys[keys.length - 1]);
   };
+}
+/* between the model and the flat pages: an iris on the stage */
+function plqIrisIn(tl, sel, at) {
+  tl.fromTo(sel, { clipPath: "circle(0% at 50% 50%)" },
+            { clipPath: "circle(75% at 50% 50%)", duration: 0.5, ease: "power2.inOut" }, at);
+}
+function plqIrisOut(tl, sel, at) {
+  tl.fromTo(sel, { clipPath: "circle(75% at 50% 50%)" },
+            { clipPath: "circle(0% at 50% 50%)", duration: 0.35, ease: "power2.in", immediateRender: false }, at);
 }
