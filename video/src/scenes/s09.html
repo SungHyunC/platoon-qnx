@@ -54,7 +54,7 @@
       plqBlurIn(tl, ["#s09-prov"], 0.25, 0.25);
       plqEnter(tl, ["#s09-term"], 0.2);
       // the session plays at the narration's pace: a command types, its output appears at once
-      var at = { 0: 0.5, 4: 3.9, 6: 4.4, 8: 7.0, 10: 7.5 }, t = 0.5;
+      var at = { 0: 0.5, 4: 3.4, 6: 3.9, 8: 6.2, 10: 6.6 }, t = 0.5;
       lines.forEach(function (ln, k) {
         if (at[k] !== undefined) t = at[k];
         if (/\bcmd\b/.test(ln.className)) {
@@ -70,8 +70,8 @@
         }
       });
       plqBlurIn(tl, ["#s09-n1"], 1.4, 0.3);
-      plqBlurIn(tl, ["#s09-n2"], 5.4, 0.3);
-      plqBlurIn(tl, ["#s09-n3"], 8.6, 0.3);
+      plqBlurIn(tl, ["#s09-n2"], 4.8, 0.3);
+      plqBlurIn(tl, ["#s09-n3"], 7.6, 0.3);
       // the text leaves; the grey panel stays as the results' panel in the next scene
       plqBlurOut(tl, ["#s09-title", "#s09-prov", "#s09-notes", "#s09-term .tl"], 10.84, 0.16);
       window.__timelines["s09"] = tl;
