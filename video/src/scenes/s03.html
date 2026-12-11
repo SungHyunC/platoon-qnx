@@ -33,7 +33,7 @@
       plqIrisIn(tl, "#s03-stage canvas", 0);
       plqWordsIn(tl, document.getElementById("s03-title"), 0.2);
       plqFadeIn(tl, ["#s03-head", "#s03-clock"], 0.1, 0.25);
-      plqFadeIn(tl, ["#s03-hud"], 0.4, 0.3);
+      plqFadeIn(tl, ["#s03-hud", S.layers.chart, S.over], 0.45, 0.25);  // once the iris is open
       S.draw(0);
       window.__timelines["s03"] = tl;
     })();

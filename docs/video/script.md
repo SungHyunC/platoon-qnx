@@ -1,11 +1,11 @@
 # Demo video: script
 
-2:57, 1920×1080, 24 fps. No sound: the narration below is shown as subtitles, word
+2:57, 1920×1080, 30 fps. No sound: the narration below is shown as subtitles, word
 for word, and can be read aloud over the same pictures.
 
 Every moving picture is a **replay of a recorded run on the QNX 8.0 guest**, drawn
-from that run's logs by `host/platoon/replay.py`; each frame says so and names the
-run. The terminal text was printed by the guest (`scripts/qnx_ctl.sh`) and is shown
+from that run's logs as a 3D scale model by `video/` (the scenery and the trucks' shape
+are illustration); each frame says so and names the run. The terminal text was printed by the guest (`scripts/qnx_ctl.sh`) and is shown
 as captured. The numbers said in the narration come from docs/RESULTS.md, not from
 the one run on screen.
 
@@ -14,7 +14,7 @@ narration.
 
 ## 0 · 0:00 · Title (5 s)
 
-Picture: title card.
+Picture: the title over the platoon of `p1_cacc08_s1`, seen from in front of the lead.
 
 ```card
 Platoon
@@ -32,7 +32,7 @@ brakes at 4 m/s².
 
 ## 2 · 0:17 · How it fits together (20 s)
 
-Picture: `docs/media/architecture.png`.
+Picture: the processes of `docs/media/architecture.png` as a few large blocks.
 
 > Everything runs on one QNX 8.0 guest. The world process simulates the trucks and
 > owns their actuators as a resource manager. In each truck, only the supervisor may
@@ -75,14 +75,14 @@ Picture: replay of `video_kill_truck2`, a run made for the video with the settin
 
 ## 7 · 1:43 · CPU load (12 s)
 
-Picture: `docs/media/p4_modes_qnx.png`.
+Picture: the data of `docs/media/p4_modes_qnx.png` beside the guest's priorities.
 
 > A busy loop on all four CPUs at priority 58 does not reach the supervisor at 60. At
 > 61, above it, it does: outside the design, and shown on purpose.
 
 ## 8 · 1:55 · A bug the supervisor caught (15 s)
 
-Picture: `docs/media/p4_timeout_qnx.png`: the age of each controller's latest
+Picture: the data of `docs/media/p4_timeout_qnx.png`: the age of each controller's latest
 proposal in `p4_hog15_s1`, the first version against the fixed one.
 
 > Our first version had a bug: under load, a controller's call to the starved
@@ -91,7 +91,7 @@ proposal in `p4_hog15_s1`, the first version against the fixed one.
 
 ## 9 · 2:10 · Who may drive a truck (11 s)
 
-Picture: `scripts/qnx_ctl.sh perms` and an excerpt of `scripts/qnx_ctl.sh threads`,
+Picture: `scripts/qnx_ctl.sh perms`,
 as printed by the guest.
 
 > Truck 1's actuator belongs to truck 1's user and is write-only. Another user gets
@@ -117,7 +117,7 @@ supervisor off, radar only at 0.8 s: one collision
 
 ## 11 · 2:34 · Link degradation (10 s)
 
-Picture: `docs/media/p2_grid_qnx.png`.
+Picture: the data of `docs/media/p2_grid_qnx.png`.
 
 > Late or lost beacons: the trucks stay apart. At 400 milliseconds with loss, they
 > fall back to radar only, at twice the gap.
@@ -131,7 +131,7 @@ Picture: seven rows of the README's QNX evidence table, and one line naming the 
 
 ## 13 · 2:52 · End (5 s)
 
-Picture: end card.
+Picture: the end card over the platoon of `p1_cacc08_s1`, seen from behind.
 
 ```card
 AI helps; deterministic code on QNX keeps the trucks apart.

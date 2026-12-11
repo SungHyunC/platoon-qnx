@@ -53,7 +53,7 @@
       plqFadeIn(tl, ["#s01-head", "#s01-clock"], 0, 0.2);
       plqFadeIn(tl, ["#s01-hud", S.layers.chart], 0.3, 0.3);
       plqEnter(tl, ["#s01-key"], 0.6);
-      plqBlurOut(tl, ["#s01-head", "#s01-key", "#s01-hud", S.layers.chart, "#s01-clock", S.over], ZOOM, 0.25);
+      plqBlurOut(tl, ["#s01-head", "#s01-key", "#s01-hud", S.layers.chart, "#s01-clock", "#s01-prov", S.over], ZOOM, 0.25);
       tl.fromTo("#s01-flood", { opacity: 0 }, { opacity: 1, duration: 0.15, ease: "none", immediateRender: false }, 11.8);
       S.draw(0);
       window.__timelines["s01"] = tl;

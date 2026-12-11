@@ -31,6 +31,7 @@
         [5, function (s) { return { p: [s.rear[3] - 44, 26, 16], t: [s.rear[3] + 34, -5, -15] }; }]]) });
       var tl = S.tl;
       plqIrisIn(tl, "#s13-stage canvas", 0);
+      plqFadeIn(tl, [S.over], 0.45, 0.25);  // once the iris is open
       plqFadeIn(tl, ["#s13-card", "#s13-prov", "#s13-clock"], 0.2, 0.3);
       plqWordsIn(tl, document.getElementById("s13-line"), 0.4);
       plqFadeIn(tl, ["#s13-repo", "#s13-note"], 1.4, 0.4);
