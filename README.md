@@ -25,7 +25,7 @@ The answer here is a split of responsibilities that QNX makes enforceable:
 
 **AI helps; deterministic code on QNX keeps the trucks apart.**
 
-**Demo video (2:57):** [youtu.be/8MbRUZcntYs](https://youtu.be/8MbRUZcntYs), replays of
+**Demo video (2:57):** [youtu.be/LcL_MJkKfto](https://youtu.be/LcL_MJkKfto), replays of
 recorded runs on the QNX 8.0 guest.
 
 ## Results at a glance
