@@ -37,6 +37,7 @@ SCENES = [
 ]
 TOTAL = 177
 FPS = 30
+BED_LANES = (3, 7)  # the bed's sections, alternating where two crossfade
 SFX_LANES = (4, 5, 6)  # the effects: one lane, a second only where two overlap
 SFX_PEAK_DBTP = -3.0  # an effect on its own peaks at most here
 MAX_VOLUME = 3.98  # data-volume's ceiling (+12 dB)
@@ -189,6 +190,39 @@ def replay_u(sid: str, t: float) -> float:
     return 0.0
 
 
+def bed_clips(bed: dict, src: str) -> list[str]:
+    """The music bed: its sections in the order bed.play gives, each at its own level.
+
+    Sections are cut on bar lines. Two clips meet in a crossfade of bed.xfade seconds. It
+    ends on the bar line when the track has that much before the incoming section (between
+    neighbouring sections that is the same audio on both sides, so only the level moves);
+    at the jump back to the track's start it runs on past the bar line.
+    """
+    xf, secs, order = bed["xfade"], bed["sections"], bed["play"]
+    pre = [0.0] + [min(xf, secs[k]["from"]) for k in order[1:]]  # lead-in before the bar line
+    clips, t = [], bed["start"]
+    for n, k in enumerate(order):
+        s = secs[k]
+        last = n == len(order) - 1
+        post = 0.0 if last else xf - pre[n + 1]  # tail past the bar line, under the next fade-in
+        length = s["to"] - s["from"]
+        if t + length + post > TOTAL:
+            raise SystemExit(f"sound.json: the bed's section {n} ends after the film")
+        db = bed["level"] + s["over"] - s["lufs"]
+        vol = min(MAX_VOLUME, round(10 ** (db / 20), 3))
+        fade_in = bed["fade_in"] if n == 0 else xf
+        fade_out = bed["fade_out"] if last else xf
+        clips.append(
+            f'<audio id="bgm-{n:02d}" class="clip" src="{src}"'
+            f' data-start="{t - pre[n]:.3f}" data-duration="{length + pre[n] + post:.3f}"\n'
+            f'             data-media-start="{s["from"] - pre[n]:.3f}" data-volume="{vol}"'
+            f' data-fade-in="{fade_in:g}" data-fade-out="{fade_out:g}"'
+            f' data-track-index="{BED_LANES[n % 2]}"></audio>')
+        t += length
+    print(f"sound: music bed, {len(order)} sections, {bed['start']:g}-{t:.3f} s")
+    return clips
+
+
 def build_sound() -> list[str]:
     """The <audio> clips of src/sound.json: the music bed and the effects, each on its action."""
     spec = json.loads((HERE / "src" / "sound.json").read_text(encoding="utf-8"))
@@ -198,15 +232,7 @@ def build_sound() -> list[str]:
     bgm = HERE / "assets" / "bgm"
     beds = sorted(bgm.glob("bed.*")) if bgm.is_dir() else []
     if beds:
-        if bed["lufs"] is None:
-            raise SystemExit("sound.json: measure the bed's loudness first (bed.lufs)")
-        vol = min(MAX_VOLUME, round(10 ** ((bed["level"] - bed["lufs"]) / 20), 3))
-        clips.append(
-            f'<audio id="bgm" class="clip" src="{beds[0].relative_to(HERE).as_posix()}"'
-            f' data-start="0" data-duration="{TOTAL}"\n'
-            f'             data-media-start="{bed["from"]:g}" data-volume="{vol}"'
-            f' data-fade-in="{bed["fade_in"]:g}" data-fade-out="{bed["fade_out"]:g}"'
-            f' data-track-index="3"></audio>')
+        clips += bed_clips(bed, beds[0].relative_to(HERE).as_posix())
     else:
         print("sound: no music bed (assets/bgm/bed.*), effects only")
     cues = []

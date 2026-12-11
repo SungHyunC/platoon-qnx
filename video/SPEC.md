@@ -3,8 +3,9 @@
 The script is the repository's `docs/video/script.md` (narration, scene order and
 times), followed as written: no new claims. The narration is shown as captions, word
 for word; there is no voice. Sound (`src/sound.json`): a music bed from HeyGen's catalog
-under the whole film, once the account is signed in, and a few effects from HyperFrames'
-library, each on an action on screen; no effect without a cause in the picture.
+under the whole film, its quiet and full sections placed on the story, and a few effects
+from HyperFrames' library, each on an action on screen; no effect without a cause in the
+picture.
 
 GOAL: a judge who watches once understands that on QNX 8.0 a deterministic supervisor
 and a dead-man actuator keep four simulated trucks apart when the radio, a process,

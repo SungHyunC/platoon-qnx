@@ -4,8 +4,8 @@ The 2:57 demo film of `docs/video/script.md`, made with
 [HyperFrames](https://hyperframes.heygen.com) 0.10.25: every scene is an HTML page with
 a GSAP timeline, and the `hyperframes` CLI seeks it frame by frame and renders an MP4
 (1920×1080, 30 fps). There is no voice: the narration is on screen as captions, word
-for word. Under it run a few sound effects, each on a visible action, and a music bed
-once one is added (see Sound).
+for word. Under it run a music bed and a few sound effects, each on a visible action
+(see Sound).
 
 Every moving picture is a replay of a recorded run on the QNX 8.0 guest, drawn from
 `data/*.json`; the scenes compute nothing but positions on screen.
@@ -20,7 +20,7 @@ Every moving picture is a replay of a recorded run on the QNX 8.0 guest, drawn f
 | `src/lib/drive3d.js` | the same runs as a 3D scale model (Three.js r160, from jsDelivr): set, trucks, cameras, labels |
 | `src/lib/scene.js` | shared helpers: replay set-up, words in, blur in and out |
 | `src/captions.json` | caption groups per scene: `[start, end, text]`, seconds within the scene |
-| `src/sound.json` | the sound: the music bed's level and the effects' cues, each with its reason |
+| `src/sound.json` | the sound: the music bed's sections and their order, and the effects' cues, each with its reason |
 | `data/*.json` | what the replays and charts draw, exported from the runs (see Data) |
 | `material/perms.txt` | what the guest printed for scene 9 (`scripts/qnx_ctl.sh perms`) |
 | `material/evidence.txt` | the README's "QNX evidence" table, shortened for scene 12 |
@@ -101,14 +101,17 @@ header of `tools/export.sh` says where it looks for them.
 `src/sound.json` holds the film's sound, and `tools/build.py` turns it into `<audio>`
 clips in `index.html`, so a render includes it:
 
-- **The music bed** plays under the whole film from `assets/bgm/bed.*`, a track from
-  HeyGen's catalog. `bed.level` is the loudness it is set to (LUFS), `bed.lufs` the
-  track's own (measure it: `npx --yes hyperframes@0.10.25 audio assets/bgm/bed.mp3
-  --only loudness`), `bed.from` where in the track the film starts, and the fades.
+- **The music bed** plays under the whole film from `assets/bgm/bed.*`, a 70 s track
+  from HeyGen's catalog (`bed.track` names it and the search that found it; fetching it
+  needs a HeyGen sign-in, `npx hyperframes auth login`). The track is shorter than the
+  film, so the build plays its sections (`bed.sections`, cut on bar lines) in the order
+  `bed.play` gives, from `bed.start`, joined by 40 ms crossfades. Each section plays at
+  `bed.level` plus its `over` (dB), from its own measured loudness (`lufs`): the full
+  sections 3 dB above the quiet ones, where the track has them 7 to 8 dB apart.
 - **The effects** come from HyperFrames' bundled library; `tools/get_sound.sh` copies
   them to `assets/sfx/`. Each cue names its scene and its time there (`at`, or
   `replay`: a time of the run the scene replays, put through that scene's replay
-  clock), the effect, its loudness over the bed (`over`, dB) and why it is there. The
+  clock), the effect, its loudness over `bed.level` (`over`, dB) and why it is there. The
   build lands the file's hit (`files`, measured: where the sound starts, or a whoosh's
   peak) one frame after its picture and keeps each effect's own peak at −3 dBTP or lower.
 

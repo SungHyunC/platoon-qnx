@@ -25,11 +25,25 @@ What was checked before the render, what was fixed, and what was left as it is.
 - The 3D replays read the same `data/*.json` as the flat ones did, through `road.js`'s own
   helpers (time, interpolation, modes); the tags and gaps are written from them, not typed.
 - Frames looked at: one every 3 s over the whole film, and both sides of every seam.
-- Sound, measured but not listened to: `tools/build.py` places every effect from its cue
-  (a scene time, or a run time put through the scene's replay clock), and in the rendered
-  file each of the 28 hits sits within 8 ms of where it was placed, one frame after its
-  picture (a 5 ms loudness scan of the film's audio). Without the bed the film measures
-  −16.8 LUFS integrated and −2.8 dBTP true peak, with no clipping.
+- Sound, measured but not listened to:
+  - `tools/build.py` places every effect from its cue (a scene time, or a run time put
+    through the scene's replay clock). In a render without the bed, each of the 28 hits
+    sits within 8 ms of where it was placed, one frame after its picture (a 5 ms loudness
+    scan of the film's audio); with the bed the effects keep those places.
+  - The bed's full sections are set 3 LU over its quiet ones, from each section's measured
+    loudness. No join stands out of the waveform more than the bar lines inside the
+    sections do: the largest sample step near a join is 0.7-3.5 times the local 99.9th
+    percentile, against a median of 1.4 and a largest of 7.5 at plain bar lines.
+  - Effects over the bed (the final mix minus the render without the bed, 5 ms steps):
+    the clicks, pings, glitches, error tones and the terminal's keys stand 4 dB or more
+    above it above 1 kHz. The collision, the whooshes at 0:36 and 1:42, the pops at 1:07
+    and 2:23 and the end boom stand about 10 dB above it across the band. Least clear,
+    under full sections: the dive's whoosh, which meets the first beat of a full section
+    (1 dB across the band, 7 dB above 3 kHz); the pops at 0:52 and 2:04 (about 1 dB above
+    1 kHz; the −3 dBTP cap on an effect's own peak holds them); and the whoosh at 2:07
+    (about 1 dB across the band).
+  - The film measures −18.2 LUFS integrated, 6.6 LU loudness range, −1.1 dBTP true peak,
+    with no clipping.
 
 ## Fixed after looking
 
@@ -57,17 +71,23 @@ What was checked before the render, what was fixed, and what was left as it is.
 
 - Lost beacons are not drawn: the arc's dots stop and the arc fades when they are stale.
 - Some hard cuts between 3D scenes (0:49, 1:01, 1:19): each changes the camera and the run.
+- The bed repeats: no track in HeyGen's catalog is as long as the film (nine searches found
+  13 to 126 s), so the first 64 s of a 70 s track play two and a half times, cut on bar
+  lines. Its full sections come in at the dive (0:17), at scene 4's cut (0:49), 1.3 s
+  before the process kill (1:21), at 1:53 and after the results land (2:25); the quiet
+  ones carry the title, the blackout (from 1:05), the terminal and the end.
+- Loudness 2 dB under the −16 to −14 LUFS the sound guide aims at: the bed's own peaks
+  reach −2.8 dBTP in its full sections, so raising the mix needs a limiter, which a
+  HyperFrames render does not have. Video sites that normalise turn louder films down,
+  not this one up.
 
 ## Open
 
-- Music: the HeyGen catalog bed needs a signed-in HeyGen account. Until then the film has
-  the effects only. With the track in `assets/bgm/` and its loudness in `src/sound.json`,
-  `tools/build.py` puts it under the effects and the next render includes it.
+- A listen: the sound was measured, not heard (levels, places, joins).
 
 ## Render
 
 `hyperframes render --fps 30 --workers 2`: 177.000 s, 5,310 frames, 1920 x 1080, H.264, AAC
-48 kHz stereo (the effects; the bed once it is in, see Open), about 56 MB; 3.5 minutes on a
-desktop with a hardware GPU. The picture is the previous render's except scene 12's two
-lines: 4,210 frames are identical, and the other differences outside scene 12 are slight,
-in stretches of the 3D scenes (PSNR 49.8 dB or more).
+48 kHz stereo, about 60 MB; 3.5 minutes on a desktop with a hardware GPU. The picture is
+the previous (silent) render's except scene 12's two lines; the other differences are
+slight, in stretches of the 3D scenes (PSNR 49.4 dB or more).
